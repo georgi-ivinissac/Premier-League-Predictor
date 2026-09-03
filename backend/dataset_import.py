@@ -2,8 +2,8 @@ import re
 from pathlib import Path
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-DATASET_ROOT = PROJECT_ROOT / "england"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATASET_ROOT = PROJECT_ROOT / "data" / "england"
 SEASON_PATTERN = re.compile(r"^\d{4}-\d{2}$")
 
 # Newer files use "home v away 2-1"; older files use "home 2-1 away".

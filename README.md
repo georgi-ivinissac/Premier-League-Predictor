@@ -10,16 +10,16 @@ Purpose: load league match data from the local `england` dataset.
 Run the importer:
 
 ```powershell
-python dataset_import.py
+python backend/dataset_import.py
 ```
 
 Generate the standings workbook:
 
 ```powershell
-python standings.py
+python backend/standings.py
 ```
 
-This creates `standings.xlsx`. The `All Seasons` sheet contains aggregate
+This creates `data/standings.xlsx`. The `All Seasons` sheet contains aggregate
 standings for the Premier League, Championship, League One, and League Two.
 Each remaining sheet represents one season and contains the four competition
 tables in order, with five blank rows between tables. Historical files named
@@ -31,11 +31,11 @@ goals scored before and after half-time; GcBH and GcAH count goals conceded in
 those periods. Matches without a half-time score are still included in all
 other statistics.
 
-The script deletes any existing `standings.xlsx` before creating the new
+The script deletes any existing `data/standings.xlsx` before creating the new
 workbook. Close the workbook in Excel or another program before running the
 script.
 
 **Notes**
-- The script reads season files from the `england` folder next to it, so it does not require an internet connection or GitHub token.
+- The script reads season files from `data/england`, so it does not require an internet connection or GitHub token.
 - Data is returned by `load_dataset()` grouped as `season -> division file -> matches`.
 - Each match contains home and away teams, full-time goals, and half-time goals when available.

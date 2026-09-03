@@ -36,7 +36,7 @@ TABLE_COLUMNS = [
 ]
 
 
-OUTPUT_PATH = Path(__file__).resolve().parent / "standings.xlsx"
+OUTPUT_PATH = Path(__file__).resolve().parent.parent / "data" / "standings.xlsx"
 
 
 def _new_team_record(team):
