@@ -1,32 +1,9 @@
 # Premier League Predictor — dataset import
 
-Purpose: small helper to download `scores.json` files from the `openfootball/england` GitHub repo.
+Purpose: load league match data from the local `england` dataset.
 
 **Requirements**
 - Python 3.8+
-- `requests` library (`pip install requests`)
-
-**Setup**
-- Install dependencies:
-
-```powershell
-pip install requests
-```
-
-- (Recommended) create a GitHub Personal Access Token and set it as `GITHUB_TOKEN` to avoid API rate limits.
-
-Temporary (current PowerShell session):
-
-```powershell
-$env:GITHUB_TOKEN = "ghp_..."
-python dataset_import.py
-```
-
-Persistent (new terminals):
-
-```powershell
-setx GITHUB_TOKEN "ghp_..."
-```
 
 **Usage**
 
@@ -36,6 +13,29 @@ Run the importer:
 python dataset_import.py
 ```
 
+Generate the standings workbook:
+
+```powershell
+python standings.py
+```
+
+This creates `standings.xlsx`. The `All Seasons` sheet contains aggregate
+standings for the Premier League, Championship, League One, and League Two.
+Each remaining sheet represents one season and contains the four competition
+tables in order, with five blank rows between tables. Historical files named
+`division1`, `division2`, and `division3` are mapped to Championship, League
+One, and League Two respectively.
+Home Goals and Away Goals count goals scored in those locations. Half-time
+statistics use only matches that include a half-time score. GBH and GAH count
+goals scored before and after half-time; GcBH and GcAH count goals conceded in
+those periods. Matches without a half-time score are still included in all
+other statistics.
+
+The script deletes any existing `standings.xlsx` before creating the new
+workbook. Close the workbook in Excel or another program before running the
+script.
+
 **Notes**
-- The script uses the GitHub API and will print rate-limit info. Using a token increases the limit to 5,000 requests/hour.
-- Never commit your personal token to source control. Keep it private.
+- The script reads season files from the `england` folder next to it, so it does not require an internet connection or GitHub token.
+- Data is returned by `load_dataset()` grouped as `season -> division file -> matches`.
+- Each match contains home and away teams, full-time goals, and half-time goals when available.
