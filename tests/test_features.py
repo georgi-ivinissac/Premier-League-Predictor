@@ -1,0 +1,106 @@
+"""Pre-match feature boundaries, sample coverage, and revision eligibility."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from backend.canonical import CanonicalStore
+from backend.features import build_fixture_features
+from backend.temporal import DataError
+
+
+SOURCE = {'provider': 'test', 'source': 'synthetic:feature-history'}
+
+
+class FeatureTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.store = CanonicalStore(Path(temporary.name) / 'features.sqlite', clock=lambda: '2026-10-08T12:00:00Z')
+        self.addCleanup(self.store.close)
+        self.known = '2023-08-01T12:00:00Z'
+        for league in ('league', 'lower'):
+            self.put('competition', id=league, name=league, country='GB', division=1,
+                     competition_type='league', season_format='autumn_spring')
+            for year in (2022, 2023):
+                self.put('season', id=f'{league}:{year}', competition_id=league, start_year=year, label=str(year))
+        for club in ('a', 'b', 'c', 'd'):
+            self.put('club', id=club, name=club, country='GB')
+        self.put('fixture', id='target', competition_id='league', season_id='league:2023', home_club_id='a',
+                 away_club_id='b', scheduled_date='2023-09-15', scheduled_time='15:00', source_timezone='UTC', status='scheduled')
+
+    def put(self, entity_kind, **data):
+        return self.store.put(entity_kind, data, SOURCE, first_known_at=self.known)
+
+    def game(self, identifier, day, home, away, hg, ag, *, league='league', year=2023, **patch):
+        self.put('fixture', id=identifier, competition_id=league, season_id=f'{league}:{year}',
+                 home_club_id=home, away_club_id=away, scheduled_date=day, actual_date=day, status='completed', **patch)
+        self.put('result', id=identifier + ':result', fixture_id=identifier, regular_home_goals=hg, regular_away_goals=ag)
+
+    def features(self, **options):
+        return build_fixture_features(self.store, 'target', '2023-09-15T10:00:00Z', **options)
+
+    def test_form_orders_and_windows_past_matches_across_seasons(self):
+        self.game('old', '2023-05-01', 'a', 'c', 4, 0, year=2022)
+        self.game('one', '2023-09-01', 'c', 'a', 1, 0)
+        self.game('two', '2023-09-05', 'a', 'c', 1, 1)
+        self.game('three', '2023-09-10', 'a', 'd', 2, 0)
+        form = self.features(window=3)['clubs']['home']['form']
+        self.assertEqual(form['outcomes_oldest_first'], 'LDW')
+        self.assertEqual(form['form_points_per_game'], 4 / 3)
+        self.assertEqual([row['fixture_id'] for row in form['evidence']], ['one', 'two', 'three'])
+        self.assertEqual(self.features(window=4)['clubs']['home']['form']['sample_size'], 4)
+
+    def test_target_future_same_day_and_other_division_results_never_enter(self):
+        self.game('past', '2023-09-01', 'a', 'c', 1, 0)
+        self.game('same-day', '2023-09-15', 'a', 'c', 0, 9)
+        self.game('future', '2023-09-16', 'a', 'c', 0, 9)
+        self.game('different-division', '2023-09-02', 'a', 'c', 0, 9, league='lower')
+        self.put('fixture', id='target', actual_date='2023-09-15', status='completed')
+        self.put('result', id='target:result', fixture_id='target', regular_home_goals=0, regular_away_goals=9)
+        result = self.features()['clubs']['home']['form']
+        self.assertEqual((result['sample_size'], result['outcomes_oldest_first']), (1, 'W'))
+
+    def test_later_result_correction_does_not_change_contemporary_features(self):
+        self.game('past', '2023-09-01', 'a', 'c', 1, 0)
+        early = self.features()
+        self.known = '2023-10-01T12:00:00Z'
+        self.put('result', id='past:result', regular_home_goals=0, regular_away_goals=9)
+        self.assertEqual(self.features(), early)
+        retrospective = self.features(retrospective=True)
+        self.assertEqual(retrospective['clubs']['home']['form']['outcomes_oldest_first'], 'L')
+        self.assertIn('retrospective_sources_not_contemporary_evidence', retrospective['flags'])
+
+    def test_missing_history_is_null_and_sparse_history_is_flagged(self):
+        form = self.features()['clubs']['home']['form']
+        self.assertIsNone(form['win_rate'])
+        self.assertIsNone(form['form_points_per_game'])
+        self.assertIn('history_unavailable', form['flags'])
+        self.game('past', '2023-09-01', 'a', 'c', 1, 0)
+        self.assertIn('short_window', self.features()['clubs']['home']['form']['flags'])
+
+    def test_awards_knockouts_and_extra_periods_are_not_played_form(self):
+        self.game('award', '2023-09-01', 'a', 'c', 3, 0)
+        self.put('result', id='award:result', result_status='awarded')
+        self.game('cup', '2023-09-02', 'a', 'c', 3, 0, round='Playoff, Final')
+        self.game('extra', '2023-09-03', 'a', 'c', 1, 1)
+        self.put('result', id='extra:result', extra_home_goals=1, extra_away_goals=0)
+        features = self.features()
+        self.assertEqual(features['clubs']['home']['form']['sample_size'], 0)
+        self.assertEqual(set(features['excluded_fixtures'].values()),
+                         {'awarded_result', 'knockout_round', 'nonleague_score_periods'})
+
+    def test_forecast_and_information_cutoffs_are_required(self):
+        for timestamp in ('2023-09-15T15:00:00Z', '2023-09-16T10:00:00Z', '2023-09-15T10:00:00'):
+            with self.assertRaises(DataError):
+                build_fixture_features(self.store, 'target', timestamp)
+        with self.assertRaises(DataError):
+            self.features(window=True)
+        with self.assertRaises(DataError):
+            self.features(recorded_at='2023-09-15T10:00:00Z')
+        self.store.put('fixture', {'id': 'late', 'competition_id': 'league', 'season_id': 'league:2023',
+                       'home_club_id': 'a', 'away_club_id': 'b', 'scheduled_date': '2023-09-15', 'status': 'scheduled'}, SOURCE)
+        with self.assertRaises(DataError):
+            build_fixture_features(self.store, 'late', '2023-09-15T10:00:00Z')
+        self.assertIn('target_kickoff_unverified', build_fixture_features(self.store, 'late',
+                      '2023-09-15T10:00:00Z', retrospective=True)['flags'])

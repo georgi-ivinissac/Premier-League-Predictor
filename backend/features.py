@@ -1,0 +1,143 @@
+"""Results-only features from eligible matches strictly before a forecast."""
+
+import argparse
+import json
+from datetime import date, timedelta
+from pathlib import Path
+
+from backend.canonical import CanonicalStore
+from backend.config import DEFAULT_SETTINGS, load_config
+from backend.historical import matches_as_of
+from backend.standings import KNOCKOUT
+from backend.temporal import DataError, utc_timestamp
+
+
+VERSION = 'results-features-v1'
+
+
+def _recent(history, club_id, window, venue=None, exclude_opponent=None):
+    selected = []
+    for match in history:
+        fixture = match['fixture']['data']
+        home = fixture['home_club_id'] == club_id
+        away = fixture['away_club_id'] == club_id
+        if not (home or away):
+            continue
+        opponent = fixture['away_club_id'] if home else fixture['home_club_id']
+        if opponent == exclude_opponent:
+            continue
+        if venue is not None and (fixture['neutral_site'] == 1 or (venue == 'home') != home):
+            continue
+        selected.append(match)
+    return selected[-window:]
+
+
+def _form(matches, club_id, window):
+    outcomes, evidence = [], []
+    for match in matches:
+        fixture, result = match['fixture'], match['result']
+        score = result['data']
+        home = fixture['data']['home_club_id'] == club_id
+        gf = score['regular_home_goals' if home else 'regular_away_goals']
+        ga = score['regular_away_goals' if home else 'regular_home_goals']
+        outcomes.append('W' if gf > ga else 'L' if gf < ga else 'D')
+        evidence.append({'fixture_id': fixture['entity_id'], 'fixture_version': fixture['version'],
+                         'result_id': result['entity_id'], 'result_version': result['version'],
+                         'played_date': fixture['data']['actual_date']})
+    count = len(outcomes)
+    wins, draws, losses = (outcomes.count(value) for value in ('W', 'D', 'L'))
+    points = 3 * wins + draws
+    flags = ['history_unavailable'] if not count else ['short_window'] if count < window else []
+    days = [row['played_date'] for row in evidence]
+    if len(set(days)) != len(days):
+        flags.append('same_day_order_unverified')
+    return {'sample_size': count, 'requested_window': window, 'outcomes_oldest_first': ''.join(outcomes),
+            'wins': wins, 'draws': draws, 'losses': losses, 'win_rate': wins / count if count else None,
+            'draw_rate': draws / count if count else None, 'loss_rate': losses / count if count else None,
+            'form_points_3_1_0': points, 'form_points_per_game': points / count if count else None,
+            'evidence': evidence, 'flags': flags}
+
+
+def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospective=False, recorded_at=None):
+    """Never include the target result, same-day results, or later matches."""
+    if type(window) is not int or window < 1:
+        raise DataError('Feature window must be a positive integer')
+    if type(retrospective) is not bool:
+        raise DataError('Retrospective mode must be boolean')
+    forecast = utc_timestamp(forecast_at)
+    recorded = utc_timestamp(recorded_at) if recorded_at is not None else None
+    known = None if retrospective else forecast
+    target = store.get('fixture', fixture_id, known_at=known, recorded_at=recorded)
+    if target is None:
+        raise DataError('Target fixture unavailable at the information cutoff; retrospective reconstruction must be explicit')
+    fixture = target['data']
+    scheduled = fixture['scheduled_date']
+    if scheduled is None:
+        raise DataError('Target fixture needs an eligible scheduled date')
+    if forecast[:10] > scheduled or (fixture['scheduled_utc'] and forecast >= fixture['scheduled_utc']):
+        raise DataError('Forecast must precede the target kickoff/date')
+    boundary = min(forecast[:10], scheduled)
+    through = (date.fromisoformat(boundary) - timedelta(days=1)).isoformat()
+    context = matches_as_of(store, through, competition_id=fixture['competition_id'], known_at=known, recorded_at=recorded)
+    history, excluded = [], {}
+    for match in context['matches']:
+        data, score = match['fixture']['data'], match['result']
+        reason = None
+        if data['id'] == fixture_id:
+            reason = 'target_fixture'
+        elif score is None:
+            reason = 'result_unavailable'
+        elif score['data']['result_status'] != 'played':
+            reason = 'awarded_result'
+        elif KNOCKOUT.search(data['round'] or ''):
+            reason = 'knockout_round'
+        elif score['data']['extra_home_goals'] is not None or score['data']['penalty_home_goals'] is not None:
+            reason = 'nonleague_score_periods'
+        elif data['actual_utc'] and data['actual_utc'] >= forecast:
+            reason = 'kickoff_after_forecast'
+        if reason:
+            excluded[data['id']] = reason
+        else:
+            history.append(match)
+    history.sort(key=lambda match: (match['fixture']['data']['actual_date'],
+                                   match['fixture']['data']['actual_utc'] or '', match['fixture']['entity_id']))
+    flags = set(context['flags'])
+    if retrospective:
+        flags.add('retrospective_sources_not_contemporary_evidence')
+    if not fixture['scheduled_utc']:
+        flags.add('target_kickoff_unverified')
+    clubs = {}
+    for side in ('home', 'away'):
+        club_id = fixture[side + '_club_id']
+        recent = _recent(history, club_id, window)
+        clubs[side] = {'club_id': club_id, 'form': _form(recent, club_id, window)}
+    return {'version': VERSION, 'fixture_id': fixture_id, 'fixture_version': target['version'],
+            'competition_id': fixture['competition_id'], 'season_id': fixture['season_id'],
+            'forecast_at': forecast, 'known_at': known, 'recorded_at': recorded,
+            'knowledge_mode': 'retrospective' if retrospective else 'contemporary',
+            'history_through': through, 'same_day_policy': 'exclude', 'window': window,
+            'clubs': clubs, 'excluded_fixtures': excluded, 'flags': sorted(flags)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config', type=Path, default=DEFAULT_SETTINGS)
+    parser.add_argument('--database', type=Path)
+    parser.add_argument('--fixture', required=True)
+    parser.add_argument('--forecast-at', required=True, help='Pre-match timestamp with UTC offset')
+    parser.add_argument('--window', type=int, default=5)
+    parser.add_argument('--retrospective', action='store_true', help='Explicitly use currently available historical sources')
+    parser.add_argument('--recorded-at', help='Independent canonical recording cutoff')
+    args = parser.parse_args()
+    try:
+        config = load_config(args.config)
+        with CanonicalStore(args.database or config.canonical_directory / 'football.sqlite') as store:
+            features = build_fixture_features(store, args.fixture, args.forecast_at, window=args.window,
+                        retrospective=args.retrospective, recorded_at=args.recorded_at)
+        print(json.dumps(features, indent=2, allow_nan=False))
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f'Feature error: {exc}\n')
+
+
+if __name__ == '__main__':
+    main()
