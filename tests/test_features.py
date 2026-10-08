@@ -104,3 +104,31 @@ class FeatureTests(unittest.TestCase):
             build_fixture_features(self.store, 'late', '2023-09-15T10:00:00Z')
         self.assertIn('target_kickoff_unverified', build_fixture_features(self.store, 'late',
                       '2023-09-15T10:00:00Z', retrospective=True)['flags'])
+
+    def test_venue_windows_are_independent_of_overall_recent_window(self):
+        self.game('home-old', '2023-09-01', 'a', 'c', 1, 0)
+        self.game('away-one', '2023-09-02', 'c', 'a', 2, 0)
+        self.game('away-two', '2023-09-03', 'd', 'a', 0, 0)
+        a = self.features(window=2)['clubs']['home']
+        self.assertEqual(a['form']['outcomes_oldest_first'], 'LD')
+        self.assertEqual(a['venue']['home']['outcomes_oldest_first'], 'W')
+        self.assertEqual(a['venue']['away']['outcomes_oldest_first'], 'LD')
+        self.assertEqual(a['venue']['home']['form_points_per_game'], 3)
+        self.assertEqual(a['venue']['away']['form_points_per_game'], 0.5)
+
+    def test_neutral_matches_enter_form_but_not_venue_splits(self):
+        self.game('neutral', '2023-09-01', 'a', 'c', 1, 0, neutral_site=True)
+        a = self.features()['clubs']['home']
+        self.assertEqual(a['form']['sample_size'], 1)
+        self.assertEqual(a['venue']['home']['sample_size'], 0)
+        self.assertEqual(a['venue']['neutral_matches_excluded'], 1)
+        self.assertIn('neutral_matches_excluded', a['venue']['flags'])
+
+    def test_venue_unknown_neutrality_and_missing_away_samples_are_explicit(self):
+        self.game('home', '2023-09-01', 'a', 'c', 1, 0)
+        venue = self.features()['clubs']['home']['venue']
+        self.assertIn('neutral_site_unverified', venue['flags'])
+        self.assertIsNone(venue['away']['win_rate'])
+        self.assertIn('history_unavailable', venue['away']['flags'])
+        self.put('fixture', id='home', neutral_site=False)
+        self.assertNotIn('neutral_site_unverified', self.features()['clubs']['home']['venue']['flags'])

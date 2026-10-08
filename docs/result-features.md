@@ -15,3 +15,9 @@ Each club's latest N eligible results produce W/D/L counts/rates, chronological 
 The real sources were observed in 2026. A historical contemporary query cannot use them to establish what was known in 2023. `--retrospective` explicitly reconstructs earlier match-date features using currently available revisions and labels them `retrospective_sources_not_contemporary_evidence`; it does not certify historical availability or correction-free backtesting. It still excludes all target-day and future outcomes.
 
 Feature JSON includes the implementation version, competition/season, target revision, forecast/information/recording cutoffs, and excluded-record reasons. Missing histories produce null rates rather than guessed averages. These steps produce features, not fitted models or forecasts.
+
+## Step 58: Home and away performance
+
+Each club has independent `venue.home` and `venue.away` form blocks. Filter by designated venue before taking each latest-N window, so a run of away matches cannot erase the club's older home history. Rates use each block's actual sample size; absent venue history remains null and flagged. Venue blocks use the same strict date and information cutoffs as overall form.
+
+Known neutral-site fixtures remain in overall form but enter neither venue block. Unknown neutrality uses the provider's home/away designation and flags `neutral_site_unverified`, rather than asserting a verified venue advantage. The excluded neutral-match count covers all eligible club history in the queried competition.

@@ -58,6 +58,18 @@ def _form(matches, club_id, window):
             'evidence': evidence, 'flags': flags}
 
 
+def _venue_features(history, club_id, window):
+    home = _recent(history, club_id, window, venue='home')
+    away = _recent(history, club_id, window, venue='away')
+    neutral_count = sum(match['fixture']['data']['neutral_site'] == 1 for match in history
+                        if club_id in (match['fixture']['data']['home_club_id'], match['fixture']['data']['away_club_id']))
+    flags = ['neutral_matches_excluded'] if neutral_count else []
+    if any(match['fixture']['data']['neutral_site'] is None for match in home + away):
+        flags.append('neutral_site_unverified')
+    return {'home': _form(home, club_id, window), 'away': _form(away, club_id, window),
+            'basis': 'fixture_designation', 'neutral_matches_excluded': neutral_count, 'flags': flags}
+
+
 def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospective=False, recorded_at=None):
     """Never include the target result, same-day results, or later matches."""
     if type(window) is not int or window < 1:
@@ -110,7 +122,8 @@ def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospe
     for side in ('home', 'away'):
         club_id = fixture[side + '_club_id']
         recent = _recent(history, club_id, window)
-        clubs[side] = {'club_id': club_id, 'form': _form(recent, club_id, window)}
+        clubs[side] = {'club_id': club_id, 'form': _form(recent, club_id, window),
+                       'venue': _venue_features(history, club_id, window)}
     return {'version': VERSION, 'fixture_id': fixture_id, 'fixture_version': target['version'],
             'competition_id': fixture['competition_id'], 'season_id': fixture['season_id'],
             'forecast_at': forecast, 'known_at': known, 'recorded_at': recorded,
