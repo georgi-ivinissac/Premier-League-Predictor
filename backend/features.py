@@ -107,6 +107,45 @@ def _goals(matches, club_id, window):
             'evidence': form['evidence'], 'flags': flags}
 
 
+def _opposition(history, recent, club_id, target_opponent, window):
+    """Strength proxies at this forecast cutoff, excluding subject-club games."""
+    opponents, meetings = {}, {}
+    for match in recent:
+        fixture = match['fixture']['data']
+        opponent = fixture['away_club_id'] if fixture['home_club_id'] == club_id else fixture['home_club_id']
+        meetings[opponent] = meetings.get(opponent, 0) + 1
+    for opponent in sorted(set(meetings) | {target_opponent}):
+        matches = _recent(history, opponent, window, exclude_opponent=club_id)
+        opponents[opponent] = {'club_id': opponent, 'excluded_opponent': club_id,
+                               'form': _form(matches, opponent, window), 'goals': _goals(matches, opponent, window)}
+    count = len(recent)
+    covered = sum(meetings[opponent] for opponent in meetings if opponents[opponent]['form']['sample_size'])
+    complete = bool(count and covered == count)
+    ppg = (sum(opponents[opponent]['form']['form_points_per_game'] * meetings[opponent]
+               for opponent in meetings) / count) if complete else None
+    gd = (sum(opponents[opponent]['goals']['goal_difference_per_game'] * meetings[opponent]
+              for opponent in meetings) / count) if complete else None
+    target_ppg = opponents[target_opponent]['form']['form_points_per_game']
+    flags = []
+    if not count:
+        flags.append('recent_opposition_unavailable')
+    elif covered != count:
+        flags.append('recent_opposition_coverage_incomplete')
+    if target_ppg is None:
+        flags.append('target_opponent_history_unavailable')
+    if any(0 < opponent['form']['sample_size'] < window for opponent in opponents.values()):
+        flags.append('short_opponent_window')
+    return {'method': 'prior_league_form_excluding_subject_v1', 'strength_as_of': 'forecast_cutoff',
+            'target_opponent': opponents[target_opponent],
+            'recent_opponents': [{**opponents[opponent], 'meetings_in_form_window': meetings[opponent]}
+                                 for opponent in sorted(meetings)],
+            'recent_encounters': count, 'covered_encounters': covered,
+            'coverage_ratio': covered / count if count else None,
+            'mean_recent_opponent_form_ppg': ppg, 'mean_recent_opponent_goal_difference_per_game': gd,
+            'target_vs_recent_opposition_ppg_delta': target_ppg - ppg if target_ppg is not None and ppg is not None else None,
+            'flags': flags}
+
+
 def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospective=False, recorded_at=None):
     """Never include the target result, same-day results, or later matches."""
     if type(window) is not int or window < 1:
@@ -120,6 +159,9 @@ def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospe
     if target is None:
         raise DataError('Target fixture unavailable at the information cutoff; retrospective reconstruction must be explicit')
     fixture = target['data']
+    competition = store.get('competition', fixture['competition_id'], known_at=known, recorded_at=recorded)
+    if competition is None or competition['data']['competition_type'] != 'league':
+        raise DataError('Results features require an eligible league competition')
     scheduled = fixture['scheduled_date']
     if scheduled is None:
         raise DataError('Target fixture needs an eligible scheduled date')
@@ -158,12 +200,15 @@ def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospe
     clubs = {}
     for side in ('home', 'away'):
         club_id = fixture[side + '_club_id']
+        target_opponent = fixture['away_club_id' if side == 'home' else 'home_club_id']
         recent = _recent(history, club_id, window)
         clubs[side] = {'club_id': club_id, 'form': _form(recent, club_id, window),
                        'goals': _goals(recent, club_id, window),
+                       'opposition': _opposition(history, recent, club_id, target_opponent, window),
                        'venue': _venue_features(history, club_id, window)}
     return {'version': VERSION, 'fixture_id': fixture_id, 'fixture_version': target['version'],
-            'competition_id': fixture['competition_id'], 'season_id': fixture['season_id'],
+            'competition_id': fixture['competition_id'], 'competition_version': competition['version'],
+            'season_id': fixture['season_id'],
             'forecast_at': forecast, 'known_at': known, 'recorded_at': recorded,
             'knowledge_mode': 'retrospective' if retrospective else 'contemporary',
             'history_through': through, 'same_day_policy': 'exclude', 'window': window,

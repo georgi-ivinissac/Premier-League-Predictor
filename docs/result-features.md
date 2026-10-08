@@ -27,3 +27,13 @@ Known neutral-site fixtures remain in overall form but enter neither venue block
 Overall and each venue window expose regular-time goals for/against, goal difference, per-game averages, clean-sheet and scoreless rates, both-teams-scored frequency, and the frequency of totals above 2.5 goals. Club orientation determines scored/conceded values. Counts and observed totals remain zero for empty samples, while averages and rates remain null.
 
 First/second-half scoring and conceding averages require halftime scores for every match in the block. Partial coverage exposes `halftime_sample_size`, null half averages, and `halftime_unavailable`; it never substitutes zero for missing halftime scores. Second-half goals subtract known halftime goals from regular-time totals. Neither additional extra-time nor shootout goals contribute. Each goals block identifies its source revisions and actual denominator.
+
+## Step 60: Opposition strength
+
+`opposition.target_opponent` summarizes the target opponent's latest-N eligible league matches, excluding matches against the subject club. `recent_opponents` does the same for each opponent in the subject's overall form window. These are **strength proxies at the target forecast cutoff**, not estimates of what each opponent's strength was before an earlier encounter. No result dated on/after the target forecast day is used.
+
+Recent-opposition averages weight each opponent by its appearances in the club's form window. They expose mean fixed-index points per game and mean goal difference per game, plus the target opponent's points-index difference from that recent opposition. Excluding games against the subject prevents the subject's own results from mechanically driving its opponents' estimated strength. Every opponent has separate sample-size and source-revision evidence.
+
+Coverage counts and ratios include opponents lacking independent history. If any encounter is uncovered, aggregate recent-opposition means remain null rather than silently dropping weaker-covered opponents. Missing target-opponent history and short opponent windows have explicit flags. Profiles stay in the target competition across seasons: promoted clubs with no observed history there are not assigned invented cross-division strength. This is an uncalibrated results proxy, not a player/team rating or fitted strength model; competition weighting and evaluation remain later milestones.
+
+See [verification evidence](../reports/results-feature-verification.md) for tests and retained-data samples across the five initial leagues.

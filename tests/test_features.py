@@ -167,3 +167,43 @@ class FeatureTests(unittest.TestCase):
         self.known = '2023-09-16T12:00:00Z'
         self.put('result', id='recent:result', regular_home_goals=20)
         self.assertEqual(self.features(window=1), early)
+
+    def test_opposition_strength_excludes_subject_games_and_weights_encounters(self):
+        self.game('a-c-one', '2023-09-01', 'a', 'c', 9, 0)
+        self.game('a-c-two', '2023-09-02', 'c', 'a', 0, 9)
+        self.game('a-d', '2023-09-03', 'a', 'd', 0, 0)
+        self.game('c-d', '2023-09-04', 'c', 'd', 2, 0)
+        self.game('b-d', '2023-09-05', 'b', 'd', 1, 1)
+        opposition = self.features()['clubs']['home']['opposition']
+        # C: 3 points/game. D: a loss and a draw = 0.5, excluding its draw with A.
+        self.assertAlmostEqual(opposition['mean_recent_opponent_form_ppg'], (3 + 3 + 0.5) / 3)
+        self.assertEqual(opposition['coverage_ratio'], 1)
+        self.assertEqual(opposition['target_opponent']['form']['form_points_per_game'], 1)
+        c = next(row for row in opposition['recent_opponents'] if row['club_id'] == 'c')
+        self.assertEqual(c['meetings_in_form_window'], 2)
+        self.assertEqual([row['fixture_id'] for row in c['form']['evidence']], ['c-d'])
+
+    def test_unknown_opposition_does_not_silently_drop_uncovered_encounters(self):
+        self.game('a-c', '2023-09-01', 'a', 'c', 1, 0)
+        self.game('a-d', '2023-09-02', 'a', 'd', 1, 0)
+        self.game('c-b', '2023-09-03', 'c', 'b', 1, 0)
+        opposition = self.features()['clubs']['home']['opposition']
+        self.assertEqual((opposition['recent_encounters'], opposition['covered_encounters']), (2, 1))
+        self.assertEqual(opposition['coverage_ratio'], 0.5)
+        self.assertIsNone(opposition['mean_recent_opponent_form_ppg'])
+        self.assertIn('recent_opposition_coverage_incomplete', opposition['flags'])
+
+    def test_opposition_ignores_other_divisions_and_future_results_or_corrections(self):
+        self.game('a-c', '2023-09-01', 'a', 'c', 1, 0)
+        self.game('c-d', '2023-09-02', 'c', 'd', 1, 0)
+        early = self.features()
+        self.game('c-lower', '2023-09-03', 'c', 'd', 0, 9, league='lower')
+        self.game('c-future', '2023-09-16', 'c', 'd', 0, 9)
+        self.known = '2023-09-16T12:00:00Z'
+        self.put('result', id='c-d:result', regular_home_goals=0, regular_away_goals=9)
+        self.assertEqual(self.features(), early)
+
+    def test_cup_competitions_are_not_silently_treated_as_league_form(self):
+        self.put('competition', id='league', competition_type='domestic_cup', division=None)
+        with self.assertRaisesRegex(DataError, 'league competition'):
+            self.features()

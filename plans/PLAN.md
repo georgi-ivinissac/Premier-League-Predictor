@@ -3,7 +3,7 @@
 ## Current state
 
 - Steps 1-45 of [MILESTONES.md](MILESTONES.md) establish configuration, historical importing, canonical SQLite schemas, provider identity mappings, dated personnel and club histories, timezone precision, and immutable revisions with provenance. See [canonical data](../docs/canonical-data.md) and [verification](../reports/canonical-verification.md).
-- `backend/dataset_import.py` implements registry-based historical importing. `backend/standings.py` now calculates dated canonical tables with audited competition-specific 2023/24 rules and explicit gaps for other seasons. Steps 1–56 are implemented; prediction work begins at step 57. See [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md).
+- `backend/dataset_import.py` implements registry-based historical importing. `backend/standings.py` calculates dated tables with audited 2023/24 rules and explicit gaps for other seasons. `backend/features.py` builds pre-match form, venue, goals, and opposition features. Steps 1–60 are implemented; baseline models begin at step 61. See [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md).
 - OpenFootball is the enabled public-domain source. Football-Data automated imports are disabled after the access audit. [Coverage](../reports/coverage.md), [verification](../reports/verification.md), and [provider requirements](../docs/provider-audit.md) document actual observations and historical/player/manager gaps.
 - Prediction models, player and manager profiles, recruitment analysis, valuations, evaluation, tracking, frontend, and a unified runner remain to be implemented.
 

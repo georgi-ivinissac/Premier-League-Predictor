@@ -1,5 +1,15 @@
 # Implementation decisions
 
+## Steps 57–60: Pre-match results features
+
+Build results features directly from eligible canonical revisions, with mandatory forecast timestamps and independent recording cutoffs. Default contemporary queries require the target fixture and source results to have been known by forecast time. Explicit retrospective mode is separately labelled; it supports 2026-source reconstruction without asserting historical source availability.
+
+Conservatively exclude all same-day results, target/future outcomes, awarded decisions, knockout rounds, and extra-time/shootouts. Use the target league across season boundaries, with configurable latest-N windows and source-revision evidence. Keep fixed 3/1/0 form indices separate from official league points/sanctions. Venue windows filter before selecting the latest N; neutral fixtures stay out of home/away splits. Goal features use actual sample denominators and null halftime averages whenever coverage is incomplete.
+
+Estimate opposition strength from each opponent's independent prior league results at the target forecast cutoff, excluding matches against the subject club. Weight recent-opponent aggregates by encounters, disclose coverage, and withhold incomplete aggregate estimates. Do not invent cross-division weights or claim calibrated ratings. Tests and real-source samples establish the implemented cutoff contracts; broader backtest and leakage audits remain later steps.
+
+See [feature contracts](../docs/result-features.md) and [verification](../reports/results-feature-verification.md).
+
 ## Steps 46–56: Validated histories and competition standings
 
 Separate raw, canonical, derived, published-output, and cache storage. Retain `output_directory` as the compatible setting name for staged imports, now under `data/derived/imports`; publish reports under `data/output`. Preserve earlier local import runs rather than moving or deleting audit evidence.
