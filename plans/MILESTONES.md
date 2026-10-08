@@ -1,0 +1,262 @@
+# Football Predictor - Milestones
+
+Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-56 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
+
+## Milestone 1: Competition configuration and historical imports
+
+1. [x] Decide whether to restore or replace the deleted dataset importer.
+2. [x] Decide whether to restore or replace the deleted standings script.
+3. [x] Define the competition registry schema, including stable IDs, divisions, season formats, historical names, types, and promotion/relegation links.
+4. [x] Register the five initial top divisions: Bundesliga, Premier League, La Liga, Ligue 1, and Serie A.
+5. [x] Register the lower divisions needed to follow tracked clubs historically.
+6. [x] Configure provider-to-competition mappings.
+7. [x] Configure secure provider credential loading.
+8. [x] Configure the historical range with a default start year of 2000.
+9. [x] Configure download caching.
+10. [x] Configure provider refresh intervals.
+11. [x] Configure offline operation.
+12. [x] Audit provider coverage for each required competition, season, and data type.
+13. [x] Verify provider licensing and access limits.
+14. [x] Import available historical results, including 1999/2000 records needed to capture matches played in 2000.
+15. [x] Resolve each tracked club's division membership by season.
+16. [x] Import the opponent context needed for lower-division analysis.
+17. [x] Retain raw provider downloads.
+18. [x] Record download provenance, including retrieval time, source, hash, parser version, and row counts.
+19. [x] Implement retries that respect provider rate limits.
+20. [x] Implement deterministic record deduplication.
+21. [x] Define provider precedence for overlapping records.
+22. [x] Produce a report of conflicting provider records.
+23. [x] Publish the competition/season/data-type coverage report.
+24. [x] Document provider requirements for missing player and manager data.
+25. [x] Verify a promoted/relegated club's imported history across divisions.
+26. [x] Verify that an additional league can be enabled without changing the prediction pipeline.
+
+**Complete when:** all five initial leagues import successfully, a club's division changes are demonstrated, and coverage gaps are documented.
+
+## Milestone 2: Canonical data, dated histories, and standings
+
+27. [x] Define canonical competition and season schemas.
+28. [x] Define canonical club, player, manager, and venue schemas.
+29. [x] Define canonical fixture, result, and match-statistics schemas.
+30. [x] Define canonical squad, contract, and transfer schemas.
+31. [x] Define canonical rating, valuation, and prediction schemas.
+32. [x] Map provider identifiers to canonical entity IDs.
+33. [x] Resolve historical aliases without merging distinct clubs or players.
+34. [x] Store club competition membership with effective dates.
+35. [x] Store player registrations and loans with effective dates.
+36. [x] Store manager tenures with effective dates.
+37. [x] Store contracts with effective dates.
+38. [x] Normalize known kickoff times to UTC while preserving source timezones.
+39. [x] Preserve date-only precision when kickoff times are unknown.
+40. [x] Record fixture postponement history.
+41. [x] Store regular-time, extra-time, and penalty results separately.
+42. [x] Record competition rounds and neutral-venue flags.
+43. [x] Store event timestamps.
+44. [x] Store first-known timestamps where available.
+45. [x] Version record revisions with provenance.
+46. [x] Separate raw, canonical, derived, and output storage.
+47. [x] Implement imported-record validation.
+48. [x] Quarantine invalid records with reasons.
+49. [x] Calculate standings using applicable competition rules.
+50. [x] Test provider record parsing.
+51. [x] Test identity resolution.
+52. [x] Test historical division membership.
+53. [x] Test dated player registration and loan handling.
+54. [x] Test timezone and date-only handling.
+55. [x] Test competition-specific standings rules.
+56. [x] Verify historical as-of-date queries for matches, squads, managers, and standings.
+
+Implementation and rule scope: [historical standings](../docs/historical-standings.md). Evidence: [milestone 2 verification](../reports/milestone2-verification.md). Shipped rules are audited for 2023/24; unconfigured historical rules and missing personnel data are explicitly flagged.
+
+**Complete when:** historical matches, squads, managers, and standings can be queried for a date with correct membership and explicit missing-data flags.
+
+## Milestone 3: Results-only forecasts and initial tracking
+
+57. [ ] Build historical form features using only pre-match information.
+58. [ ] Build home/away performance features.
+59. [ ] Build historical goals features.
+60. [ ] Build opposition-strength features.
+61. [ ] Implement the home/draw/away frequency baseline.
+62. [ ] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
+63. [ ] Define chronological train/validation/test splits.
+64. [ ] Fit feature transformations using training data only.
+65. [ ] Implement rolling chronological backtests.
+66. [ ] Calculate log loss and Brier score.
+67. [ ] Assess probability calibration.
+68. [ ] Calculate supporting accuracy, macro F1, and goal-error metrics where applicable.
+69. [ ] Save forecasts with forecast time, data cutoff, versions, confidence, and explanations.
+70. [ ] Preserve original forecasts when revisions are issued.
+71. [ ] Settle forecasts after completed fixture results arrive.
+72. [ ] Record forecast revisions, postponements, voids, and result corrections as separate events.
+73. [ ] Verify reproducible baseline forecasts across all five leagues.
+74. [ ] Verify reproducible chronological baseline evaluations.
+75. [ ] Audit baseline features for future-information leakage.
+
+**Complete when:** repeatable results-only predictions are evaluated chronologically and remain auditable after results arrive. Together, milestones 1-3 deliver the plan's first concrete milestone.
+
+## Milestone 4: Playing styles, player ratings, and team averages
+
+76. [ ] Import available player statistics with dated coverage.
+77. [ ] Import available squad membership with dated coverage.
+78. [ ] Import available lineups with dated coverage.
+79. [ ] Import available injuries and suspensions with dated coverage.
+80. [ ] Import available manager tenures with dated coverage.
+81. [ ] Define position-aware player attributes.
+82. [ ] Define tactical roles.
+83. [ ] Normalize profile inputs for competition, era, minutes, and opposition strength.
+84. [ ] Build dated player style profiles with evidence, sample size, recency, and confidence.
+85. [ ] Build dated manager style profiles with evidence, sample size, recency, and confidence.
+86. [ ] Build evolving team style profiles with evidence, sample size, recency, and confidence.
+87. [ ] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
+88. [ ] Version player ratings by effective date and methodology.
+89. [ ] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
+90. [ ] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
+91. [ ] Define supported fallback estimates for unrated players with explicit confidence.
+92. [ ] Mark the full-squad average unavailable when an unrated player has no supported fallback.
+93. [ ] Calculate a separate starting-XI average with explicit membership.
+94. [ ] Calculate a separate available-squad average with explicit membership.
+95. [ ] Test historical squad membership used in ratings.
+96. [ ] Test reproducibility of player and team ratings.
+97. [ ] Test loan inclusion and exclusion in team averages.
+98. [ ] Test missing-rating and fallback behavior.
+
+**Complete when:** dated profiles and player/team ratings expose their evidence and uncertainty, and team averages can be reproduced from squad membership.
+
+## Milestone 5: Tactical and condition-aware predictions
+
+99. [ ] Derive tactical matchup features from supported style profiles.
+100. [ ] Add dated player and team rating features.
+101. [ ] Add pre-forecast player availability features.
+102. [ ] Add lineup features that distinguish likely from confirmed lineups.
+103. [ ] Add rotation features.
+104. [ ] Add positional-balance features.
+105. [ ] Add rest-day features.
+106. [ ] Add fixture-congestion features.
+107. [ ] Add travel features.
+108. [ ] Add venue and neutral-ground features.
+109. [ ] Add known local kickoff-time features.
+110. [ ] Add season-phase features.
+111. [ ] Add reliable weather and pitch features where available before the forecast.
+112. [ ] Enable domestic-cup prediction context.
+113. [ ] Enable continental-competition prediction context.
+114. [ ] Enable friendly-match prediction context.
+115. [ ] Enable lower-division prediction context.
+116. [ ] Validate competition weighting and opposition-strength adjustments.
+117. [ ] Calculate condition-based team statistics with sample sizes and uncertainty.
+118. [ ] Calculate condition-based manager statistics with sample sizes and uncertainty.
+119. [ ] Implement pooled estimates for sparse condition groups.
+120. [ ] Implement results-only fallback features for absent tactical or timing data.
+121. [ ] Add explicit missing-data indicators.
+122. [ ] Evaluate logistic regression against the baselines where supported by the data.
+123. [ ] Evaluate gradient boosting against the baselines where supported by the data.
+124. [ ] Evaluate calibrated goal models against the baselines where supported by the data.
+125. [ ] Measure the contribution of tactical, rating, and condition features using chronological evaluation.
+
+**Complete when:** forecasts across the five leagues use supported tactical and contextual inputs with documented fallback behavior and measured performance.
+
+## Milestone 6: Model selection and performance analytics
+
+126. [ ] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
+127. [ ] Select models using validation results.
+128. [ ] Confirm selected model performance on the reserved final test period.
+129. [ ] Maintain a versioned model registry.
+130. [ ] Maintain a versioned feature registry.
+131. [ ] Maintain a versioned profile and rating registry.
+132. [ ] Maintain a versioned evaluation dataset registry.
+133. [ ] Preserve forecast feature snapshots.
+134. [ ] Verify prediction settlement history.
+135. [ ] Verify forecast and result revision history.
+136. [ ] Report rolling model performance.
+137. [ ] Report model drift.
+138. [ ] Report probability calibration.
+139. [ ] Report historical standings.
+140. [ ] Report player and team rating changes.
+141. [ ] Report statistics under supported historical conditions.
+142. [ ] Document model limitations and sparse samples.
+143. [ ] Document the measured contribution of each feature group.
+
+**Complete when:** reproducible reports explain model selection and performance, and every settled forecast can be traced to its original inputs and versions.
+
+## Milestone 7: Manager fit, transfer candidates, and valuations
+
+144. [ ] Score current squad members against each manager's preferred roles and system.
+145. [ ] Score external candidates against each manager's preferred roles and system.
+146. [ ] Rank suitable players by role with explanations of strengths, gaps, squad balance, and depth.
+147. [ ] Rank plausible transfers using fit, contribution, age, availability, contract/loan status, fees, available wages, budget, and eligibility.
+148. [ ] Label recommendations, sourced transfer reports, and completed transfers separately with timestamps and uncertainty.
+149. [ ] Estimate dated player market-value ranges from supported performance, age, position, contract, injury, and comparable-transfer evidence.
+150. [ ] Store published values, model-estimated market values, and expected transfer fees as separate fields.
+151. [ ] Record valuation currencies.
+152. [ ] Record exchange-rate dates for currency conversions.
+153. [ ] Mark values unavailable when evidence is insufficient.
+154. [ ] Evaluate manager-player fit against later role and performance observations.
+155. [ ] Evaluate transfer rankings against simple baselines.
+156. [ ] Evaluate valuations against later observed fees.
+157. [ ] Document undisclosed fees and selection bias in valuation evaluation.
+
+**Complete when:** club/manager views explain suitable players and feasible candidates, and player profiles show dated values or explicit evidence gaps.
+
+## Milestone 8: API and responsive frontend
+
+158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
+159. [ ] Implement the defined API endpoints.
+160. [ ] Build league and season browsing.
+161. [ ] Build the upcoming-predictions view.
+162. [ ] Build the historical-results view.
+163. [ ] Build club histories spanning top and lower divisions.
+164. [ ] Build the club squad and average-rating view.
+165. [ ] Build the club manager and style-history view.
+166. [ ] Build the club condition-statistics view.
+167. [ ] Build the club tactical-matchup view.
+168. [ ] Build the club transfer-suggestions view.
+169. [ ] Build the player role and style view.
+170. [ ] Build the player rating-history view.
+171. [ ] Build the player manager-suitability view.
+172. [ ] Build the player club-history view.
+173. [ ] Build the player valuation view with dates and confidence.
+174. [ ] Add competition-enablement settings with provider-coverage limits.
+175. [ ] Add historical-range settings.
+176. [ ] Add refresh-preference settings.
+177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
+178. [ ] Display known kickoff times in the user's timezone.
+179. [ ] Flag date-only fixtures.
+180. [ ] Display sources, freshness, confidence, and missing coverage.
+181. [ ] Label forecasts, results, recommendations, and estimates distinctly.
+182. [ ] Implement loading states.
+183. [ ] Implement empty and sparse-data states.
+184. [ ] Implement failed-request states.
+185. [ ] Verify desktop workflows.
+186. [ ] Verify mobile workflows.
+
+**Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.
+
+## Milestone 9: Unified application and release readiness
+
+187. [ ] Add the top-level application entry point.
+188. [ ] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
+189. [ ] Verify that each workflow stage can run independently.
+190. [ ] Define the default workflow's execution order and dependency checks.
+191. [ ] Make the default workflow respect caches, refresh settings, and trained-model availability.
+192. [ ] Centralize application configuration.
+193. [ ] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
+194. [ ] Add structured logging.
+195. [ ] Add incremental imports.
+196. [ ] Add scheduled refreshes.
+197. [ ] Make supported runs deterministic.
+198. [ ] Provide actionable failure messages.
+199. [ ] Estimate storage requirements before enabling extensive historical event-level imports.
+200. [ ] Estimate provider API costs before enabling extensive historical event-level imports.
+201. [ ] Update project-facing naming to Football Predictor.
+202. [ ] Document setup instructions in the README.
+203. [ ] Document provider requirements and data coverage in the README.
+204. [ ] Document application startup in the README.
+205. [ ] Document troubleshooting in the README.
+206. [ ] Exclude credentials from source control.
+207. [ ] Exclude generated artifacts from source control except intentional fixtures or release outputs.
+208. [ ] Run an end-to-end check from import through prediction settlement and service output.
+209. [ ] Run representative multi-league recruitment checks.
+210. [ ] Run representative multi-league rating checks.
+211. [ ] Verify the documented workflow from a fresh checkout.
+212. [ ] Verify that outputs can be traced to configuration, data, and model versions.
+
+**Complete when:** the full application runs from one documented entry point with reproducible outputs and verified end-to-end behavior.

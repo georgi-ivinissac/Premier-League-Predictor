@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "registry": "competitions.json",
+  "enabled_competitions": [
+    "eng-premier-league",
+    "eng-championship",
+    "eng-league-one",
+    "eng-league-two",
+    "ger-bundesliga",
+    "ger-2-bundesliga",
+    "esp-la-liga",
+    "esp-segunda-division",
+    "fra-ligue-one",
+    "fra-ligue-two",
+    "ita-serie-a",
+    "ita-serie-b"
+  ],
+  "historical": {
+    "start_year": 2000,
+    "end_year": null
+  },
+  "cache": {
+    "enabled": true,
+    "directory": "../data/cache",
+    "ttl_seconds": 86400
+  },
+  "providers": {
+    "football-data": {
+      "enabled": false,
+      "kind": "http_csv",
+      "url_template": "https://www.football-data.co.uk/mmz4281/{season}/{code}.csv",
+      "mappings": {
+        "eng-premier-league": {
+          "code": "E0"
+        },
+        "eng-championship": {
+          "code": "E1"
+        },
+        "eng-league-one": {
+          "code": "E2"
+        },
+        "eng-league-two": {
+          "code": "E3"
+        },
+        "ger-bundesliga": {
+          "code": "D1"
+        },
+        "ger-2-bundesliga": {
+          "code": "D2"
+        },
+        "esp-la-liga": {
+          "code": "SP1"
+        },
+        "esp-segunda-division": {
+          "code": "SP2"
+        },
+        "fra-ligue-one": {
+          "code": "F1"
+        },
+        "fra-ligue-two": {
+          "code": "F2"
+        },
+        "ita-serie-a": {
+          "code": "I1"
+        },
+        "ita-serie-b": {
+          "code": "I2"
+        }
+      },
+      "credential_env": {},
+      "refresh_seconds": {
+        "results": 86400
+      },
+      "priority": 20,
+      "access_policy": "restricted",
+      "terms_reference": "https://football-data.co.uk/data",
+      "min_request_interval_seconds": 2,
+      "max_attempts": 3,
+      "timeout_seconds": 30
+    },
+    "local-openfootball": {
+      "enabled": false,
+      "kind": "local_text",
+      "root": "../data/england",
+      "mappings": {
+        "eng-premier-league": {
+          "filenames": [
+            "1-premierleague.txt"
+          ]
+        },
+        "eng-championship": {
+          "filenames": [
+            "2-championship.txt",
+            "2-division1.txt"
+          ]
+        },
+        "eng-league-one": {
+          "filenames": [
+            "3-league1.txt",
+            "3-division2.txt"
+          ]
+        },
+        "eng-league-two": {
+          "filenames": [
+            "4-league2.txt",
+            "4-division3.txt"
+          ]
+        }
+      },
+      "credential_env": {},
+      "refresh_seconds": {
+        "results": 86400
+      },
+      "priority": 10,
+      "access_policy": "public_domain",
+      "terms_reference": "https://github.com/openfootball/england/blob/master/LICENSE.md",
+      "min_request_interval_seconds": 1,
+      "max_attempts": 3,
+      "timeout_seconds": 30
+    },
+    "openfootball": {
+      "enabled": true,
+      "kind": "http_text",
+      "url_template": "https://raw.githubusercontent.com/openfootball/{path}",
+      "mappings": {
+        "eng-premier-league": {
+          "paths": [
+            "england/master/{season}/1-premierleague.txt"
+          ],
+          "season_paths": {
+            "1999": [
+              "england/master/archive/1990s/{season}/1-premierleague.txt"
+            ]
+          }
+        },
+        "eng-championship": {
+          "paths": [
+            "england/master/{season}/2-championship.txt",
+            "england/master/{season}/2-division1.txt"
+          ],
+          "season_paths": {
+            "1999": [
+              "england/master/archive/1990s/{season}/2-division1.txt"
+            ]
+          }
+        },
+        "eng-league-one": {
+          "paths": [
+            "england/master/{season}/3-league1.txt",
+            "england/master/{season}/3-division2.txt"
+          ],
+          "season_paths": {
+            "1999": [
+              "england/master/archive/1990s/{season}/3-division2.txt"
+            ]
+          }
+        },
+        "eng-league-two": {
+          "paths": [
+            "england/master/{season}/4-league2.txt",
+            "england/master/{season}/4-division3.txt"
+          ],
+          "season_paths": {
+            "1999": [
+              "england/master/archive/1990s/{season}/4-division3.txt"
+            ]
+          }
+        },
+        "ger-bundesliga": {
+          "paths": [
+            "deutschland/master/{season}/1-bundesliga.txt"
+          ]
+        },
+        "ger-2-bundesliga": {
+          "paths": [
+            "deutschland/master/{season}/2-bundesliga2.txt"
+          ]
+        },
+        "esp-la-liga": {
+          "paths": [
+            "espana/master/{season}/1-liga.txt"
+          ]
+        },
+        "esp-segunda-division": {
+          "paths": [
+            "espana/master/{season}/2-liga2.txt"
+          ]
+        },
+        "fra-ligue-one": {
+          "paths": [
+            "europe/master/france/{season}_fr1.txt"
+          ]
+        },
+        "fra-ligue-two": {
+          "paths": [
+            "europe/master/france/{season}_fr2.txt"
+          ]
+        },
+        "ita-serie-a": {
+          "paths": [
+            "italy/master/{season}/1-seriea.txt"
+          ]
+        },
+        "ita-serie-b": {
+          "paths": [
+            "italy/master/{season}/2-serieb.txt"
+          ]
+        }
+      },
+      "credential_env": {},
+      "refresh_seconds": {
+        "results": 86400
+      },
+      "priority": 10,
+      "access_policy": "public_domain",
+      "terms_reference": "https://github.com/openfootball",
+      "min_request_interval_seconds": 1,
+      "max_attempts": 3,
+      "timeout_seconds": 30
+    }
+  },
+  "offline": false,
+  "raw_directory": "../data/raw",
+  "output_directory": "../data/derived/imports",
+  "canonical_directory": "../data/canonical",
+  "derived_directory": "../data/derived",
+  "reports_directory": "../data/output",
+  "club_aliases": {
+    "GB": {
+      "Leicester City FC": "Leicester City",
+      "Leicester City": "Leicester City",
+      "Leicester": "Leicester City"
+    }
+  },
+  "tracked_clubs": [
+    {
+      "country": "GB",
+      "name": "Leicester City"
+    }
+  ]
+}
