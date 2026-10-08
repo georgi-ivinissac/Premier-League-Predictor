@@ -132,3 +132,38 @@ class FeatureTests(unittest.TestCase):
         self.assertIn('history_unavailable', venue['away']['flags'])
         self.put('fixture', id='home', neutral_site=False)
         self.assertNotIn('neutral_site_unverified', self.features()['clubs']['home']['venue']['flags'])
+
+    def test_goals_and_half_splits_use_club_orientation_and_actual_denominators(self):
+        self.game('away', '2023-09-01', 'c', 'a', 2, 1)
+        self.game('home', '2023-09-02', 'a', 'd', 3, 0)
+        self.put('result', id='away:result', halftime_home_goals=1, halftime_away_goals=1)
+        self.put('result', id='home:result', halftime_home_goals=0, halftime_away_goals=0)
+        a = self.features()['clubs']['home']
+        goals = a['goals']
+        self.assertEqual((goals['goals_for'], goals['goals_against'], goals['goal_difference']), (4, 2, 2))
+        self.assertEqual((goals['goals_for_per_game'], goals['goals_against_per_game']), (2, 1))
+        self.assertEqual((goals['clean_sheet_rate'], goals['failed_to_score_rate'],
+                          goals['both_teams_scored_rate'], goals['over_2_5_goals_rate']), (0.5, 0, 0.5, 1))
+        self.assertEqual((goals['first_half_goals_for_per_game'], goals['second_half_goals_for_per_game']), (0.5, 1.5))
+        self.assertEqual(a['venue']['home']['goals']['goals_for_per_game'], 3)
+        self.assertEqual(a['venue']['away']['goals']['goals_against_per_game'], 2)
+
+    def test_partial_half_coverage_and_empty_goal_history_do_not_create_zero_averages(self):
+        self.game('known-half', '2023-09-01', 'a', 'c', 1, 0)
+        self.put('result', id='known-half:result', halftime_home_goals=0, halftime_away_goals=0)
+        self.game('unknown-half', '2023-09-02', 'a', 'd', 2, 0)
+        features = self.features()
+        goals = features['clubs']['home']['goals']
+        self.assertEqual(goals['halftime_sample_size'], 1)
+        self.assertIsNone(goals['first_half_goals_for_per_game'])
+        self.assertIn('halftime_unavailable', goals['flags'])
+        self.assertIsNone(features['clubs']['away']['goals']['goals_for_per_game'])
+
+    def test_goal_window_excludes_old_scores_and_future_goal_corrections(self):
+        self.game('old', '2023-09-01', 'a', 'c', 9, 0)
+        self.game('recent', '2023-09-02', 'a', 'c', 1, 0)
+        early = self.features(window=1)
+        self.assertEqual(early['clubs']['home']['goals']['goals_for'], 1)
+        self.known = '2023-09-16T12:00:00Z'
+        self.put('result', id='recent:result', regular_home_goals=20)
+        self.assertEqual(self.features(window=1), early)

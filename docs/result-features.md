@@ -21,3 +21,9 @@ Feature JSON includes the implementation version, competition/season, target rev
 Each club has independent `venue.home` and `venue.away` form blocks. Filter by designated venue before taking each latest-N window, so a run of away matches cannot erase the club's older home history. Rates use each block's actual sample size; absent venue history remains null and flagged. Venue blocks use the same strict date and information cutoffs as overall form.
 
 Known neutral-site fixtures remain in overall form but enter neither venue block. Unknown neutrality uses the provider's home/away designation and flags `neutral_site_unverified`, rather than asserting a verified venue advantage. The excluded neutral-match count covers all eligible club history in the queried competition.
+
+## Step 59: Historical goals
+
+Overall and each venue window expose regular-time goals for/against, goal difference, per-game averages, clean-sheet and scoreless rates, both-teams-scored frequency, and the frequency of totals above 2.5 goals. Club orientation determines scored/conceded values. Counts and observed totals remain zero for empty samples, while averages and rates remain null.
+
+First/second-half scoring and conceding averages require halftime scores for every match in the block. Partial coverage exposes `halftime_sample_size`, null half averages, and `halftime_unavailable`; it never substitutes zero for missing halftime scores. Second-half goals subtract known halftime goals from regular-time totals. Neither additional extra-time nor shootout goals contribute. Each goals block identifies its source revisions and actual denominator.

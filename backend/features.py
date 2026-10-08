@@ -66,8 +66,45 @@ def _venue_features(history, club_id, window):
     flags = ['neutral_matches_excluded'] if neutral_count else []
     if any(match['fixture']['data']['neutral_site'] is None for match in home + away):
         flags.append('neutral_site_unverified')
-    return {'home': _form(home, club_id, window), 'away': _form(away, club_id, window),
+    home_block, away_block = _form(home, club_id, window), _form(away, club_id, window)
+    home_block['goals'] = _goals(home, club_id, window)
+    away_block['goals'] = _goals(away, club_id, window)
+    return {'home': home_block, 'away': away_block,
             'basis': 'fixture_designation', 'neutral_matches_excluded': neutral_count, 'flags': flags}
+
+
+def _goals(matches, club_id, window):
+    goals, halves = [], []
+    for match in matches:
+        home = match['fixture']['data']['home_club_id'] == club_id
+        score = match['result']['data']
+        own, other = ('home', 'away') if home else ('away', 'home')
+        gf, ga = score['regular_' + own + '_goals'], score['regular_' + other + '_goals']
+        goals.append((gf, ga))
+        hf, ha = score['halftime_' + own + '_goals'], score['halftime_' + other + '_goals']
+        if hf is not None and ha is not None:
+            halves.append((hf, ha, gf - hf, ga - ha))
+    count = len(goals)
+    gf, ga = sum(row[0] for row in goals), sum(row[1] for row in goals)
+    form = _form(matches, club_id, window)
+    flags = list(form['flags'])
+    if len(halves) < count:
+        flags.append('halftime_unavailable')
+    complete_half = bool(count and len(halves) == count)
+    return {'sample_size': count, 'requested_window': window, 'goals_for': gf, 'goals_against': ga,
+            'goal_difference': gf - ga, 'goals_for_per_game': gf / count if count else None,
+            'goals_against_per_game': ga / count if count else None,
+            'goal_difference_per_game': (gf - ga) / count if count else None,
+            'clean_sheet_rate': sum(against == 0 for _, against in goals) / count if count else None,
+            'failed_to_score_rate': sum(scored == 0 for scored, _ in goals) / count if count else None,
+            'both_teams_scored_rate': sum(scored > 0 and against > 0 for scored, against in goals) / count if count else None,
+            'over_2_5_goals_rate': sum(scored + against > 2 for scored, against in goals) / count if count else None,
+            'halftime_sample_size': len(halves),
+            'first_half_goals_for_per_game': sum(row[0] for row in halves) / count if complete_half else None,
+            'first_half_goals_against_per_game': sum(row[1] for row in halves) / count if complete_half else None,
+            'second_half_goals_for_per_game': sum(row[2] for row in halves) / count if complete_half else None,
+            'second_half_goals_against_per_game': sum(row[3] for row in halves) / count if complete_half else None,
+            'evidence': form['evidence'], 'flags': flags}
 
 
 def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospective=False, recorded_at=None):
@@ -123,6 +160,7 @@ def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospe
         club_id = fixture[side + '_club_id']
         recent = _recent(history, club_id, window)
         clubs[side] = {'club_id': club_id, 'form': _form(recent, club_id, window),
+                       'goals': _goals(recent, club_id, window),
                        'venue': _venue_features(history, club_id, window)}
     return {'version': VERSION, 'fixture_id': fixture_id, 'fixture_version': target['version'],
             'competition_id': fixture['competition_id'], 'season_id': fixture['season_id'],
