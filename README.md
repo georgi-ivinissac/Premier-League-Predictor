@@ -2,7 +2,7 @@
 
 The project is expanding into the multi-league Football Predictor described in [the development plan](plans/PLAN.md). [The milestone checklist](plans/MILESTONES.md) tracks delivery.
 
-Steps 1-56 provide historical imports, a versioned canonical store, validation/quarantine, dated history queries, and competition-aware standings. Predictions remain pending. See [implementation decisions](plans/IMPLEMENTATION_DECISIONS.md), [canonical data](docs/canonical-data.md), and [historical standings](docs/historical-standings.md). Shipped standings rules are audited for 2023/24; other seasons explicitly flag missing rules. Imported player/manager histories remain unavailable.
+Steps 1-60 provide historical imports, a versioned canonical store, validation/quarantine, dated queries, standings, and pre-match form, venue, goals, and opposition features. Predictions remain pending. See [implementation decisions](plans/IMPLEMENTATION_DECISIONS.md), [canonical data](docs/canonical-data.md), [historical standings](docs/historical-standings.md), and [results features](docs/result-features.md). Shipped standings rules are audited for 2023/24; other seasons explicitly flag missing rules. Imported player/manager histories remain unavailable.
 
 ## Run and validate
 

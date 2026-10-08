@@ -72,10 +72,12 @@ Implementation and rule scope: [historical standings](../docs/historical-standin
 
 ## Milestone 3: Results-only forecasts and initial tracking
 
-57. [ ] Build historical form features using only pre-match information.
-58. [ ] Build home/away performance features.
-59. [ ] Build historical goals features.
-60. [ ] Build opposition-strength features.
+57. [x] Build historical form features using only pre-match information.
+58. [x] Build home/away performance features.
+59. [x] Build historical goals features.
+60. [x] Build opposition-strength features.
+
+Steps 57–60: [results feature contracts](../docs/result-features.md) and [verification](../reports/results-feature-verification.md). Features enforce pre-match information/date cutoffs and expose sparse-history flags; historical source reconstruction requires explicit retrospective mode.
 61. [ ] Implement the home/draw/away frequency baseline.
 62. [ ] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
 63. [ ] Define chronological train/validation/test splits.
