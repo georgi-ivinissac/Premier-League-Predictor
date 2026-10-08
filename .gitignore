@@ -1,2 +1,19 @@
 __pycache__/
 *.py[cod]
+
+# Local credentials and overrides
+.env
+.env.*
+!.env.example
+config/*.local.json
+
+# Generated downloads and reports
+data/cache/
+data/raw/
+data/imports/
+data/standings.xlsx
+data/canonical/
+data/derived/
+data/output/
+.venv/
+.deps/

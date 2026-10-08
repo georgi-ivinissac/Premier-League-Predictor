@@ -1,0 +1,64 @@
+{
+  "version": "standings-rules-v1",
+  "profiles": [
+    {
+      "id": "premier-league-2023",
+      "competitions": ["eng-premier-league"], "seasons": [2023], "teams": 20,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["goal_difference", "goals_for", "h2h_points", "h2h_away_goals"],
+      "conditional_h2h": true, "decision_boundaries": [1, 17],
+      "incomplete_h2h": "stop", "unresolved": "neutral_playoff",
+      "references": ["https://www.premierleague.com/en/news/3999865", "https://www.premierleague.com/ar/news/4183163"]
+    },
+    {
+      "id": "dfl-2023",
+      "competitions": ["ger-bundesliga", "ger-2-bundesliga"], "seasons": [2023], "teams": 18,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["goal_difference", "goals_for", "h2h_goal_difference", "h2h_away_goals", "away_goals"],
+      "incomplete_h2h": "stop", "unresolved": "neutral_playoff",
+      "references": ["https://media.dfl.de/sites/2/2023/12/Spielordnung-SpOL-2023-12-12-Stand.pdf"]
+    },
+    {
+      "id": "rfef-2023-primera",
+      "competitions": ["esp-la-liga"], "seasons": [2023], "teams": 20,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["h2h_points", "h2h_goal_difference", "goal_difference", "goals_for", "fair_play"],
+      "two_club_criteria": ["h2h_goal_difference", "goal_difference", "goals_for", "fair_play"],
+      "restart_ties": true, "incomplete_h2h": "skip", "unresolved": "neutral_playoff",
+      "references": ["https://rfef.es/sites/default/files/2023-07/Reglamento%20General%20edici%C3%B3n%20julio%202023.pdf"]
+    },
+    {
+      "id": "rfef-2023-segunda",
+      "competitions": ["esp-segunda-division"], "seasons": [2023], "teams": 22,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["h2h_points", "h2h_goal_difference", "goal_difference", "goals_for", "fair_play"],
+      "two_club_criteria": ["h2h_goal_difference", "goal_difference", "goals_for", "fair_play"],
+      "restart_ties": true, "incomplete_h2h": "skip", "unresolved": "neutral_playoff",
+      "references": ["https://rfef.es/sites/default/files/2023-07/Reglamento%20General%20edici%C3%B3n%20julio%202023.pdf"]
+    },
+    {
+      "id": "lfp-2023-ligue1",
+      "competitions": ["fra-ligue-one"], "seasons": [2023], "teams": 18,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["goal_difference", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals", "goals_for", "away_goals", "fair_play"],
+      "incomplete_h2h": "skip", "unresolved": "fair_play_unavailable",
+      "references": ["https://www.lfp.fr/assets/23_24_Reglement_Integral_24_01_2024_1b201bf975.pdf"]
+    },
+    {
+      "id": "lfp-2023-ligue2",
+      "competitions": ["fra-ligue-two"], "seasons": [2023], "teams": 20,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["goal_difference", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals", "goals_for", "away_goals", "fair_play"],
+      "incomplete_h2h": "skip", "unresolved": "fair_play_unavailable",
+      "references": ["https://www.lfp.fr/assets/23_24_Reglement_Integral_24_01_2024_1b201bf975.pdf"]
+    },
+    {
+      "id": "serie-a-2023",
+      "competitions": ["ita-serie-a"], "seasons": [2023], "teams": 20,
+      "points": {"win": 3, "draw": 1, "loss": 0},
+      "criteria": ["h2h_points", "h2h_goal_difference", "goal_difference", "goals_for"],
+      "incomplete_h2h": "skip", "points_playoff_boundaries": [1, 17], "unresolved": "drawing_lots",
+      "references": ["https://www.figc.it/media/208461/23-deroga-art-51-noif-determinazione-classifica-campionato-serie-a-ss-2023-2024.pdf"]
+    }
+  ]
+}

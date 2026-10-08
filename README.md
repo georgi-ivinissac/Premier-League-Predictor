@@ -1,41 +1,90 @@
-# Premier League Predictor — dataset import
+# Premier League Predictor
 
-Purpose: load league match data from the local `england` dataset.
+The project is expanding into the multi-league Football Predictor described in [the development plan](plans/PLAN.md). [The milestone checklist](plans/MILESTONES.md) tracks delivery.
 
-**Requirements**
-- Python 3.8+
+Steps 1-56 provide historical imports, a versioned canonical store, validation/quarantine, dated history queries, and competition-aware standings. Predictions remain pending. See [implementation decisions](plans/IMPLEMENTATION_DECISIONS.md), [canonical data](docs/canonical-data.md), and [historical standings](docs/historical-standings.md). Shipped standings rules are audited for 2023/24; other seasons explicitly flag missing rules. Imported player/manager histories remain unavailable.
 
-**Usage**
+## Run and validate
 
-Run the importer:
-
-```powershell
-python backend/dataset_import.py
-```
-
-Generate the standings workbook:
+Use Python 3.9+ from the project root. Install the timezone database dependency in a local environment:
 
 ```powershell
-python backend/standings.py
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m backend.config
+python -m unittest discover -s tests -v
+python -m backend.dataset_import
+python -m backend.dataset_import --offline
+python -m backend.canonical_import
+python -m backend.standings --competition eng-premier-league --season 2023 --as-of 2024-05-20 --final --adjustments config/standings-adjustments.json
+python -m backend.verify_milestone2 --adjustments config/standings-adjustments.json
+python -m backend.dataset_import --competitions eng-premier-league eng-championship --seasons 1999 2023
 ```
 
-This creates `data/standings.xlsx`. The `All Seasons` sheet contains aggregate
-standings for the Premier League, Championship, League One, and League Two.
-Each remaining sheet represents one season and contains the four competition
-tables in order, with five blank rows between tables. Historical files named
-`division1`, `division2`, and `division3` are mapped to Championship, League
-One, and League Two respectively.
-Home Goals and Away Goals count goals scored in those locations. Half-time
-statistics use only matches that include a half-time score. GBH and GAH count
-goals scored before and after half-time; GcBH and GcAH count goals conceded in
-those periods. Matches without a half-time score are still included in all
-other statistics.
+Configuration validation prints a safe summary without downloading data. The default online import attempts all configured seasons and enabled competitions, including lower-division opponents. Public-domain OpenFootball files download sequentially with request spacing and bounded retries. Completed results are imported; structured fixtures remain later work. The legacy `python backend/dataset_import.py` invocation also works.
 
-The script deletes any existing `data/standings.xlsx` before creating the new
-workbook. Close the workbook in Excel or another program before running the
-script.
+Set `offline: true` or pass `--offline` to prohibit all network requests. Offline runs read retained, hash-verified cache entries, label stale data, and report absent or corrupt entries. A run with no imported results exits with code 1; invalid settings or unwritable output paths exit with code 2. Partial coverage still produces reports and must be reviewed.
 
-**Notes**
-- The script reads season files from `data/england`, so it does not require an internet connection or GitHub token.
-- Data is returned by `load_dataset()` grouped as `season -> division file -> matches`.
-- Each match contains home and away teams, full-time goals, and half-time goals when available.
+## Configuration
+
+- `config/competitions.json` defines stable IDs, country, division, season format, historical names, competition type, and reciprocal division links. It registers the five initial top divisions, their second divisions, and England's League One and League Two.
+- `config/settings.json` selects competitions, providers, historical years, offline mode, separate raw/canonical/derived/report directories, cache settings, aliases, and tracked clubs. All twelve registered competitions are enabled.
+- `config/standings-rules.json` declares dated standings criteria; `config/standings-adjustments.json` contains sourced 2023/24 Premier League point changes.
+
+Paths resolve relative to the settings file. Copy settings to `config/settings.local.json` for private overrides:
+
+```powershell
+python -m backend.config --config config/settings.local.json
+python -m backend.dataset_import --config config/settings.local.json
+```
+
+To add a league, add a unique registry entry, add its provider mapping, and include its ID in `enabled_competitions`. Registry types include `league`, `domestic_cup`, `continental`, and `friendly`; the initial adapters import autumn/spring league results only. Registry season formats are `autumn_spring` and `calendar_year`. Adding a mapping does not establish historical coverage.
+
+The enabled `openfootball` provider maps all twelve divisions to public-domain text datasets. `season_paths` overrides a mapping's default `paths` for a particular starting year, as used for England's 1999/2000 archive. All candidate files are checked so disagreements remain visible. The optional `local-openfootball` provider preserves the legacy England directory and filename aliases; enable it after supplying local files.
+
+Football-Data.co.uk CSV mappings remain as references but are disabled with a `restricted` policy after the terms audit. Restricted and unreviewed providers cannot be imported, including from cache. See [the provider audit](docs/provider-audit.md) for licensing, access findings, and missing player/manager requirements.
+
+Providers define a nonnegative `priority`; lower values win overlapping records, followed by provider ID, source path, and row order for deterministic ties. Selection uses a whole source record. Identical observations deduplicate into one result with all provenance retained. Differing scores, halftime scores, or kickoff fields produce a conflict report.
+
+`club_aliases` defines explicit country-scoped historical names. `tracked_clubs` selects history reports; imports retain every opponent's matches in enabled leagues. Membership reflects observed league appearances, not exact registration dates or today's top-flight club list. Only consecutive observed seasons produce division-change evidence; gaps and ambiguous seasons remain explicit.
+
+## Historical range, caching, and retries
+
+`historical.start_year` defaults to 2000 if omitted. `end_year: null` means the current calendar year. Bounds are inclusive and filter individual match dates. Autumn/spring ranges beginning in 2000 include 1999/2000 download candidates but retain only matches played from 2000 onward.
+
+`cache.enabled` controls online cache reuse. Shipped settings use `../data/cache` and a TTL of 86,400 seconds. Each provider separately configures `refresh_seconds.results`, initially 86,400 seconds. Freshness uses the shorter interval. Offline mode can replay stale entries. Raw retention remains enabled even when online cache reuse is disabled.
+
+Each provider configures positive integers for `min_request_interval_seconds`, `max_attempts`, and `timeout_seconds`. Retries handle HTTP 429, transient 5xx, and network failures. `Retry-After` seconds or HTTP dates extend backoff. Delays over 60 seconds defer a source with a retry timestamp. HTTP 404 is cached without retry. Refresh settings are applied when imports run; no automatic scheduler is started.
+
+## Outputs
+
+Each run stages a separate `data/derived/imports/runs/<run_id>/` directory. `data/derived/imports/latest.json` selects the latest run; published reports also appear under `data/output/imports/<run_id>/`. A subset run becomes latest too, so check the scope in `run.json`. Older `data/imports` runs remain retained.
+
+- `matches.jsonl`: dated, merged results with stable match/club IDs, source observations, and missing-field flags.
+- `memberships.json` and `tracked_clubs.json`: season/division observations, opponents, history gaps, ambiguity, and transitions.
+- `provenance.json`: retrieval time, source, content hash, raw path, terms reference, parser version, row counts, field coverage, and freshness.
+- `conflicts.json`: selected source and all differing observations.
+- `quarantine.json`: rejected source rows and reasons.
+- `coverage.json` and `coverage.md`: competition/season/data-type observations and gaps.
+- `run.json`: parser version, settings, counts, provider precedence, and import scope.
+
+Raw bytes are retained under `data/raw/<provider>/<sha256>.raw` with append-only retrieval logs. Cache manifests live under `data/cache`. Generated storage is ignored by Git. [The published coverage snapshot](reports/coverage.md) summarizes imported coverage.
+
+Canonical promotion writes `data/canonical/football.sqlite` from the latest retained import, without downloading data. It preserves IDs, source evidence, rounds, date precision, and observed membership boundaries. Run it again to replay without duplicate revisions. See [canonical verification](reports/canonical-verification.md).
+
+Promotion validates staged matches against retained raw rows, rolls back bad records, and publishes timestamped validation/quarantine reports under `data/output/canonical/`. It exits 1 for partial promotion requiring review. Standings save reproducible JSON snapshots in `data/derived/standings/` and publish CSV plus flags in `data/output/standings/`. [Milestone 2 verification](reports/milestone2-verification.md) records real-data checks.
+
+Known source timezones convert to UTC in the canonical store. The current text source's timezone convention remains unverified, so its local clocks retain null UTC by default; optional evidenced declarations are documented in [canonical data](docs/canonical-data.md). Unknown times are not inherited from preceding matches. Text year inference handles delayed seasons ending in July/August. Date-only records remain date-only.
+
+## Credentials
+
+The enabled public text and optional local providers require no credentials. `credential_env` maps credential names to process environment variable names, for example:
+
+```json
+"credential_env": {"api_key": "FOOTBALL_PROVIDER_API_KEY"}
+```
+
+`provider.credentials()` resolves the environment on demand and rejects absent or blank required values. Its returned object hides values in its representation; `.values` is for an adapter that implements the provider's documented authentication protocol. Current public HTTP adapters reject configured credentials as unsupported authentication rather than guessing a scheme. The configuration CLI never prints secret values.
+
+Environment files and local overrides are ignored by Git. Environment files are not automatically loaded. Keep secrets out of JSON and URLs.

@@ -1,0 +1,79 @@
+# Implementation decisions
+
+## Steps 46–56: Validated histories and competition standings
+
+Separate raw, canonical, derived, published-output, and cache storage. Retain `output_directory` as the compatible setting name for staged imports, now under `data/derived/imports`; publish reports under `data/output`. Preserve earlier local import runs rather than moving or deleting audit evidence.
+
+Validate staged records against reparsed, hash-verified source rows, explicit identities, provider policies, competition/season scope, and strict score types. Quarantine invalid records with original content, hashes, codes, and reasons. Use per-record savepoints and clear rolled-back identity caches; derive memberships only from accepted rows. Version promotion attempts' reports independently and return a review-required CLI status for partial promotions.
+
+Select historical revisions before applying payload filters. Keep match-date, first-known/observation, and database-recording cutoffs separate. Query squads and manager tenures with exclusive end dates; do not invent personnel or first-known timestamps for the results-only real import. Synthetic tests establish these contracts; real-date queries explicitly flag missing squads and managers.
+
+Replace the standings script with canonical season tables and JSON/CSV artifacts. Preserve its home/away, halftime, and per-game statistics, with nulls when halftime coverage is incomplete. Use sourced, exact-season rule profiles for 2023/24 rather than projecting present rules across the full imported history. Unknown rules withhold points/ranks. Ties remain joint unless an applicable criterion resolves them; incomplete head-to-head, missing fair play, neutral playoffs, and Serie A playoff outcomes remain explicit. Qualification boundaries can be supplied when supported by season/cup outcomes. Canonical events represent dated sanctions and appeal deltas, with separate adjustment-review coverage.
+
+Verify all five initial leagues' complete 2023/24 regular-season tables, the official Premier League final points/order including deductions, Leicester's dated division history, and retrospective versus contemporary source availability. Serie A's final cutoff includes the June 2 postponed match. See [query/rule contracts](../docs/historical-standings.md) and [verification evidence](../reports/milestone2-verification.md).
+
+## Steps 27-45: Canonical records and dated history
+
+Use SQLite schema version 1 with foreign keys, atomic writes, current entity projections, and append-only revision/observation ledgers. The canonical layer consumes retained imports without network access. Content hashes, source rows, retrieval times, parser/converter versions, all selected-source observations, and configuration snapshots remain available in provenance. Identical replays add no revisions.
+
+Preserve the importer's canonical IDs and explicit aliases. Provider mappings distinguish native IDs from source names and derived fixture keys. Reject silent identity reassignment and ambiguous name matches. Date-based source keys cannot independently establish identity across corrections that change dates or teams; stable provider IDs or explicit identity decisions are needed.
+
+Use inclusive start and exclusive end dates for club membership, registrations, loans, manager tenures, and contracts. Imported club memberships retain observed appearance boundaries rather than claiming exact registrations. Paired loan records support squad exclusion at the owning club and inclusion at the borrowing club.
+
+Separate event, first-known, observation, and recording timestamps. Keep unknown first-known timestamps null and use source observation time conservatively in historical knowledge queries. Apply relationship filters to historical snapshots, not today's rows. This prevents later corrections from changing earlier as-of queries.
+
+Normalize clocks only with verified source zones, preserve date-only precision, and retain source/venue zones independently. Add pinned `tzdata` for Windows and use Python 3.9+ `zoneinfo` with DST ambiguity/gap checks. OpenFootball's source timezone convention remains unverified; default imported clocks stay unresolved. Do not assign a country-based timezone or an actual kickoff instant from a scheduled clock.
+
+Keep fixture IDs through explicit postponements and store old/new schedule events. Store regular-time, additional extra-time, and shootout goals separately; unknown values remain null. The canonical audit exposed text annotations that the prior parser misread as clubs. Parser `results-v4` correctly interprets supported modern/classic extra-time and shootout syntax and awarded scores, and rejects unsupported score annotations. Re-import retained raw files offline and rebuild the canonical store; retain the pre-release verification databases locally as archives. Awarded results are marked separately and do not imply an actual played date.
+
+Preserve text round headings and unknown neutral-site flags. Player/manager and analysis schemas support future adapters, but this results-only promotion does not fabricate their data. Broader validation, standings, and the remaining milestone acceptance checks are still pending. Avoid rewriting identical projections on replay and use a bounded 64 MiB SQLite page cache; retain club identity observations once per raw source while preserving every fixture/result source row.
+
+See [canonical data contracts](../docs/canonical-data.md) and [verification evidence](../reports/canonical-verification.md).
+
+## Steps 1-2: Replace the legacy importer and standings scripts
+
+The working tree already deleted `backend/dataset_import.py` and `backend/standings.py` before implementation of steps 1-10. The decision was to replace both scripts rather than restore the England-only implementations. Steps 11-26 now supply the replacement importer; competition-aware standings remain planned for milestone 2.
+
+The old importer scans one hard-coded England directory and parses scores without retaining match dates. That cannot support configurable multi-league histories or date-aware forecasts. Its modern/classic score formats and local filename aliases remain useful compatibility requirements for the replacement.
+
+The old standings script depends on that importer, hard-codes four English divisions, and applies one points/tiebreak ordering. Replace it with canonical, competition-aware standings during milestone 2. Preserve the documented English workbook columns and halftime handling where applicable; verify legacy parsing and aggregation behavior through fixtures when the replacements are implemented.
+
+The replacement importer consumes the competition registry, provider mappings, historical range, cache settings, and refresh intervals introduced in steps 3-10. Public HTTP adapters reject configured credentials until a documented authentication scheme is implemented. The replacement standings code should consume canonical competition IDs and dated results.
+
+## Steps 3-10: Configuration foundation
+
+- Use source-controlled JSON and standard-library Python validation; no runtime dependency installation is needed for configuration.
+- Keep stable competition IDs independent of display names and provider codes. Historical names are aliases, not a claim of dated identity resolution.
+- Register the five initial top divisions, their second divisions, and England's League One and League Two. Division links describe adjacent registered competitions, not individual clubs' promotion events. An empty link means no further registered division, not an assertion that relegation cannot occur.
+- Store country codes as ISO two-letter codes; English competitions use `GB`. Stable IDs distinguish divisions within the same country.
+- Configure Football-Data.co.uk CSV result locations for all twelve leagues. Preserve the legacy local OpenFootball filename mappings for England as an optional disabled provider because no local dataset is currently present.
+- Result-source mappings are candidates, not completed coverage or licensing audits. Steps 12-13 still verify actual season/field availability and provider terms.
+- Interpret historical ranges as inclusive calendar years. Autumn/spring season downloads start one year earlier; the future importer must filter individual match dates to the configured range.
+- Load configured credentials from environment variables only when a provider needs them. Neither current provider requires a credential. Do not put secret values in JSON, URLs, CLI output, or logs.
+- Configure cache enablement, a directory, and TTL separately from each provider's results refresh interval. The default TTL and refresh interval are both 86,400 seconds. Loading configuration performs no downloads, creates no cache directories, and starts no scheduler; later import work applies these settings.
+
+Provider mapping references:
+
+- [England CSV listings](https://www.football-data.co.uk/englandm.php)
+- [Germany CSV listings](https://www.football-data.co.uk/germanym.php)
+- [Spain CSV listings](https://www.football-data.co.uk/spainm.php)
+- [France CSV listings](https://www.football-data.co.uk/francem.php)
+- [Italy CSV listings](https://www.football-data.co.uk/italym.php)
+
+## Steps 11-26: Historical import and observed coverage
+
+The earlier CSV source selection was provisional. The [access audit](../docs/provider-audit.md) found restrictions on Football-Data's automated data-training use. Keep its mappings disabled and block `restricted` and `unreviewed` policies, including cached reads. OpenFootball is now the enabled public-domain provider, with reviewed repository licence references in the audit.
+
+Add a generic HTTP text adapter with configurable source paths and per-season path overrides. England's 1999/2000 archive is a mapping override; the importer contains no country-specific download paths. Retain local Football.TXT parsing and a generic CSV parser for sources with suitable rights. Missing source files remain explicit coverage gaps.
+
+Keep immutable content-addressed raw bytes separately from cache manifests. Verify hashes on every cached read. Online reuse follows the shorter cache TTL/provider refresh interval; offline replay accepts stale verified files with freshness flags and never calls the network. Record downloads and failed retrievals in append-only logs. Each import creates a separate output run with safe settings, provenance, field/row counts, conflicts, rejected rows, memberships, and coverage.
+
+Use sequential requests, per-host spacing within a run, bounded retry attempts, and server `Retry-After` instructions. Cache missing files without retries; defer long retry delays rather than retrying early. Failed downloads are not reported as proven historical absence.
+
+Deduplicate by competition, season, match date, and country-scoped club identities. Lower configured provider priority wins; provider ID, source path, and row order break ties. Preserve all source observations and report differing scores, halftime scores, or kickoff fields. Do not synthesize a record from conflicting providers. Date/identity corrections that change a match key require the later canonical identity/revision work.
+
+Resolve only explicit club aliases. Membership reports use observed league matches and retain full opponent context. Track Leicester across the Premier League, Championship, and League One as real promotion/relegation evidence. Report unobserved requested seasons and ambiguous membership; do not infer exact registration dates or changes across missing seasons.
+
+Preserve explicit source dates and infer absent years from season boundaries and source order, including COVID-delayed summer finishes. Preserve only explicitly written local kickoff times; timezone verification and UTC conversion remain milestone 2 work. All imported dates are filtered to the inclusive configured calendar years.
+
+Publish intentional audit artifacts in [coverage.md](../reports/coverage.md) and [verification.md](../reports/verification.md), keeping generated raw/import/cache data out of source control. The Portuguese extension check changes only registry and provider settings and imports a real season. Player, manager, and detailed tactical datasets are explicitly not imported; the provider audit defines their field, chronology, coverage, licensing, and access requirements.

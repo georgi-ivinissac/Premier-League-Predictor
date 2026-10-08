@@ -1,0 +1,35 @@
+{
+  "version": "standings-adjustments-v1",
+  "events": [
+    {
+      "id": "epl-2023-everton-initial-deduction", "event_type": "points_adjustment",
+      "club_id": "club-32bfdc4a5daf96b3975f", "effective_date": "2023-11-17",
+      "first_known_at": null, "reference": "https://www.premierleague.com/en/news/3788486",
+      "details": {"competition_id": "eng-premier-league", "season_id": "eng-premier-league:2023", "points": -10, "reason": "Initial PSR sanction"}
+    },
+    {
+      "id": "epl-2023-everton-appeal-restoration", "event_type": "points_adjustment",
+      "club_id": "club-32bfdc4a5daf96b3975f", "effective_date": "2024-02-26",
+      "first_known_at": null, "reference": "https://www.premierleague.com/en/news/3912574",
+      "details": {"competition_id": "eng-premier-league", "season_id": "eng-premier-league:2023", "points": 4, "reason": "Appeal reduces initial sanction from ten points to six"}
+    },
+    {
+      "id": "epl-2023-forest-deduction", "event_type": "points_adjustment",
+      "club_id": "club-868ed1817121b20eea6c", "effective_date": "2024-03-18",
+      "first_known_at": null, "reference": "https://www.premierleague.com/es/news/3936397",
+      "details": {"competition_id": "eng-premier-league", "season_id": "eng-premier-league:2023", "points": -4, "reason": "PSR sanction"}
+    },
+    {
+      "id": "epl-2023-everton-second-deduction", "event_type": "points_adjustment",
+      "club_id": "club-32bfdc4a5daf96b3975f", "effective_date": "2024-04-08",
+      "first_known_at": null, "reference": "https://www.premierleague.com/en/news/3960088",
+      "details": {"competition_id": "eng-premier-league", "season_id": "eng-premier-league:2023", "points": -2, "reason": "Second PSR sanction"}
+    },
+    {
+      "id": "epl-2023-final-adjustment-review", "event_type": "standings_review",
+      "effective_date": "2024-05-20", "first_known_at": null,
+      "reference": "https://resources.premierleague.pulselive.com/premierleague/document/2025/07/24/99839920-d274-42aa-a2ac-e5612b4f6c61/PL_Handbook_25-26_Digital_24.07.pdf",
+      "details": {"competition_id": "eng-premier-league", "season_id": "eng-premier-league:2023", "covers_through": "2024-05-20", "reason": "Historical final table and both sanctioned clubs checked against the official handbook"}
+    }
+  ]
+}

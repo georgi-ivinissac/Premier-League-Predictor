@@ -1,0 +1,7 @@
+{
+  "competition_id": "eng-premier-league", "season_start": 2023, "effective_date": "2024-05-20",
+  "reference": "https://resources.premierleague.pulselive.com/premierleague/document/2025/07/24/99839920-d274-42aa-a2ac-e5612b4f6c61/PL_Handbook_25-26_Digital_24.07.pdf",
+  "reference_location": "Historical 2023/24 table, PDF page 401",
+  "points_by_position": [91, 89, 82, 68, 66, 63, 60, 60, 52, 49, 48, 48, 47, 46, 40, 39, 32, 26, 24, 16],
+  "clubs_by_position": ["Manchester City", "Arsenal", "Liverpool", "Aston Villa", "Tottenham Hotspur", "Chelsea", "Newcastle United", "Manchester United", "West Ham United", "Crystal Palace", "Brighton & Hove Albion", "AFC Bournemouth", "Fulham", "Wolverhampton Wanderers", "Everton", "Brentford", "Nottingham Forest", "Luton Town", "Burnley", "Sheffield United"]
+}

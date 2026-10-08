@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "competitions": [
+    {
+      "id": "eng-premier-league",
+      "name": "Premier League",
+      "country": "GB",
+      "division": 1,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "FA Premier League"
+      ],
+      "competition_type": "league",
+      "promotion_to": [],
+      "relegation_to": [
+        "eng-championship"
+      ]
+    },
+    {
+      "id": "eng-championship",
+      "name": "Championship",
+      "country": "GB",
+      "division": 2,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "Football League First Division"
+      ],
+      "competition_type": "league",
+      "promotion_to": [
+        "eng-premier-league"
+      ],
+      "relegation_to": [
+        "eng-league-one"
+      ]
+    },
+    {
+      "id": "eng-league-one",
+      "name": "League One",
+      "country": "GB",
+      "division": 3,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "Football League Second Division"
+      ],
+      "competition_type": "league",
+      "promotion_to": [
+        "eng-championship"
+      ],
+      "relegation_to": [
+        "eng-league-two"
+      ]
+    },
+    {
+      "id": "eng-league-two",
+      "name": "League Two",
+      "country": "GB",
+      "division": 4,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "Football League Third Division"
+      ],
+      "competition_type": "league",
+      "promotion_to": [
+        "eng-league-one"
+      ],
+      "relegation_to": []
+    },
+    {
+      "id": "ger-bundesliga",
+      "name": "Bundesliga",
+      "country": "DE",
+      "division": 1,
+      "season_format": "autumn_spring",
+      "historical_names": [],
+      "competition_type": "league",
+      "promotion_to": [],
+      "relegation_to": [
+        "ger-2-bundesliga"
+      ]
+    },
+    {
+      "id": "ger-2-bundesliga",
+      "name": "2. Bundesliga",
+      "country": "DE",
+      "division": 2,
+      "season_format": "autumn_spring",
+      "historical_names": [],
+      "competition_type": "league",
+      "promotion_to": [
+        "ger-bundesliga"
+      ],
+      "relegation_to": []
+    },
+    {
+      "id": "esp-la-liga",
+      "name": "La Liga",
+      "country": "ES",
+      "division": 1,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "Primera Division"
+      ],
+      "competition_type": "league",
+      "promotion_to": [],
+      "relegation_to": [
+        "esp-segunda-division"
+      ]
+    },
+    {
+      "id": "esp-segunda-division",
+      "name": "Segunda Division",
+      "country": "ES",
+      "division": 2,
+      "season_format": "autumn_spring",
+      "historical_names": [],
+      "competition_type": "league",
+      "promotion_to": [
+        "esp-la-liga"
+      ],
+      "relegation_to": []
+    },
+    {
+      "id": "fra-ligue-one",
+      "name": "Ligue 1",
+      "country": "FR",
+      "division": 1,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "Division 1"
+      ],
+      "competition_type": "league",
+      "promotion_to": [],
+      "relegation_to": [
+        "fra-ligue-two"
+      ]
+    },
+    {
+      "id": "fra-ligue-two",
+      "name": "Ligue 2",
+      "country": "FR",
+      "division": 2,
+      "season_format": "autumn_spring",
+      "historical_names": [
+        "Division 2"
+      ],
+      "competition_type": "league",
+      "promotion_to": [
+        "fra-ligue-one"
+      ],
+      "relegation_to": []
+    },
+    {
+      "id": "ita-serie-a",
+      "name": "Serie A",
+      "country": "IT",
+      "division": 1,
+      "season_format": "autumn_spring",
+      "historical_names": [],
+      "competition_type": "league",
+      "promotion_to": [],
+      "relegation_to": [
+        "ita-serie-b"
+      ]
+    },
+    {
+      "id": "ita-serie-b",
+      "name": "Serie B",
+      "country": "IT",
+      "division": 2,
+      "season_format": "autumn_spring",
+      "historical_names": [],
+      "competition_type": "league",
+      "promotion_to": [
+        "ita-serie-a"
+      ],
+      "relegation_to": []
+    }
+  ]
+}
