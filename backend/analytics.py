@@ -2,6 +2,7 @@
 from collections import defaultdict
 from backend.metrics import evaluate
 from backend.temporal import DataError
+import math
 
 DIMENSIONS=('league','season','division_transition','competition_type','manager_change','confidence','coverage')
 
@@ -35,3 +36,25 @@ def rolling_performance(forecasts,window=100):
         selected=[f for f in available if f['date']>=start]
         points.append(dict(through=day,from_date=start,requested_window=window,metrics=evaluate(selected)))
     return dict(window=window,policy='most recent fixtures expanded to whole dates',points=points)
+
+
+def drift_report(reference,recent):
+    keys=sorted({k for f in reference+recent for k in f.get('features',{}) if not k.endswith('.missing')})
+    features={}
+    for key in keys:
+        old=[r['features'].get(key) for r in reference if r['features'].get(key) is not None]
+        new=[r['features'].get(key) for r in recent if r['features'].get(key) is not None]
+        shift=None
+        if old and new:
+            mean=sum(old)/len(old)
+            scale=math.sqrt(sum((v-mean)**2 for v in old)/len(old))
+            shift=(sum(new)/len(new)-mean)/scale if scale else (0 if all(v==mean for v in new) else None)
+        features[key]=dict(reference_count=len(old),recent_count=len(new),standardized_mean_shift=shift,
+                           reference_missing_rate=1-len(old)/len(reference) if reference else None,
+                           recent_missing_rate=1-len(new)/len(recent) if recent else None,
+                           flags=['insufficient_or_constant_reference'] if shift is None else [])
+    labeled=bool(reference and recent and all('prediction' in r and 'actual' in r for r in reference+recent))
+    performance_delta=(evaluate(recent)['log_loss']-evaluate(reference)['log_loss']) if labeled else None
+    return dict(reference_sample_size=len(reference),recent_sample_size=len(recent),features=features,
+                log_loss_delta=performance_delta,
+                interpretation='descriptive covariate coverage and loss changes; no causal or significance claim')

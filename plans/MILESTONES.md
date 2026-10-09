@@ -208,7 +208,7 @@ contribution and absolute cross-league quality are not yet validated.
 134. [x] Verify prediction settlement history.
 135. [x] Verify forecast and result revision history.
 136. [x] Report rolling model performance.
-137. [ ] Report model drift.
+137. [x] Report model drift.
 138. [ ] Report probability calibration.
 139. [ ] Report historical standings.
 140. [ ] Report player and team rating changes.

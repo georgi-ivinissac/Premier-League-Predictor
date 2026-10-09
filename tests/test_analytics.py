@@ -1,5 +1,5 @@
 import unittest
-from backend.analytics import grouped_performance, rolling_performance
+from backend.analytics import grouped_performance, rolling_performance, drift_report
 
 
 def forecasts(count=60):
@@ -10,6 +10,14 @@ def forecasts(count=60):
 
 
 class AnalyticsTests(unittest.TestCase):
+    def test_drift_distinguishes_missing_and_shifted_values(self):
+        old=forecasts(12)
+        new=forecasts(12)
+        for row in new:
+            row['features']['results.ppg']+=10
+        report=drift_report(old,new)
+        self.assertGreater(report['features']['results.ppg']['standardized_mean_shift'],5)
+        self.assertIsNone(report['features']['rating.value']['standardized_mean_shift'])
     def test_rolling_metrics_use_complete_dates(self):
         rows=forecasts(60)
         report=rolling_performance(rows,5)
