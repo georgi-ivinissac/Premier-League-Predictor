@@ -99,3 +99,13 @@ of the same forecast remains a no-op. `revise_forecast` saves a new content ID
 and an atomic linking event, requiring the same fixture, a later forecast time,
 and a reason. Original probabilities, metadata, and snapshots remain unchanged.
 These additive triggers also protect existing prediction rows on store opening.
+
+## Step 71: Forecast settlement
+
+`python -m backend.settlement --settled-at OFFSET_TIMESTAMP` scans saved
+forecasts and then-known fixture/results. Completed played results settle
+regular-time scores into separate events with result/fixture revision references,
+actual outcome and metrics. Unknown, unplayed, awarded, future or incomplete
+fixtures remain pending. Stable event IDs make repeated settlement a no-op.
+Settlement never overwrites probabilities or snapshots. No scheduler is started;
+run this command after canonical imports publish new completed results.

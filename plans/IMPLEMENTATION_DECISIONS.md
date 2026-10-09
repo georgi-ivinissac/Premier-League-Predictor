@@ -127,3 +127,7 @@ Save content-addressed forecasts with training references, feature snapshots, ve
 ## Step 70: Immutable forecast revisions
 
 SQLite prohibits prediction updates/deletes; revisions save new IDs with parent links atomically. Two forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 71: Forecast settlement
+
+Then-known completed played results produce idempotent settlement events with regular-time metrics and source versions. Three forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
