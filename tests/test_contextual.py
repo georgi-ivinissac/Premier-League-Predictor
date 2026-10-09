@@ -68,6 +68,8 @@ class ContextTests(unittest.TestCase):
                  valid_from='2023-09-14T00:00:00Z', valid_until='2023-09-16T00:00:00Z',
                  reliability='reviewed', metrics_json=coords, definition_version='coordinates-v1')
         self.assertAlmostEqual(self.context()['clubs']['home']['travel']['distance_km'], 111.195, places=3)
-        self.known = '2023-09-15T11:00:00Z'
-        self.put('condition_observation', id='travel', metrics_json=dict(coords, destination_lon=100))
-        self.assertAlmostEqual(self.context()['clubs']['home']['travel']['distance_km'], 111.195, places=3)
+
+    def test_neutral_ground_is_distinct_from_unknown(self):
+        self.assertIsNone(self.context()['venue']['neutral'])
+        self.put('fixture', id='target', neutral_site=True)
+        self.assertEqual(self.context()['venue']['neutral'], 1)

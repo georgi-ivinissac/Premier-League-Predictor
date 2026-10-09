@@ -167,4 +167,12 @@ def travel_features(store, result, fixture, competition, history, at, recorded):
                               evidence=row, basis='great-circle origin-to-venue estimate; not an itinerary')
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features]
+def venue_features(store, result, fixture, competition, history, at, recorded):
+    known = result['known_at']
+    venue = store.get('venue', fixture['venue_id'], known_at=known, recorded_at=recorded) if fixture['venue_id'] else None
+    result['venue'] = dict(venue=venue, neutral=fixture['neutral_site'],
+                          designation_basis='fixture home and away designation',
+                          flags=[] if fixture['neutral_site'] is not None else ['neutrality_unknown'])
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features]

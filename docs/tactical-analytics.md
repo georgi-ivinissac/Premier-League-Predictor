@@ -26,3 +26,5 @@ The target is always the regular-time home/draw/away result.
 - Step 106: Congestion counts observed commitments over seven fourteen and twenty-eight days. Validation: `test_contextual.py` passes.
 
 - Step 107: Travel uses reviewed pre-forecast coordinates with explicit distance semantics. Validation: `test_contextual.py` passes.
+
+- Step 108: Venue revisions and neutral-ground flags distinguish unknown from confirmed neutrality. Validation: `test_contextual.py` passes.
