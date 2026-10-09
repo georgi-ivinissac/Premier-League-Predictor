@@ -24,3 +24,11 @@ normalization. These estimates are predicted goals, not provider shot-based xG.
 New clubs use league rates and sparse flags. Known neutral fixtures use equal
 pooled league goal means; neutral history does not train club venue rates.
 Unknown neutrality remains flagged. No hyperparameters are tuned on holdouts.
+
+## Step 63: Chronological splits
+
+`chronological_split` takes explicit validation and final-test start dates, plus
+an optional exclusive test end. Train is before validation; validation ends at
+test start. All matches on a date stay together. Empty partitions, duplicate
+fixture IDs, malformed dates, and non-increasing boundaries are rejected.
+Final test data stays separate from validation and model selection.

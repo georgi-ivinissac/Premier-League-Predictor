@@ -95,3 +95,7 @@ Use per-league fixed Laplace smoothing and strict pre-day information cutoffs. T
 ## Step 62: Poisson baseline
 
 Independent regular-time Poisson scores use training-only venue rates with fixed shrinkage. Three baseline tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 63: Chronological splits
+
+Explicit half-open date partitions preserve same-day groups and reserve final test data. Split boundary and duplicate tests pass. See [baseline contracts](../docs/results-baselines.md).
