@@ -201,7 +201,7 @@ contribution and absolute cross-league quality are not yet validated.
 127. [x] Select models using validation results.
 128. [x] Confirm selected model performance on the reserved final test period.
 129. [x] Maintain a versioned model registry.
-130. [ ] Maintain a versioned feature registry.
+130. [x] Maintain a versioned feature registry.
 131. [ ] Maintain a versioned profile and rating registry.
 132. [ ] Maintain a versioned evaluation dataset registry.
 133. [ ] Preserve forecast feature snapshots.

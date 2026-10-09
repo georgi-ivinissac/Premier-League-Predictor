@@ -6,6 +6,11 @@ from backend.temporal import DataError
 
 
 class RegistryTests(unittest.TestCase):
+    def test_feature_registry_freezes_schema_and_source(self):
+        a=self.registry.register_features(['results.ppg','results.ppg.missing'])
+        b=self.registry.register_features(['results.gf'])
+        self.assertNotEqual(a,b)
+        self.assertEqual(self.registry.get(a)['payload']['columns'],['results.ppg','results.ppg.missing'])
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

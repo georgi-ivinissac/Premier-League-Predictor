@@ -332,3 +332,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 128: Selected models are frozen before final test confirmation and baseline comparison. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 129: Model registry preserves immutable metadata and content-verified fitted artifacts. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 130: Feature registry versions freeze columns groups missing semantics and source hashes. See `docs/tactical-analytics.md` for contracts and validation.

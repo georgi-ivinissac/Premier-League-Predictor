@@ -70,3 +70,5 @@ The target is always the regular-time home/draw/away result.
 - Step 128: Selected models are frozen before final test confirmation and baseline comparison. Validation: `test_models.py` passes.
 
 - Step 129: Model registry preserves immutable metadata and content-verified fitted artifacts. Validation: `test_registry.py` passes.
+
+- Step 130: Feature registry versions freeze columns groups missing semantics and source hashes. Validation: `test_registry.py` passes.

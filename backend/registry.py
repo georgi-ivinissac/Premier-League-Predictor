@@ -82,3 +82,11 @@ class Registry:
         if self.get(identifier)['kind']!='model':
             raise DataError('Require a registered model artifact')
         return joblib.load(io.BytesIO(self.artifact(identifier)))
+
+    def register_features(self,columns):
+        from backend.feature_matrix import VERSION, GROUPS
+        source=Path(__file__).with_name('feature_matrix.py').read_bytes()
+        return self.register('feature','context-matrix',VERSION,
+                             dict(columns=sorted(columns),groups=GROUPS,
+                                  source_sha256=hashlib.sha256(source).hexdigest(),
+                                  missing_policy='null values plus explicit numeric indicators'))
