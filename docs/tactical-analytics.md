@@ -60,3 +60,5 @@ The target is always the regular-time home/draw/away result.
 - Step 123: Deterministic gradient boosting compares on the same chronological validation fixtures. Validation: `test_models.py` passes.
 
 - Step 124: Goal regression calibrates on a disjoint inner chronological training holdout. Validation: `test_models.py` passes.
+
+- Step 125: Chronological ablations measure paired feature-group contributions and supported coverage. Validation: `test_models.py` passes.

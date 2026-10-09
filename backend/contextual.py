@@ -73,12 +73,12 @@ def rating_features(store, result, fixture, competition, history, at, recorded):
     for side in ('home', 'away'):
         club = fixture[side + '_club_id']
         result['clubs'].setdefault(side, dict(club_id=club))['ratings'] = team_rating(
-            store, club, at[:10], at, recorded, fixture['id'])
+            store, club, fixture['scheduled_date'], at, recorded, fixture['id'])
 
 
 def availability_features(store, result, fixture, competition, history, at, recorded):
     for side, block in result['clubs'].items():
-        states = relations_as_of(store, 'availability', at[:10], at, recorded, club_id=block['club_id'])
+        states = relations_as_of(store, 'availability', fixture['scheduled_date'], at, recorded, club_id=block['club_id'])
         average = block['ratings']['available_squad']
         block['availability'] = dict(known_absences=len(average['excluded_player_ids']),
             absence_count=len(average['excluded_player_ids']) if average['status'] == 'available' else None,
@@ -89,7 +89,7 @@ def lineup_features(store, result, fixture, competition, history, at, recorded):
     for side, block in result['clubs'].items():
         average = block['ratings']['starting_xi']
         rows = [r for r in snapshots(store, 'lineup', at, recorded, club_id=block['club_id'], fixture_id=fixture['id'])
-                if r['data']['effective_date'] == at[:10]]
+                if r['data']['effective_date'] == fixture['scheduled_date']]
         chosen = [r for r in rows if r['data']['status'] == 'confirmed'] or rows
         block['lineup'] = dict(status=chosen[0]['data']['status'] if len(chosen) == 1 else 'unavailable',
             player_ids=chosen[0]['data']['player_ids_json'] if len(chosen) == 1 else [],

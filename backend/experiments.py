@@ -4,6 +4,9 @@ from backend.evaluation import chronological_split
 from backend.metrics import evaluate
 from backend.models import MODEL_TYPES
 from backend.conditions import validate_context_weights
+from backend.baselines import outcome
+from backend.temporal import DataError
+import math
 
 
 def forecast_rows(model, rows, partition):
@@ -28,3 +31,37 @@ def compare_models(rows, validation_start, test_start, test_end=None, candidates
     report = dict(split=split['boundaries'], policy='frozen train-only models; final test reserved until selection',
                   training_size=len(train), validation={k:evaluate(v) for k,v in forecasts.items()}, unsupported=unsupported)
     return dict(report=report, models=fitted, validation_forecasts=forecasts, split=split)
+
+
+def feature_contributions(run):
+    train=run['split']['parts']['train']
+    validation=run['split']['parts']['validation']
+    before=run['split']['boundaries']['validation_start']
+    variants={'results':('results',),'results+tactical':('results','tactical'),
+              'results+rating':('results','rating'),'results+condition':('results','condition'),
+              'all':('results','tactical','rating','condition')}
+    fitted,forecasts={},{}
+    for name,groups in variants.items():
+        try:
+            model=MODEL_TYPES['logistic']().fit(train,before,groups)
+            fitted[name]=model
+            forecasts[name]=forecast_rows(model,validation,'validation')
+        except DataError as exc:
+            return dict(status='unavailable',reason=str(exc))
+    base=forecasts['results']
+    report={}
+    for name,fs in forecasts.items():
+        deltas=[-math.log(max(1e-15,f['prediction']['probabilities'][outcome(f['actual']['home'],f['actual']['away'])]))
+                +math.log(max(1e-15,b['prediction']['probabilities'][outcome(b['actual']['home'],b['actual']['away'])]))
+                for f,b in zip(fs,base)]
+        mean=sum(deltas)/len(deltas)
+        se=math.sqrt(sum((d-mean)**2 for d in deltas)/(len(deltas)-1)/len(deltas)) if len(deltas)>1 else None
+        groups=variants[name]
+        supported={g:sum(any(v is not None and not k.endswith('.missing') and k.startswith(g+'.')
+                             for k,v in r['features'].items()) for r in validation) for g in groups}
+        report[name]=dict(metrics=evaluate(fs),log_loss_delta_vs_results=mean,
+                          paired_delta_interval_95=[mean-1.96*se,mean+1.96*se] if se is not None else None,
+                          supported_fixture_counts=supported,
+                          uncertainty='descriptive paired standard error; serial match dependence not modeled')
+    return dict(status='measured_on_validation',variants=report,
+                interpretation='negative delta favors added groups; absent coverage cannot establish contribution')

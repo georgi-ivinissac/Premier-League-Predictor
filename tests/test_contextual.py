@@ -97,6 +97,37 @@ class ContextTests(unittest.TestCase):
         self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
         self.assertEqual(self.context()['environment']['weather'], early)
 
+    def test_supported_squad_lineup_and_balance_are_used(self):
+        from backend.ratings import METHODOLOGY
+        positions=['GK','CB','CB','FB','FB','CM','CM','CM','W','W','ST']
+        players=[]
+        for i,position in enumerate(positions):
+            player=f'p{i}'
+            players.append(player)
+            self.put('player',id=player,name=player,position=position)
+            self.put('squad_membership',id='reg'+player,player_id=player,club_id='a',
+                     kind='registration',first_team=True,effective_from='2023-08-01')
+            self.put('rating',id='rate'+player,subject_kind='player',subject_id=player,
+                     effective_date='2023-09-15',data_cutoff=self.known,methodology_version=METHODOLOGY,
+                     value=50+i,confidence=.9,components_json={})
+        for kind in ('squads','availability'):
+            self.put('personnel_coverage',id=kind,competition_id='league',club_id='a',data_type=kind,
+                     effective_from='2023-08-01',effective_to='2024-01-01',status='available',complete=1,fields_json=[])
+        self.put('lineup',id='xi',fixture_id='target',club_id='a',effective_date='2023-09-15',
+                 status='likely',player_ids_json=players)
+        block=self.context()['clubs']['home']
+        self.assertEqual(block['ratings']['full_squad']['value'],55)
+        self.assertEqual(block['ratings']['starting_xi']['value'],55)
+        self.assertEqual(block['availability']['absence_count'],0)
+        self.assertEqual(block['balance']['counts']['GK'],1)
+
+    def test_day_before_forecast_can_use_dated_likely_lineup(self):
+        self.put('player', id='p', name='Player', position='ST')
+        self.put('lineup', id='xi', fixture_id='target', club_id='a', effective_date='2023-09-15',
+                 status='likely', player_ids_json=['p'])
+        result=build_context_features(self.store,'target','2023-09-14T10:00:00Z')
+        self.assertEqual(result['clubs']['home']['lineup']['status'],'likely')
+
     def test_missing_indicators_and_group_ablation(self):
         from backend.feature_matrix import numeric_features
         features = numeric_features(self.context())

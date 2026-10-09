@@ -16,6 +16,13 @@ def sample_rows(count=90):
 
 
 class ModelTests(unittest.TestCase):
+    def test_ablation_uses_identical_validation_fixture_sets(self):
+        from backend.experiments import feature_contributions
+        run=compare_models(sample_rows(),'2023-02-01','2023-03-01')
+        report=feature_contributions(run)
+        self.assertEqual(report['status'],'measured_on_validation')
+        self.assertEqual(report['variants']['results+rating']['supported_fixture_counts']['rating'],0)
+        self.assertAlmostEqual(report['variants']['results+rating']['log_loss_delta_vs_results'],0)
     def test_goal_calibration_uses_disjoint_days_within_train(self):
         from backend.models import CalibratedGoalModel
         rows=sample_rows(180)
