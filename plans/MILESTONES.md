@@ -200,7 +200,7 @@ contribution and absolute cross-league quality are not yet validated.
 126. [x] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
 127. [x] Select models using validation results.
 128. [x] Confirm selected model performance on the reserved final test period.
-129. [ ] Maintain a versioned model registry.
+129. [x] Maintain a versioned model registry.
 130. [ ] Maintain a versioned feature registry.
 131. [ ] Maintain a versioned profile and rating registry.
 132. [ ] Maintain a versioned evaluation dataset registry.

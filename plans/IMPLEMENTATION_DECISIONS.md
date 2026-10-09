@@ -330,3 +330,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 127: Model selection uses equally covered validation log loss and Brier with fixed tie rules. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 128: Selected models are frozen before final test confirmation and baseline comparison. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 129: Model registry preserves immutable metadata and content-verified fitted artifacts. See `docs/tactical-analytics.md` for contracts and validation.

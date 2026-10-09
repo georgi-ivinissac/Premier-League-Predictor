@@ -1,0 +1,25 @@
+import tempfile
+import unittest
+from pathlib import Path
+from backend.registry import Registry
+from backend.temporal import DataError
+
+
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.registry=Registry(tmp.name)
+        self.addCleanup(self.registry.close)
+
+    def test_versions_are_content_addressed_and_tampering_is_detected(self):
+        r=self.registry
+        first=r.register('model','league','v1',{'train':'dataset-a'},b'weights')
+        self.assertEqual(first,r.register('model','league','v1',{'train':'dataset-a'},b'weights'))
+        self.assertNotEqual(first,r.register('model','league','v1',{'train':'dataset-b'},b'weights'))
+        self.assertEqual(r.artifact(first),b'weights')
+        with self.assertRaises(Exception):
+            r.connection.execute('UPDATE entries SET name=? WHERE id=?',('changed',first))
+        (r.root/(r.get(first)['artifact_hash']+'.bin')).write_bytes(b'tampered')
+        with self.assertRaises(DataError):
+            r.artifact(first)

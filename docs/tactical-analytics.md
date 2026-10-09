@@ -68,3 +68,5 @@ The target is always the regular-time home/draw/away result.
 - Step 127: Model selection uses equally covered validation log loss and Brier with fixed tie rules. Validation: `test_models.py` passes.
 
 - Step 128: Selected models are frozen before final test confirmation and baseline comparison. Validation: `test_models.py` passes.
+
+- Step 129: Model registry preserves immutable metadata and content-verified fitted artifacts. Validation: `test_registry.py` passes.
