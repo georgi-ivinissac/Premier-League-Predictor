@@ -324,3 +324,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 124: Goal regression calibrates on a disjoint inner chronological training holdout. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 125: Chronological ablations measure paired feature-group contributions and supported coverage. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 126: Performance comparisons retain league season transitions manager confidence and coverage segments. See `docs/tactical-analytics.md` for contracts and validation.

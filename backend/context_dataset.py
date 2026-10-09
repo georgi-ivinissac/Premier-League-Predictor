@@ -82,6 +82,29 @@ def dataset(store,competition_id,history_start,end,*,retrospective=False,recorde
         metadata=dict(league=competition_id,season=row['season_id'],competition_type=context['competition_context']['type'],
                       division_transition='unknown',manager_change='unknown',
                       coverage='personnel_supported' if all(r is not None for r in ratings) else 'results_only_or_partial')
+        changed=[]
+        for side in ('home','away'):
+            assignment=managers.get(side)
+            if assignment:
+                tenure=store.get('manager_tenure',assignment['tenure_id'],known_at=at,recorded_at=recorded_at)
+                changed.append((date.fromisoformat(row['date'])-date.fromisoformat(tenure['data']['effective_from'])).days <= 30)
+        if len(changed)==2:
+            metadata['manager_change']='recent' if any(changed) else 'stable'
+        transitions=[]
+        if isinstance(store,RetrospectiveView):
+            for side in ('home','away'):
+                previous=[]
+                for match in store.history[None]:
+                    f=match['fixture']['data']
+                    if f['actual_date']>=row['date'] or f['season_id']==row['season_id'] or row[side] not in (f['home_club_id'],f['away_club_id']):
+                        continue
+                    comp=store.get('competition',f['competition_id'],recorded_at=recorded_at)
+                    if comp and comp['data']['competition_type']=='league':
+                        previous.append((f['actual_date'],comp['data']['division']))
+                if previous:
+                    transitions.append(max(previous)[1] != context['competition_context']['division'])
+        if len(transitions)==2:
+            metadata['division_transition']='changed' if any(transitions) else 'stable'
         rows.append(dict(row,features=numeric_features(context),forecast_at=at,
                          context_snapshot_id=stable_id('context',context),metadata=metadata,managers=managers,
                          conditions={'neutral':context['venue']['neutral'],

@@ -62,3 +62,5 @@ The target is always the regular-time home/draw/away result.
 - Step 124: Goal regression calibrates on a disjoint inner chronological training holdout. Validation: `test_models.py` passes.
 
 - Step 125: Chronological ablations measure paired feature-group contributions and supported coverage. Validation: `test_models.py` passes.
+
+- Step 126: Performance comparisons retain league season transitions manager confidence and coverage segments. Validation: `test_analytics.py` passes.

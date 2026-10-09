@@ -197,7 +197,7 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 6: Model selection and performance analytics
 
-126. [ ] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
+126. [x] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
 127. [ ] Select models using validation results.
 128. [ ] Confirm selected model performance on the reserved final test period.
 129. [ ] Maintain a versioned model registry.
