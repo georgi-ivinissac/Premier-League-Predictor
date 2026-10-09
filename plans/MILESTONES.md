@@ -187,7 +187,7 @@ contribution and absolute cross-league quality are not yet validated.
 118. [x] Calculate condition-based manager statistics with sample sizes and uncertainty.
 119. [x] Implement pooled estimates for sparse condition groups.
 120. [x] Implement results-only fallback features for absent tactical or timing data.
-121. [ ] Add explicit missing-data indicators.
+121. [x] Add explicit missing-data indicators.
 122. [ ] Evaluate logistic regression against the baselines where supported by the data.
 123. [ ] Evaluate gradient boosting against the baselines where supported by the data.
 124. [ ] Evaluate calibrated goal models against the baselines where supported by the data.

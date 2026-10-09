@@ -52,3 +52,5 @@ The target is always the regular-time home/draw/away result.
 - Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. Validation: `test_conditions.py` passes.
 
 - Step 120: Results-only form goals and opposition remain available as independent fallbacks. Validation: `test_contextual.py` passes.
+
+- Step 121: Every numeric input has a missing indicator and stable feature-group identity. Validation: `test_contextual.py` passes.

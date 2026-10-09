@@ -97,6 +97,13 @@ class ContextTests(unittest.TestCase):
         self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
         self.assertEqual(self.context()['environment']['weather'], early)
 
+    def test_missing_indicators_and_group_ablation(self):
+        from backend.feature_matrix import numeric_features
+        features = numeric_features(self.context())
+        self.assertEqual(features['rating.home.full_squad.missing'], 1)
+        self.assertIsNone(features['rating.home.full_squad'])
+        self.assertTrue(all(k.startswith('results.') for k in numeric_features(self.context(), ('results',))))
+
     def test_results_fallback_survives_missing_personnel(self):
         self.game('prior', '2023-09-10', 'a', 'c', 2, 0)
         context = self.context()

@@ -314,3 +314,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 120: Results-only form goals and opposition remain available as independent fallbacks. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 121: Every numeric input has a missing indicator and stable feature-group identity. See `docs/tactical-analytics.md` for contracts and validation.
