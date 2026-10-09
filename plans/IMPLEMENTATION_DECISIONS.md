@@ -278,3 +278,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 101: Pre-forecast availability preserves dated absences and coverage gaps. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 102: Lineups distinguish likely and confirmed with first-known boundaries. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 103: Rotation measures changes against the preceding confirmed match lineup. See `docs/tactical-analytics.md` for contracts and validation.

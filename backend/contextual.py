@@ -92,4 +92,21 @@ def lineup_features(store, result, fixture, competition, history, at, recorded):
                   and set(chosen[0]['data']['player_ids_json']) <= set(block['ratings']['squad']['player_ids']))
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features]
+def rotation_features(store, result, fixture, competition, history, at, recorded):
+    prior_ids = {m['fixture']['entity_id'] for m in history}
+    for side, block in result['clubs'].items():
+        rows = [r for r in snapshots(store, 'lineup', at, recorded, club_id=block['club_id'], status='confirmed')
+                if r['data']['fixture_id'] in prior_ids and r['data']['effective_date'] < at[:10]
+                and len(set(r['data']['player_ids_json'])) == 11]
+        rows.sort(key=lambda r: (r['data']['effective_date'], r['entity_id']))
+        latest_day = max((m['fixture']['data']['actual_date'] for m in history
+                         if block['club_id'] in (m['fixture']['data']['home_club_id'], m['fixture']['data']['away_club_id'])), default=None)
+        latest = [r for r in rows if r['data']['effective_date'] == latest_day]
+        supported = block['lineup']['valid'] and len(latest) == 1
+        block['rotation'] = dict(changes=11 - len(set(block['lineup']['player_ids']) &
+            set(latest[0]['data']['player_ids_json'])) if supported else None,
+            previous_lineup=latest[0] if len(latest) == 1 else None,
+            flags=[] if supported else ['consecutive_lineups_unavailable'])
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features]

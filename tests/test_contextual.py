@@ -40,3 +40,6 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(self.context()['clubs']['home']['lineup'], early)
         self.assertEqual(early['status'], 'likely')
         self.assertFalse(early['valid'])
+
+    def test_rotation_without_consecutive_lineups_is_unavailable(self):
+        self.assertIsNone(self.context()['clubs']['home']['rotation']['changes'])

@@ -16,3 +16,5 @@ The target is always the regular-time home/draw/away result.
 - Step 101: Pre-forecast availability preserves dated absences and coverage gaps. Validation: `test_contextual.py` passes.
 
 - Step 102: Lineups distinguish likely and confirmed with first-known boundaries. Validation: `test_contextual.py` passes.
+
+- Step 103: Rotation measures changes against the preceding confirmed match lineup. Validation: `test_contextual.py` passes.
