@@ -36,3 +36,24 @@ def verify_settlement_history(store,forecast_id,known_at=None):
         settlements.append(event['entity_id'])
     return dict(forecast_id=forecast_id,passed=True,settlement_ids=settlements,event_count=len(events),
                 original_feature_version=p['feature_version'],model_version=p['model_version'])
+
+
+def verify_revision_history(store,forecast_id,known_at=None):
+    audit=verify_settlement_history(store,forecast_id,known_at)
+    events=forecast_history(store,forecast_id,known_at)
+    ids={e['entity_id']:e for e in events}
+    counts={}
+    for event in events:
+        kind=event['data']['event_type']
+        details=event['data']['details_json']
+        counts[kind]=counts.get(kind,0)+1
+        if kind=='forecast_revision':
+            old=store.get('prediction',details['original_forecast_id'])
+            new=store.get('prediction',details['revised_forecast_id'])
+            if (not old or not new or old['data']['fixture_id']!=new['data']['fixture_id']
+                    or old['data']['forecast_at']>=new['data']['forecast_at']):
+                raise DataError('Invalid forecast revision lineage')
+        parent=details.get('supersedes_settlement_id')
+        if parent and (parent not in ids or ids[parent]['data']['event_type']!='forecast_settlement'):
+            raise DataError('Lifecycle correction has no retained parent settlement')
+    return dict(audit,event_counts=counts)

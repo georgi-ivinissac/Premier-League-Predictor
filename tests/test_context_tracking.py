@@ -9,6 +9,22 @@ from backend.temporal import DataError
 
 
 class ContextTrackingTests(unittest.TestCase):
+    def test_result_corrections_preserve_forecast_and_old_settlement(self):
+        from backend.settlement import settle_forecasts
+        from backend.tracking_audit import verify_revision_history
+        identifier=save_context_forecast(self.store,self.forecast())
+        original=self.store.get('prediction',identifier)
+        self.known='2023-09-15T18:00:00Z'
+        self.put('fixture',id='target',actual_date='2023-09-15',status='completed')
+        self.put('result',id='r',fixture_id='target',regular_home_goals=2,regular_away_goals=1)
+        settle_forecasts(self.store,'2023-09-15T19:00:00Z')
+        self.known='2023-09-16T09:00:00Z'
+        self.put('result',id='r',regular_home_goals=0)
+        settle_forecasts(self.store,'2023-09-16T10:00:00Z')
+        audit=verify_revision_history(self.store,identifier)
+        self.assertEqual(audit['event_counts']['forecast_settlement'],2)
+        self.assertEqual(audit['event_counts']['forecast_result_correction'],1)
+        self.assertEqual(self.store.get('prediction',identifier),original)
     def test_context_forecast_settlement_is_idempotent_and_auditable(self):
         from backend.settlement import settle_forecasts
         from backend.tracking_audit import verify_settlement_history

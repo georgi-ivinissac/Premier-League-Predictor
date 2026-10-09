@@ -57,6 +57,21 @@ def save_context_forecast(store,forecast):
     return identifier
 
 
+def revise_context_forecast(store,original_id,forecast,reason):
+    original=store.get('prediction',original_id)
+    if (not original or original['data']['fixture_id']!=forecast['fixture_id']
+            or forecast['forecast_at']<=original['data']['forecast_at'] or not reason.strip()):
+        raise DataError('Forecast revision requires the same fixture a later time and a reason')
+    with store.transaction():
+        revised=save_context_forecast(store,forecast)
+        identifier=stable_id('forecast-revision',original_id,revised)
+        store.put('event',dict(id=identifier,fixture_id=forecast['fixture_id'],event_type='forecast_revision',
+                  occurred_at=forecast['forecast_at'],timestamp_precision='timestamp',
+                  details_json=dict(original_forecast_id=original_id,revised_forecast_id=revised,reason=reason)),
+                  {'provider':'context-model','source':revised},first_known_at=forecast['forecast_at'])
+    return revised
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--database',required=True,type=Path)

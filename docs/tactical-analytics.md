@@ -80,3 +80,5 @@ The target is always the regular-time home/draw/away result.
 - Step 133: Registered contextual forecasts preserve full canonical and numeric feature snapshots. Validation: `test_context_tracking.py` passes.
 
 - Step 134: Settlement audits resolve immutable score revisions and independently reproduce metrics. Validation: `test_context_tracking.py` passes.
+
+- Step 135: Forecast and result revision audits preserve lineage original probabilities and settlement parents. Validation: `test_context_tracking.py` passes.
