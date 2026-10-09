@@ -103,3 +103,7 @@ Explicit half-open date partitions preserve same-day groups and reserve final te
 ## Step 64: Training-only transformations
 
 Freeze identity baseline transforms and optional numeric scaling with training dataset hash and boundary. Two evaluation tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 65: Rolling backtests
+
+Expanding daily refits freeze transformations and models before target-day results; contemporary runs re-query revisions. Three evaluation tests pass. See [baseline contracts](../docs/results-baselines.md).

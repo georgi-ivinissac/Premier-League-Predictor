@@ -41,3 +41,16 @@ count/rate estimators need no imputation or scaling. The fitted snapshot freezes
 its training-data hash and version. Optional numeric feature standardization
 uses training means/population scales only, with unit scale for constants;
 `apply` never refits on validation/test data and rejects nonfinite values.
+
+## Step 65: Rolling chronological backtests
+
+`rolling_backtest` refits both fixed baselines and their training-only transform
+once per forecast date using expanding history strictly before that date.
+Forecasts on a day share training. Earlier validation/test outcomes may enter
+later refits, as in an operational daily workflow; they never select parameters.
+Validation and final-test scores remain separate. Minimum training defaults to
+30 matches; skipped fixtures and reasons are retained. Contemporary runs require
+a canonical store and re-query eligible revisions and target schedules at each
+forecast time, preventing later corrections from replacing then-known history.
+Retrospective runs explicitly flag their use of current historical revisions.
+Dataset/training hashes, fit dates, sample sizes, predictions and labels persist.

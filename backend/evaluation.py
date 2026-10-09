@@ -3,6 +3,7 @@
 import math
 
 from backend.canonical import stable_id
+from backend.baselines import FrequencyBaseline, PoissonBaseline, result_rows, training_rows
 from backend.temporal import DataError, iso_date
 
 VERSION = 'chronological-evaluation-v1'
@@ -66,3 +67,63 @@ def chronological_split(rows, validation_start, test_start, test_end=None):
         raise DataError('Each chronological split needs at least one match')
     return {'version': VERSION, 'boundaries': {'validation_start': validation_start,
             'test_start': test_start, 'test_end_exclusive': test_end}, 'parts': parts}
+
+
+def rolling_backtest(rows, validation_start, test_start, *, test_end=None,
+                     retrospective=False, store=None, recorded_at=None, min_train=30):
+    """Expanding refits once per day; earlier holdout outcomes may train later days."""
+    if type(min_train) is not int or min_train < 1:
+        raise DataError('min_train must be a positive integer')
+    if not retrospective and store is None:
+        raise DataError('Contemporary backtests need a store for historical revision queries')
+    if len({r['competition_id'] for r in rows}) != 1:
+        raise DataError('Backtest each competition independently')
+    split = chronological_split(rows, validation_start, test_start, test_end)
+    competition = rows[0]['competition_id']
+    forecasts, skipped, fits = [], [], []
+    for part in ('validation', 'test'):
+        targets = split['parts'][part]
+        for day in sorted({r['date'] for r in targets}):
+            forecast_at = day + 'T00:00:00Z'
+            available = rows if retrospective else result_rows(store, competition, known_at=forecast_at,
+                                                              recorded_at=recorded_at)
+            train = training_rows(available, forecast_at, retrospective=retrospective)
+            daily = [r for r in targets if r['date'] == day]
+            if len(train) < min_train:
+                skipped.extend({'fixture_id': r['fixture_id'], 'partition': part,
+                                'reason': 'insufficient_training'} for r in daily)
+                continue
+            transform = TrainingTransform().fit(train, day)
+            models = [cls().fit(transform.apply(train)) for cls in (FrequencyBaseline, PoissonBaseline)]
+            fit = {'forecast_at': forecast_at, 'partition': part, 'training_size': len(train),
+                   'trained_through': max(r['date'] for r in train), 'transform': transform.snapshot()}
+            fits.append(fit)
+            for target in daily:
+                if not retrospective:
+                    snapshot = store.get('fixture', target['fixture_id'], known_at=forecast_at, recorded_at=recorded_at)
+                    if snapshot is None or not snapshot['data']['scheduled_date']:
+                        skipped.append({'fixture_id': target['fixture_id'], 'partition': part,
+                                        'reason': 'target_not_known'})
+                        continue
+                    f = snapshot['data']
+                    if (forecast_at[:10] > f['scheduled_date'] or
+                            (f['scheduled_utc'] and forecast_at >= f['scheduled_utc'])):
+                        skipped.append({'fixture_id': target['fixture_id'], 'partition': part,
+                                        'reason': 'target_schedule_ineligible'})
+                        continue
+                    prediction_fixture = {'competition_id': competition, 'home': f['home_club_id'],
+                                          'away': f['away_club_id'], 'neutral': f['neutral_site']}
+                else:
+                    prediction_fixture = target
+                for model in models:
+                    prediction = model.predict(prediction_fixture)
+                    forecasts.append({'fixture_id': target['fixture_id'], 'partition': part,
+                                      'forecast_at': forecast_at, 'data_cutoff': fit['trained_through'],
+                                      'training_id': transform.training_id, 'prediction': prediction,
+                                      'actual': {'home': target['home_goals'], 'away': target['away_goals']}})
+    return {'version': VERSION, 'competition_id': competition, 'split': split['boundaries'],
+            'knowledge_mode': 'retrospective' if retrospective else 'contemporary',
+            'recorded_at': recorded_at, 'min_train': min_train,
+            'policy': 'expanding_daily_refit_previous_days_only_fixed_models',
+            'dataset_id': stable_id('evaluation', rows), 'fits': fits, 'forecasts': forecasts, 'skipped': skipped,
+            'flags': ['retrospective_sources_not_contemporary_evidence'] if retrospective else []}
