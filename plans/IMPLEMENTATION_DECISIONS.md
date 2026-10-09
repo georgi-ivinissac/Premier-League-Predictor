@@ -115,3 +115,7 @@ Use natural log loss with 1e-15 floor and unhalved multiclass Brier score. Hand-
 ## Step 67: Calibration assessment
 
 Classwise reliability bins expose sample sizes and ECE; empty bins remain null. Two metric tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 68: Supporting metrics
+
+Accuracy, fixed-three-class macro F1, and goal MAE/RMSE have explicit denominators. Three metric tests pass. See [baseline contracts](../docs/results-baselines.md).

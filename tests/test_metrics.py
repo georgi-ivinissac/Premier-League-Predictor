@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from backend.metrics import calibration, probability_metrics
+from backend.metrics import calibration, probability_metrics, supporting_metrics
 from backend.temporal import DataError
 
 
@@ -11,6 +11,16 @@ def forecast(p, hg=1, ag=0, goals=None):
 
 
 class MetricTests(unittest.TestCase):
+    def test_accuracy_macro_f1_and_goal_error_denominators(self):
+        rows = [forecast([.8, .1, .1], 2, 0, {'home': 1, 'away': 1}),
+                forecast([.1, .8, .1], 0, 1)]
+        metrics = supporting_metrics(rows)
+        self.assertEqual(metrics['accuracy'], .5)
+        self.assertEqual(metrics['macro_f1'], 1 / 3)
+        self.assertEqual(metrics['goal_sample_size'], 1)
+        self.assertEqual((metrics['goal_mae'], metrics['goal_rmse']), (1, 1))
+        self.assertIsNone(supporting_metrics([rows[1]])['goal_mae'])
+
     def test_calibration_edges_empty_bins_and_hand_ece(self):
         result = calibration([forecast([1, 0, 0]), forecast([0, 1, 0], 0, 0)], bins=2)
         self.assertEqual(result['classes']['home']['ece'], 0)

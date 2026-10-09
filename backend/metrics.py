@@ -30,7 +30,7 @@ def probability_metrics(forecasts):
 
 
 def summarize_backtest(run):
-    return {part: {model: probability_metrics([f for f in run['forecasts']
+    return {part: {model: evaluate([f for f in run['forecasts']
                 if f['partition'] == part and f['prediction']['model_version'] == model])
                 for model in sorted({f['prediction']['model_version'] for f in run['forecasts']})}
             for part in ('validation', 'test')}
@@ -59,3 +59,34 @@ def calibration(forecasts, bins=10):
         classes[key] = {'bins': reliability, 'ece': error / len(forecasts) if forecasts else None}
     return {'sample_size': len(forecasts), 'method': 'one_vs_rest_equal_width', 'classes': classes,
             'flags': ['sparse_calibration'] if len(forecasts) < 100 else []}
+
+
+def supporting_metrics(forecasts):
+    confusion = {actual: dict.fromkeys(OUTCOMES, 0) for actual in OUTCOMES}
+    errors = []
+    for f in forecasts:
+        p = f['prediction']['probabilities']
+        validate_probabilities(p)
+        actual = outcome(f['actual']['home'], f['actual']['away'])
+        predicted = max(OUTCOMES, key=lambda k: p[k])  # Fixed home/draw/away tie order.
+        confusion[actual][predicted] += 1
+        goals = f['prediction'].get('expected_goals')
+        if goals is not None:
+            if set(goals) != {'home', 'away'} or any(not math.isfinite(v) or v < 0 for v in goals.values()):
+                raise DataError('Expected goals must be finite and nonnegative')
+            errors.extend(goals[side] - f['actual'][side] for side in ('home', 'away'))
+    f1 = {}
+    for key in OUTCOMES:
+        tp = confusion[key][key]
+        denominator = sum(confusion[key].values()) + sum(confusion[a][key] for a in OUTCOMES)
+        f1[key] = 2 * tp / denominator if denominator else 0.0
+    return {'accuracy': sum(confusion[k][k] for k in OUTCOMES) / len(forecasts) if forecasts else None,
+            'macro_f1': sum(f1.values()) / 3 if forecasts else None, 'class_f1': f1,
+            'confusion_actual_by_predicted': confusion, 'goal_sample_size': len(errors) // 2,
+            'goal_mae': sum(abs(e) for e in errors) / len(errors) if errors else None,
+            'goal_rmse': math.sqrt(sum(e * e for e in errors) / len(errors)) if errors else None}
+
+
+def evaluate(forecasts):
+    return {**probability_metrics(forecasts), **supporting_metrics(forecasts),
+            'calibration': calibration(forecasts)}

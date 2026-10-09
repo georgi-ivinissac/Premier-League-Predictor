@@ -70,3 +70,12 @@ mean predicted probability, observed outcome rate, and weighted absolute ECE.
 Probability 1 belongs to the last bin; empty bins have null statistics. Fewer
 than 100 forecasts is flagged as sparse. This assesses the original baseline
 probabilities; it does not fit a calibrator using reserved test outcomes.
+
+## Step 68: Supporting scores
+
+`supporting_metrics` reports argmax accuracy, a confusion matrix, class F1, and
+macro F1 over all three classes (undefined class F1 = 0). Ties use fixed H/D/A
+order. Goal MAE/RMSE average over both team goal errors, using only forecasts
+that provide expected goals. The fixture denominator is explicit; frequency
+forecasts return null goal metrics. `evaluate` and `summarize_backtest` include
+all probability, supporting, and calibration metrics per partition/model.
