@@ -95,6 +95,13 @@ class PersonnelTests(unittest.TestCase):
         self.assertEqual(relations_as_of(self.store, 'availability', '2023-02-01',
                          known_at='2023-01-31T00:00:00Z'), [])
 
+    def test_manager_export_preserves_tenure_and_coverage(self):
+        self.export('manager_tenures', [dict(kind='manager_tenure', data=dict(id='tenure',
+                    manager_id='manager', club_id='club', effective_from='2023-02-01',
+                    effective_to='2023-06-01'))])
+        self.assertEqual(len(relations_as_of(self.store, 'manager_tenure', '2023-05-31')), 1)
+        self.assertEqual(relations_as_of(self.store, 'manager_tenure', '2023-06-01'), [])
+
 
 if __name__ == '__main__':
     unittest.main()

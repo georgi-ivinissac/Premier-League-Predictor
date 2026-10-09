@@ -34,3 +34,7 @@ the fixture. Announcement time belongs in `first_known_at`.
 
 `availability` exports contain injury, suspension or available intervals. An absent
 injury row does not establish fitness without complete club/date coverage.
+
+`manager_tenures` exports preserve appointment/departure intervals and manager
+identities. Formation and tactical observations require separate club style inputs;
+an appointment alone never establishes tactical preferences.

@@ -167,3 +167,8 @@ Validate eleven distinct known identities, fixture date and club participation; 
 ## Step 79: Dated injuries and suspensions
 
 Availability retains effective intervals and conservative publication cutoffs. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 80: Dated manager tenures
+
+Import exact tenure intervals with explicit scoped coverage; appointments do not imply style evidence. See docs/personnel-ratings.md. Relevant personnel tests pass.
