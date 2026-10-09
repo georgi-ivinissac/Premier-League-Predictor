@@ -78,7 +78,7 @@ Implementation and rule scope: [historical standings](../docs/historical-standin
 60. [x] Build opposition-strength features.
 
 Steps 57–60: [results feature contracts](../docs/result-features.md) and [verification](../reports/results-feature-verification.md). Features enforce pre-match information/date cutoffs and expose sparse-history flags; historical source reconstruction requires explicit retrospective mode.
-61. [ ] Implement the home/draw/away frequency baseline.
+61. [x] Implement the home/draw/away frequency baseline.
 62. [ ] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
 63. [ ] Define chronological train/validation/test splits.
 64. [ ] Fit feature transformations using training data only.
@@ -203,7 +203,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
 159. [ ] Implement the defined API endpoints.
 160. [ ] Build league and season browsing.
-161. [ ] Build the upcoming-predictions view.
+161. [x] Build the upcoming-predictions view.
 162. [ ] Build the historical-results view.
 163. [ ] Build club histories spanning top and lower divisions.
 164. [ ] Build the club squad and average-rating view.

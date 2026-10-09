@@ -1,0 +1,14 @@
+# Results-only baselines and tracking
+
+## Step 61: Frequency baseline
+
+`backend.baselines.result_rows` loads eligible canonical played league results,
+excluding awards, knockout rounds, extra time, and penalties. Revision-aware
+information and recording cutoffs are supported. `training_rows` excludes all
+target-day and future results, and requires source knowledge before the forecast
+unless retrospective reconstruction is explicitly enabled.
+
+Fit `FrequencyBaseline` independently per league. Home/draw/away probabilities
+are `(count + 1) / (training matches + 3)`. The fixed Laplace prior prevents zero
+probabilities without validation/test tuning. Empty training data is rejected;
+fewer than 30 matches is flagged as sparse. This baseline has no goal estimates.

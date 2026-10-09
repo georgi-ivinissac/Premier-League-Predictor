@@ -87,3 +87,7 @@ Resolve only explicit club aliases. Membership reports use observed league match
 Preserve explicit source dates and infer absent years from season boundaries and source order, including COVID-delayed summer finishes. Preserve only explicitly written local kickoff times; timezone verification and UTC conversion remain milestone 2 work. All imported dates are filtered to the inclusive configured calendar years.
 
 Publish intentional audit artifacts in [coverage.md](../reports/coverage.md) and [verification.md](../reports/verification.md), keeping generated raw/import/cache data out of source control. The Portuguese extension check changes only registry and provider settings and imports a real season. Player, manager, and detailed tactical datasets are explicitly not imported; the provider audit defines their field, chronology, coverage, licensing, and access requirements.
+
+## Step 61: Frequency baseline
+
+Use per-league fixed Laplace smoothing and strict pre-day information cutoffs. Two baseline tests pass. See [baseline contracts](../docs/results-baselines.md).
