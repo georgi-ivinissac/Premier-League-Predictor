@@ -83,7 +83,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 63. [x] Define chronological train/validation/test splits.
 64. [x] Fit feature transformations using training data only.
 65. [x] Implement rolling chronological backtests.
-66. [ ] Calculate log loss and Brier score.
+66. [x] Calculate log loss and Brier score.
 67. [ ] Assess probability calibration.
 68. [ ] Calculate supporting accuracy, macro F1, and goal-error metrics where applicable.
 69. [ ] Save forecasts with forecast time, data cutoff, versions, confidence, and explanations.
@@ -208,7 +208,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 163. [x] Build club histories spanning top and lower divisions.
 164. [x] Build the club squad and average-rating view.
 165. [x] Build the club manager and style-history view.
-166. [ ] Build the club condition-statistics view.
+166. [x] Build the club condition-statistics view.
 167. [ ] Build the club tactical-matchup view.
 168. [ ] Build the club transfer-suggestions view.
 169. [ ] Build the player role and style view.

@@ -107,3 +107,7 @@ Freeze identity baseline transforms and optional numeric scaling with training d
 ## Step 65: Rolling backtests
 
 Expanding daily refits freeze transformations and models before target-day results; contemporary runs re-query revisions. Three evaluation tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 66: Probability metrics
+
+Use natural log loss with 1e-15 floor and unhalved multiclass Brier score. Hand-calculation and invalid-vector checks pass. See [baseline contracts](../docs/results-baselines.md).

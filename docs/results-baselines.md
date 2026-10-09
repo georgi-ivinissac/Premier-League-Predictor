@@ -54,3 +54,11 @@ a canonical store and re-query eligible revisions and target schedules at each
 forecast time, preventing later corrections from replacing then-known history.
 Retrospective runs explicitly flag their use of current historical revisions.
 Dataset/training hashes, fit dates, sample sizes, predictions and labels persist.
+
+## Step 66: Probability scores
+
+`backend.metrics.probability_metrics` reports mean negative natural-log
+probability of the actual H/D/A class (floor 1e-15) and multiclass Brier score
+`mean(sum((p - one_hot_actual)^2))`, range 0–2. Probability vectors must be finite,
+bounded, and normalized. Empty evaluations return null scores and a flag.
+`summarize_backtest` keeps each model's validation and test metrics separate.
