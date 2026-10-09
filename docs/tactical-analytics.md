@@ -28,3 +28,5 @@ The target is always the regular-time home/draw/away result.
 - Step 107: Travel uses reviewed pre-forecast coordinates with explicit distance semantics. Validation: `test_contextual.py` passes.
 
 - Step 108: Venue revisions and neutral-ground flags distinguish unknown from confirmed neutrality. Validation: `test_contextual.py` passes.
+
+- Step 109: Local kickoff uses a known UTC timestamp and venue timezone. Validation: `test_contextual.py` passes.

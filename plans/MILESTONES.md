@@ -175,7 +175,7 @@ contribution and absolute cross-league quality are not yet validated.
 106. [x] Add fixture-congestion features.
 107. [x] Add travel features.
 108. [x] Add venue and neutral-ground features.
-109. [ ] Add known local kickoff-time features.
+109. [x] Add known local kickoff-time features.
 110. [ ] Add season-phase features.
 111. [ ] Add reliable weather and pitch features where available before the forecast.
 112. [ ] Enable domestic-cup prediction context.

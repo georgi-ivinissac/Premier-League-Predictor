@@ -73,3 +73,10 @@ class ContextTests(unittest.TestCase):
         self.assertIsNone(self.context()['venue']['neutral'])
         self.put('fixture', id='target', neutral_site=True)
         self.assertEqual(self.context()['venue']['neutral'], 1)
+
+    def test_local_kickoff_requires_venue_zone_and_timestamp(self):
+        self.assertIsNone(self.context()['kickoff']['local_hour'])
+        self.put('fixture', id='target', venue_timezone='Europe/London')
+        self.assertEqual(self.context()['kickoff']['local_hour'], 16)
+        self.put('fixture', id='target', scheduled_time=None)
+        self.assertIsNone(self.context()['kickoff']['local_hour'])

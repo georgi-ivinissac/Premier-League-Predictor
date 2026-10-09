@@ -290,3 +290,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 107: Travel uses reviewed pre-forecast coordinates with explicit distance semantics. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 108: Venue revisions and neutral-ground flags distinguish unknown from confirmed neutrality. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 109: Local kickoff uses a known UTC timestamp and venue timezone. See `docs/tactical-analytics.md` for contracts and validation.

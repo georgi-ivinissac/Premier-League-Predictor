@@ -1,6 +1,7 @@
 """Revision-aware tactical and condition features at a pre-match cutoff."""
 
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import math
 
 from backend.historical import matches_as_of, relations_as_of, snapshots
@@ -175,4 +176,19 @@ def venue_features(store, result, fixture, competition, history, at, recorded):
                           flags=[] if fixture['neutral_site'] is not None else ['neutrality_unknown'])
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features]
+def kickoff_features(store, result, fixture, competition, history, at, recorded):
+    venue = result['venue']['venue']
+    zone = fixture['venue_timezone'] or (venue['data']['timezone'] if venue else None)
+    local = None
+    if zone and fixture['scheduled_utc']:
+        try:
+            local = datetime.fromisoformat(fixture['scheduled_utc'].replace('Z', '+00:00')).astimezone(ZoneInfo(zone))
+        except ZoneInfoNotFoundError:
+            pass
+    result['kickoff'] = dict(local_hour=local.hour + local.minute / 60 if local else None,
+                            weekday=local.weekday() if local else None,
+                            timezone=zone, local_iso=local.isoformat() if local else None,
+                            flags=[] if local else ['local_kickoff_unavailable'])
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features]
