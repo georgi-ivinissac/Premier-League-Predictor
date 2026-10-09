@@ -6,6 +6,15 @@ from backend.temporal import DataError
 
 
 class RegistryTests(unittest.TestCase):
+    def test_dataset_registry_verifies_content_and_split(self):
+        from backend.canonical import stable_id
+        data=dict(rows=[],dataset_id=stable_id('evaluation',[]),version='v1',knowledge_mode='retrospective',
+                  recorded_at=None,history_start='2022-01-01',end_exclusive='2024-01-01',flags=[])
+        identifier=self.registry.register_dataset('league',data,{'test_start':'2023-01-01'})
+        self.assertEqual(self.registry.get(identifier)['payload']['split']['test_start'],'2023-01-01')
+        data['rows'].append({'future':'revision'})
+        with self.assertRaises(DataError):
+            self.registry.register_dataset('league',data,{})
     def test_personnel_registry_preserves_method_versions(self):
         ids=self.registry.register_personnel_methods()
         self.assertEqual(self.registry.get(ids['profile'])['kind'],'profile')

@@ -74,3 +74,5 @@ The target is always the regular-time home/draw/away result.
 - Step 130: Feature registry versions freeze columns groups missing semantics and source hashes. Validation: `test_registry.py` passes.
 
 - Step 131: Profile and rating registries freeze methodology weights evidence thresholds and fallback versions. Validation: `test_registry.py` passes.
+
+- Step 132: Evaluation dataset registry preserves exact rows knowledge mode revision evidence and split boundaries. Validation: `test_registry.py` passes.

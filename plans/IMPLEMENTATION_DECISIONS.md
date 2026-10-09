@@ -336,3 +336,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 130: Feature registry versions freeze columns groups missing semantics and source hashes. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 131: Profile and rating registries freeze methodology weights evidence thresholds and fallback versions. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 132: Evaluation dataset registry preserves exact rows knowledge mode revision evidence and split boundaries. See `docs/tactical-analytics.md` for contracts and validation.

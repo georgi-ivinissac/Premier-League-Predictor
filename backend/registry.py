@@ -102,3 +102,13 @@ class Registry:
                                  fallback='prior-180d-confidence-decay-v1',team_mean='unweighted arithmetic mean',
                                  source_sha256=hashlib.sha256(Path(ratings.__file__).read_bytes()).hexdigest()))
         return dict(profile=profile,rating=rating)
+
+    def register_dataset(self,name,data,split):
+        rows=data['rows']
+        expected=stable_id('evaluation',rows)
+        if data['dataset_id']!=expected:
+            raise DataError('Evaluation dataset content hash mismatch')
+        return self.register('dataset',name,data['version'],
+            dict(dataset_id=expected,split=split,knowledge_mode=data['knowledge_mode'],
+                 recorded_at=data['recorded_at'],history_start=data['history_start'],end_exclusive=data['end_exclusive'],
+                 row_count=len(rows),flags=data['flags']),canonical_json(data).encode('utf-8'))
