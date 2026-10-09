@@ -1,0 +1,21 @@
+"""Temporal boundaries and supported contextual evidence."""
+import unittest
+from tests import test_features
+from backend.contextual import build_context_features, tactical_matchup
+
+
+class ContextTests(unittest.TestCase):
+    setUp = test_features.FeatureTests.setUp
+    put = test_features.FeatureTests.put
+    game = test_features.FeatureTests.game
+    # Reuse the canonical fixture helpers, not the results-feature assertions.
+    def context(self, **options):
+        return build_context_features(self.store, 'target', '2023-09-15T10:00:00Z', **options)
+
+    def test_styles_require_comparable_definitions(self):
+        a = dict(attributes={'pressing': dict(value=12, definition_version='v1')}, confidence=.8)
+        b = dict(attributes={'buildup': dict(value=3, definition_version='v1')}, confidence=.7)
+        self.assertEqual(tactical_matchup(a, b)['values']['home_pressing_vs_buildup'], 3)
+        b['attributes']['buildup']['definition_version'] = 'v2'
+        self.assertIsNone(tactical_matchup(a, b)['values']['home_pressing_vs_buildup'])
+        self.assertTrue(all(v is None for v in self.context()['tactical']['values'].values()))

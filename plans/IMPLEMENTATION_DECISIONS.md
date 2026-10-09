@@ -270,3 +270,5 @@ tests. System Python lacked tzdata; its initial existing timezone failures were
 resolved by using the documented environment. No real detailed provider was
 enabled and synthetic coverage is not presented as real evidence. See
 docs/personnel-ratings.md and reports/milestone4-verification.md.
+
+- Step 99: Comparable tactical style interactions preserve evidence and confidence. See `docs/tactical-analytics.md` for contracts and validation.

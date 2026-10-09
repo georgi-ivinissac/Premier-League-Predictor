@@ -1,0 +1,65 @@
+"""Revision-aware tactical and condition features at a pre-match cutoff."""
+
+from datetime import date, timedelta
+
+from backend.historical import matches_as_of
+from backend.profiles import team_profile
+from backend.temporal import DataError, utc_timestamp
+
+VERSION = 'context-features-v1'
+SUPPORTED_TYPES = {'league'}
+
+
+def tactical_matchup(home, away):
+    """Comparable observed rates only; missing styles never become zero strength."""
+    pairs = {'pressing_vs_buildup': ('pressing', 'buildup'),
+             'transitions_vs_line': ('transitions', 'defensive_line')}
+    values = {}
+    for side, own, other in (('home', home, away), ('away', away, home)):
+        for name, (attack, defence) in pairs.items():
+            a, b = own['attributes'].get(attack), other['attributes'].get(defence)
+            supported = a and b and a['definition_version'] == b['definition_version']
+            values[f'{side}_{name}'] = a['value'] / (1 + b['value']) if supported else None
+    return {'values': values, 'profiles': {'home': home, 'away': away},
+            'confidence': min(home['confidence'], away['confidence']),
+            'basis': 'observed-rate interaction; predictive benefit requires evaluation'}
+
+
+def build_context_features(store, fixture_id, forecast_at, *, retrospective=False, recorded_at=None):
+    if type(retrospective) is not bool:
+        raise DataError('Retrospective mode must be boolean')
+    at = utc_timestamp(forecast_at)
+    known = None if retrospective else at
+    target = store.get('fixture', fixture_id, known_at=known, recorded_at=recorded_at)
+    if target is None:
+        raise DataError('Target unavailable at forecast cutoff')
+    f = target['data']
+    if (not f['scheduled_date'] or at[:10] > f['scheduled_date']
+            or (f['scheduled_utc'] and at >= f['scheduled_utc'])):
+        raise DataError('Forecast must precede target kickoff/date')
+    if f['status'] in ('cancelled', 'abandoned', 'in_progress') or (f['status'] == 'completed' and not retrospective):
+        raise DataError('Target is no longer eligible for a pre-match forecast')
+    competition = store.get('competition', f['competition_id'], known_at=known, recorded_at=recorded_at)
+    if not competition or competition['data']['competition_type'] not in SUPPORTED_TYPES:
+        raise DataError('Unsupported competition context')
+    through = (date.fromisoformat(at[:10]) - timedelta(days=1)).isoformat()
+    history = [m for m in matches_as_of(store, through, known_at=known, recorded_at=recorded_at)['matches']
+               if m['result'] and m['result']['data']['result_status'] == 'played'
+               and m['fixture']['entity_id'] != fixture_id]
+    history.sort(key=lambda m: (m['fixture']['data']['actual_date'], m['fixture']['entity_id']))
+    # Reconstructed personnel inputs still enforce their first-known timestamps.
+    profiles = {side: team_profile(store, f[side + '_club_id'], at[:10], at, recorded_at)
+                for side in ('home', 'away')}
+    result = dict(version=VERSION, fixture_id=fixture_id, fixture_version=target['version'],
+                  competition_id=f['competition_id'], competition_version=competition['version'],
+                  season_id=f['season_id'], forecast_at=at, history_through=through,
+                  known_at=known, recorded_at=recorded_at,
+                  knowledge_mode='retrospective' if retrospective else 'contemporary',
+                  tactical=tactical_matchup(profiles['home'], profiles['away']), clubs={},
+                  flags=['retrospective_sources_not_contemporary_evidence'] if retrospective else [])
+    for extractor in EXTRACTORS:
+        extractor(store, result, f, competition['data'], history, at, recorded_at)
+    return result
+
+
+EXTRACTORS = []

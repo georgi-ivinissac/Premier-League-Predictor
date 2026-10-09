@@ -1,0 +1,12 @@
+# Tactical forecasts and performance analytics
+
+Milestones 5 and 6 extend the dated canonical pipeline. All inputs retain their
+source revisions. Contemporary forecasts use the forecast timestamp as the
+knowledge cutoff; retrospective reconstruction must be explicitly requested.
+Dates alone never establish local kickoff times. Missing values remain null,
+with training-only imputation and numeric missing indicators at the model boundary.
+The target is always the regular-time home/draw/away result.
+
+## Step contracts and validation
+
+- Step 99: Comparable tactical style interactions preserve evidence and confidence. Validation: `test_contextual.py` passes.

@@ -165,7 +165,7 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 5: Tactical and condition-aware predictions
 
-99. [ ] Derive tactical matchup features from supported style profiles.
+99. [x] Derive tactical matchup features from supported style profiles.
 100. [ ] Add dated player and team rating features.
 101. [ ] Add pre-forecast player availability features.
 102. [ ] Add lineup features that distinguish likely from confirmed lineups.
@@ -287,7 +287,7 @@ contribution and absolute cross-league quality are not yet validated.
 196. [ ] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.
 198. [ ] Provide actionable failure messages.
-199. [ ] Estimate storage requirements before enabling extensive historical event-level imports.
+199. [x] Estimate storage requirements before enabling extensive historical event-level imports.
 200. [ ] Estimate provider API costs before enabling extensive historical event-level imports.
 201. [ ] Update project-facing naming to Football Predictor.
 202. [ ] Document setup instructions in the README.
