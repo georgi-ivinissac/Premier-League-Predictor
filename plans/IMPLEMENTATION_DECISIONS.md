@@ -202,3 +202,8 @@ Attribute observed club statistics only within unambiguous eligible manager tenu
 ## Step 86: Evolving team styles
 
 Reset evidence by current tenure; retain dated squad and formation references; expose independently runnable profile CLI. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 87: Sporting rating methodology
+
+Weighted position percentiles require every component and minimum evidence; separate sporting heuristic from market value. See docs/personnel-ratings.md. Relevant personnel tests pass.

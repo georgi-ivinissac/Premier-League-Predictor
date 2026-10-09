@@ -81,3 +81,10 @@ counts. Unknown/ambiguous tenures leave team styles unavailable. Date windows an
 source revisions allow repeated dated snapshots to reflect new evidence and squad
 changes. Run `python -m backend.profiles --database DB --kind player --subject ID
 --as-of YYYY-MM-DD --known-at OFFSET_TIMESTAMP --save`; manager/club are also supported.
+
+Sporting rating v1 is the weighted arithmetic mean of all position-required
+attribute percentiles on 0-100. It requires 450 observed minutes and three rows,
+plus three peers for every required metric. No missing component is silently
+reweighted. Weights, full source profile, missing attributes and methodology are
+retained. This initial cohort-relative heuristic is separate from market value;
+it is not yet an empirically validated absolute cross-league quality scale.
