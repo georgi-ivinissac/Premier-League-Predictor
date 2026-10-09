@@ -184,7 +184,7 @@ contribution and absolute cross-league quality are not yet validated.
 115. [x] Enable lower-division prediction context.
 116. [x] Validate competition weighting and opposition-strength adjustments.
 117. [x] Calculate condition-based team statistics with sample sizes and uncertainty.
-118. [ ] Calculate condition-based manager statistics with sample sizes and uncertainty.
+118. [x] Calculate condition-based manager statistics with sample sizes and uncertainty.
 119. [ ] Implement pooled estimates for sparse condition groups.
 120. [ ] Implement results-only fallback features for absent tactical or timing data.
 121. [ ] Add explicit missing-data indicators.

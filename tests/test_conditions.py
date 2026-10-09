@@ -1,9 +1,14 @@
 import unittest
-from backend.conditions import validate_context_weights, condition_statistics
+from backend.conditions import validate_context_weights, condition_statistics, manager_statistics
 from backend.temporal import DataError
 
 
 class ConditionTests(unittest.TestCase):
+    def test_manager_statistics_are_oriented_and_tenure_bounded(self):
+        rows = self.rows()
+        rows[0]['managers'] = {'away':dict(manager_id='m', tenure_id='t')}
+        self.assertEqual(manager_statistics(rows, manager_id='m', tenure_id='t')['points_per_game'], 3)
+        self.assertEqual(manager_statistics(rows, manager_id='m', tenure_id='other')['sample_size'], 0)
     def test_team_condition_statistics_and_uncertainty(self):
         stats = condition_statistics(self.rows(), club_id='a', conditions={'neutral':True})
         self.assertEqual(stats['sample_size'], 6)

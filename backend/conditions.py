@@ -44,3 +44,17 @@ def condition_statistics(rows, *, club_id, conditions=None):
                 points_per_game=sum(points)/n if n else None, goals_per_game=sum(goals)/n if n else None,
                 conditions=conditions, evidence=[r['fixture_id'] for r in selected],
                 flags=['sparse_condition_group'] if n < 20 else [])
+
+
+def manager_statistics(rows, *, manager_id, tenure_id=None, conditions=None):
+    attributed = []
+    for row in rows:
+        for side in ('home', 'away'):
+            assignment = row.get('managers', {}).get(side)
+            if (assignment and assignment['manager_id'] == manager_id
+                    and (tenure_id is None or assignment['tenure_id'] == tenure_id)):
+                attributed.append(dict(row, home='subject' if side == 'home' else 'opponent',
+                                       away='subject' if side == 'away' else 'opponent'))
+    return dict(condition_statistics(attributed, club_id='subject', conditions=conditions),
+                manager_id=manager_id, tenure_id=tenure_id,
+                attribution='unique dated pre-match manager tenure only')
