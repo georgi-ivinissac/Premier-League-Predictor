@@ -304,3 +304,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 114: Friendlies use explicit competition context without borrowing league intensity. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 115: Lower divisions use registry identity and explicit division context. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 116: Competition weights reject unsupported pooling and future opposition adjustments. See `docs/tactical-analytics.md` for contracts and validation.

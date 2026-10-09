@@ -182,7 +182,7 @@ contribution and absolute cross-league quality are not yet validated.
 113. [x] Enable continental-competition prediction context.
 114. [x] Enable friendly-match prediction context.
 115. [x] Enable lower-division prediction context.
-116. [ ] Validate competition weighting and opposition-strength adjustments.
+116. [x] Validate competition weighting and opposition-strength adjustments.
 117. [ ] Calculate condition-based team statistics with sample sizes and uncertainty.
 118. [ ] Calculate condition-based manager statistics with sample sizes and uncertainty.
 119. [ ] Implement pooled estimates for sparse condition groups.

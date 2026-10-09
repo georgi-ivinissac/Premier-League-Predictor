@@ -42,3 +42,5 @@ The target is always the regular-time home/draw/away result.
 - Step 114: Friendlies use explicit competition context without borrowing league intensity. Validation: `test_contextual.py` passes.
 
 - Step 115: Lower divisions use registry identity and explicit division context. Validation: `test_contextual.py` passes.
+
+- Step 116: Competition weights reject unsupported pooling and future opposition adjustments. Validation: `test_conditions.py` passes.
