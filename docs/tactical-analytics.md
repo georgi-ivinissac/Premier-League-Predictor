@@ -20,3 +20,5 @@ The target is always the regular-time home/draw/away result.
 - Step 103: Rotation measures changes against the preceding confirmed match lineup. Validation: `test_contextual.py` passes.
 
 - Step 104: Positional balance uses complete dated lineup identities and supported positions. Validation: `test_contextual.py` passes.
+
+- Step 105: Rest days include prior imported commitments across competitions. Validation: `test_contextual.py` passes.

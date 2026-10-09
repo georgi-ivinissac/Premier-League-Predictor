@@ -46,3 +46,9 @@ class ContextTests(unittest.TestCase):
 
     def test_missing_positions_do_not_create_zero_balance(self):
         self.assertIsNone(self.context()['clubs']['home']['balance']['counts'])
+
+    def test_rest_excludes_same_day_and_future_games(self):
+        self.game('prior', '2023-09-10', 'a', 'c', 1, 0, league='lower')
+        self.game('same', '2023-09-15', 'a', 'c', 9, 0)
+        self.game('future', '2023-09-16', 'a', 'c', 9, 0)
+        self.assertEqual(self.context()['clubs']['home']['rest']['calendar_days'], 5)

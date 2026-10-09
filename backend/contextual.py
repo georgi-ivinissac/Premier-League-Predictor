@@ -120,4 +120,15 @@ def balance_features(store, result, fixture, competition, history, at, recorded)
                                 flags=[] if complete else ['lineup_positions_unavailable'])
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features]
+def rest_features(store, result, fixture, competition, history, at, recorded):
+    for block in result['clubs'].values():
+        games = [m for m in history if block['club_id'] in
+                 (m['fixture']['data']['home_club_id'], m['fixture']['data']['away_club_id'])]
+        latest = games[-1]['fixture'] if games else None
+        block['rest'] = dict(calendar_days=(date.fromisoformat(fixture['scheduled_date']) -
+            date.fromisoformat(latest['data']['actual_date'])).days if latest else None,
+            previous_fixture=latest, basis='calendar days; elapsed hours unavailable without kickoff timestamps',
+            coverage='observed imported fixtures; unimported commitments may reduce rest')
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features]
