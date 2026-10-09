@@ -1,11 +1,14 @@
 import unittest
+import json
+import subprocess
+import sys
 from backend.canonical import stable_id
 
 from backend.ratings import player_rating
 from backend.ratings import save_rating, dated_rating, METHODOLOGY
 from backend.ratings import active_squad
 from backend.ratings import team_rating
-from backend.ratings import fallback_rating
+from backend.ratings import fallback_rating, save_team_rating
 from tests import test_profiles as fixtures
 
 
@@ -152,3 +155,56 @@ class RatingTests(unittest.TestCase):
         squad = active_squad(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
         self.assertFalse(squad['complete'])
         self.assertIn('first_team_designation_unknown', squad['flags'])
+
+    def test_player_and_team_reproduce_after_future_evidence_and_snapshot_replay(self):
+        self.statistics()
+        self.registrations()
+        day, cutoff = '2023-02-01', '2023-02-01T00:00:00Z'
+        player = player_rating(self.store, 'p2', day, cutoff)
+        team = team_rating(self.store, 'club', day, cutoff)
+        self.assertEqual(team['full_squad']['value'], 50)
+        identifier = save_team_rating(self.store, team)
+        self.assertEqual(save_team_rating(self.store, team), identifier)
+        self.assertEqual(len(self.store.history('rating', identifier)), 1)
+        self.known = '2023-03-01T00:00:00Z'
+        self.put('profile_input', id='future', subject_kind='player', subject_id='p2',
+                 club_id='club', competition_id='league', effective_date='2023-03-01',
+                 position='CM', minutes=1000, definition_version='v1', metrics_json={'passes_completed': 100000})
+        self.assertEqual(player, player_rating(self.store, 'p2', day, cutoff))
+        self.assertEqual(team, team_rating(self.store, 'club', day, cutoff))
+
+    def test_five_league_synthetic_rating_reproducibility(self):
+        for league in ('eng-premier-league', 'de-bundesliga', 'es-la-liga', 'fr-ligue-1', 'it-serie-a'):
+            self.put('competition', id=league, name=league, country='test', division=1,
+                     competition_type='league', season_format='autumn_spring')
+            club = league + '-club'
+            self.put('club', id=club, name=club, country='test')
+            for index, count in enumerate((20, 40, 60)):
+                player = league + f'-player-{index}'
+                self.put('player', id=player, name=player, position='CM')
+                self.put('squad_membership', id='reg-' + player, player_id=player, club_id=club,
+                         kind='registration', first_team=True, effective_from='2023-01-01')
+                for n in range(5):
+                    self.put('profile_input', id=player + f'-{n}', subject_kind='player', subject_id=player,
+                             club_id=club, competition_id=league, effective_date=f'2023-01-{10+n}',
+                             position='CM', minutes=90, definition_version='v1', opposition_strength=1,
+                             metrics_json=dict(passes_completed=count, chances_created=count / 10,
+                                               progressive_actions=count / 5, pressures=count / 2))
+            self.put('personnel_coverage', id='coverage-' + league, competition_id=league, club_id=club,
+                     data_type='squads', effective_from='2023-01-01', effective_to='2024-01-01',
+                     status='available', complete=1, fields_json=['first_team'])
+            first = team_rating(self.store, club, '2023-02-01', '2023-02-01T00:00:00Z')
+            self.assertEqual(first['full_squad']['value'], 50)
+            self.assertEqual(first, team_rating(self.store, club, '2023-02-01', '2023-02-01T00:00:00Z'))
+
+    def test_rating_and_profile_command_line_stages(self):
+        self.statistics()
+        self.registrations()
+        common = ['--database', str(self.store.path), '--subject', 'club', '--kind', 'club',
+                  '--as-of', '2023-02-01', '--known-at', '2023-02-01T00:00:00Z']
+        rated = subprocess.run([sys.executable, '-m', 'backend.ratings', *common, '--save'],
+                               capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(rated.stdout)['rating']['full_squad']['value'], 50)
+        profiled = subprocess.run([sys.executable, '-m', 'backend.profiles', *common],
+                                  capture_output=True, text=True, check=True)
+        self.assertIn('team_style_evidence_unavailable', json.loads(profiled.stdout)['flags'])

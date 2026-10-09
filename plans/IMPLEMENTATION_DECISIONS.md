@@ -247,3 +247,8 @@ Require complete dated fitness coverage, exclude known injuries/suspensions, pre
 ## Step 95: Historical membership acceptance
 
 Adversarial transfer boundaries, later registration corrections, reserves and unknown first-team states pass. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 96: Rating reproducibility acceptance
+
+Complete payload replay, immutable snapshots, future isolation, five synthetic league cohorts and independent CLIs reproduce. See docs/personnel-ratings.md. Relevant personnel tests pass.

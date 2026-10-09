@@ -146,7 +146,7 @@ events preserve versions, snapshots, and original probabilities.
 93. [x] Calculate a separate starting-XI average with explicit membership.
 94. [x] Calculate a separate available-squad average with explicit membership.
 95. [x] Test historical squad membership used in ratings.
-96. [ ] Test reproducibility of player and team ratings.
+96. [x] Test reproducibility of player and team ratings.
 97. [ ] Test loan inclusion and exclusion in team averages.
 98. [ ] Test missing-rating and fallback behavior.
 
@@ -273,7 +273,7 @@ events preserve versions, snapshots, and original probabilities.
 193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
 194. [x] Add structured logging.
 195. [x] Add incremental imports.
-196. [ ] Add scheduled refreshes.
+196. [x] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.
 198. [ ] Provide actionable failure messages.
 199. [ ] Estimate storage requirements before enabling extensive historical event-level imports.

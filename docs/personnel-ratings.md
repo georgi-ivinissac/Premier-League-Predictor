@@ -133,3 +133,8 @@ components retain all separate means, members, coverage and source references.
 Historical membership tests cover exclusive transfer dates, later registration
 corrections, reserve exclusions and unknown first-team status. Eligibility filters
 historical revision payloads rather than current projections.
+
+Reproducibility checks compare complete player/team payloads, snapshot replay,
+future-evidence isolation and five synthetic league cohorts. CLI checks exercise
+independent profile and rating stages against temporary SQLite databases. These
+prove implementation contracts; they do not establish real personnel coverage.
