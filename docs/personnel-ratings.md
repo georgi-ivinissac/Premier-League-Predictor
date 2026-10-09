@@ -48,3 +48,14 @@ require an explicit provider mapping. Missing attributes are never filled with z
 Roles are inferred scores: distributor, creator, ball winner, target forward,
 runner, shot stopper. All role components must exist and be supported by position;
 they are separate descriptive signals, not confirmed lineup assignments.
+
+Normalization v1 aggregates per-90 counts within competition, calendar decade,
+position, metric definition version, and subject kind. At least three distinct
+subjects per metric are required for tie-aware empirical percentiles (0-100).
+Missing observations do not add to that metric's minutes denominator. Supplied
+dated opposition strength multiplies counts (allowed range 0.5-2); absent strength
+uses 1 with an explicit unadjusted flag. Different competitions are normalized
+within their own peer groups; no unvalidated absolute league-strength ranking is
+claimed. Multi-cohort attributes average supported cohort percentiles equally.
+All normalization evidence and its hash are retained. Windows exclude the entire
+effective date, include only known/recorded revisions, and default to 365 days.

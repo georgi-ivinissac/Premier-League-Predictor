@@ -182,3 +182,8 @@ Version explicit position weights and count definitions; reject unknown position
 ## Step 82: Tactical roles
 
 Role scores require every component and position support; label them inferred. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 83: Dated peer normalization
+
+Per-90 competition/era/position/definition peer percentiles require three subjects and dated opposition factors. See docs/personnel-ratings.md. Relevant personnel tests pass.

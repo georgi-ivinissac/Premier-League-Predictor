@@ -133,7 +133,7 @@ events preserve versions, snapshots, and original probabilities.
 80. [x] Import available manager tenures with dated coverage.
 81. [x] Define position-aware player attributes.
 82. [x] Define tactical roles.
-83. [ ] Normalize profile inputs for competition, era, minutes, and opposition strength.
+83. [x] Normalize profile inputs for competition, era, minutes, and opposition strength.
 84. [ ] Build dated player style profiles with evidence, sample size, recency, and confidence.
 85. [ ] Build dated manager style profiles with evidence, sample size, recency, and confidence.
 86. [ ] Build evolving team style profiles with evidence, sample size, recency, and confidence.
@@ -255,7 +255,7 @@ events preserve versions, snapshots, and original probabilities.
 180. [x] Display sources, freshness, confidence, and missing coverage.
 181. [x] Label forecasts, results, recommendations, and estimates distinctly.
 182. [x] Implement loading states.
-183. [ ] Implement empty and sparse-data states.
+183. [x] Implement empty and sparse-data states.
 184. [ ] Implement failed-request states.
 185. [ ] Verify desktop workflows.
 186. [ ] Verify mobile workflows.
