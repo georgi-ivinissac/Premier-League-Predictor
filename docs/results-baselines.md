@@ -62,3 +62,11 @@ probability of the actual H/D/A class (floor 1e-15) and multiclass Brier score
 `mean(sum((p - one_hot_actual)^2))`, range 0–2. Probability vectors must be finite,
 bounded, and normalized. Empty evaluations return null scores and a flag.
 `summarize_backtest` keeps each model's validation and test metrics separate.
+
+## Step 67: Calibration assessment
+
+`calibration` reports equal-width reliability bins for each H/D/A class, counts,
+mean predicted probability, observed outcome rate, and weighted absolute ECE.
+Probability 1 belongs to the last bin; empty bins have null statistics. Fewer
+than 100 forecasts is flagged as sparse. This assesses the original baseline
+probabilities; it does not fit a calibrator using reserved test outcomes.

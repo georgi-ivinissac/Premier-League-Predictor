@@ -111,3 +111,7 @@ Expanding daily refits freeze transformations and models before target-day resul
 ## Step 66: Probability metrics
 
 Use natural log loss with 1e-15 floor and unhalved multiclass Brier score. Hand-calculation and invalid-vector checks pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 67: Calibration assessment
+
+Classwise reliability bins expose sample sizes and ECE; empty bins remain null. Two metric tests pass. See [baseline contracts](../docs/results-baselines.md).

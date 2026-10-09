@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from backend.metrics import probability_metrics
+from backend.metrics import calibration, probability_metrics
 from backend.temporal import DataError
 
 
@@ -11,6 +11,14 @@ def forecast(p, hg=1, ag=0, goals=None):
 
 
 class MetricTests(unittest.TestCase):
+    def test_calibration_edges_empty_bins_and_hand_ece(self):
+        result = calibration([forecast([1, 0, 0]), forecast([0, 1, 0], 0, 0)], bins=2)
+        self.assertEqual(result['classes']['home']['ece'], 0)
+        self.assertEqual(result['classes']['away']['bins'][1]['sample_size'], 0)
+        self.assertIsNone(result['classes']['away']['bins'][1]['observed_rate'])
+        self.assertAlmostEqual(calibration([forecast([.5, .3, .2])])['classes']['home']['ece'], .5)
+        self.assertIsNone(calibration([])['classes']['home']['ece'])
+
     def test_probability_scores_against_hand_calculations(self):
         result = probability_metrics([forecast([.5, .3, .2])])
         self.assertAlmostEqual(result['log_loss'], math.log(2))
