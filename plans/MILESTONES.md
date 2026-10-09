@@ -167,7 +167,7 @@ contribution and absolute cross-league quality are not yet validated.
 
 99. [x] Derive tactical matchup features from supported style profiles.
 100. [x] Add dated player and team rating features.
-101. [ ] Add pre-forecast player availability features.
+101. [x] Add pre-forecast player availability features.
 102. [ ] Add lineup features that distinguish likely from confirmed lineups.
 103. [ ] Add rotation features.
 104. [ ] Add positional-balance features.

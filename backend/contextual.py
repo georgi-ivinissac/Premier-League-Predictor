@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 
-from backend.historical import matches_as_of
+from backend.historical import matches_as_of, relations_as_of, snapshots
 from backend.profiles import team_profile
 from backend.ratings import team_rating
 from backend.temporal import DataError, utc_timestamp
@@ -70,4 +70,13 @@ def rating_features(store, result, fixture, competition, history, at, recorded):
             store, club, at[:10], at, recorded, fixture['id'])
 
 
-EXTRACTORS = [rating_features]
+def availability_features(store, result, fixture, competition, history, at, recorded):
+    for side, block in result['clubs'].items():
+        states = relations_as_of(store, 'availability', at[:10], at, recorded, club_id=block['club_id'])
+        average = block['ratings']['available_squad']
+        block['availability'] = dict(known_absences=len(average['excluded_player_ids']),
+            absence_count=len(average['excluded_player_ids']) if average['status'] == 'available' else None,
+            states=states, flags=average['flags'])
+
+
+EXTRACTORS = [rating_features, availability_features]

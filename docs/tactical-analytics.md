@@ -12,3 +12,5 @@ The target is always the regular-time home/draw/away result.
 - Step 99: Comparable tactical style interactions preserve evidence and confidence. Validation: `test_contextual.py` passes.
 
 - Step 100: Dated individual ratings and distinct arithmetic squad means retain membership and uncertainty. Validation: `test_contextual.py` passes.
+
+- Step 101: Pre-forecast availability preserves dated absences and coverage gaps. Validation: `test_contextual.py` passes.

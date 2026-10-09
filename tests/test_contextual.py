@@ -24,3 +24,8 @@ class ContextTests(unittest.TestCase):
         rating = self.context()['clubs']['home']['ratings']
         self.assertIsNone(rating['full_squad']['value'])
         self.assertIn('squad_coverage_incomplete', rating['full_squad']['flags'])
+
+    def test_absence_count_does_not_claim_zero_with_missing_coverage(self):
+        availability = self.context()['clubs']['home']['availability']
+        self.assertIsNone(availability['absence_count'])
+        self.assertEqual(availability['known_absences'], 0)
