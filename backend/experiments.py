@@ -65,3 +65,15 @@ def feature_contributions(run):
                           uncertainty='descriptive paired standard error; serial match dependence not modeled')
     return dict(status='measured_on_validation',variants=report,
                 interpretation='negative delta favors added groups; absent coverage cannot establish contribution')
+
+
+def select_model(validation_metrics):
+    eligible={name:metrics for name,metrics in validation_metrics.items()
+              if metrics['sample_size'] and metrics['log_loss'] is not None and metrics['brier_score'] is not None}
+    if not eligible or len({m['sample_size'] for m in eligible.values()})!=1:
+        raise DataError('Select on nonempty equally covered validation results')
+    if any(not math.isfinite(m[key]) for m in eligible.values() for key in ('log_loss','brier_score')):
+        raise DataError('Selection metrics must be finite')
+    chosen=min(eligible,key=lambda name:(eligible[name]['log_loss'],eligible[name]['brier_score'],name))
+    return dict(selected=chosen,policy='validation log loss then Brier then stable model name',
+                validation_metrics=eligible[chosen],test_used_for_selection=False)

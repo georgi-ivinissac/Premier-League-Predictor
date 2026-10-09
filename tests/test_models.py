@@ -16,6 +16,15 @@ def sample_rows(count=90):
 
 
 class ModelTests(unittest.TestCase):
+    def test_selection_reads_validation_only_with_deterministic_ties(self):
+        from backend.experiments import select_model
+        metrics={'a':dict(sample_size=10,log_loss=1,brier_score=.5),
+                 'b':dict(sample_size=10,log_loss=.9,brier_score=.6)}
+        self.assertEqual(select_model(metrics)['selected'],'b')
+        self.assertFalse(select_model(metrics)['test_used_for_selection'])
+        metrics['b']['sample_size']=9
+        with self.assertRaises(DataError):
+            select_model(metrics)
     def test_ablation_uses_identical_validation_fixture_sets(self):
         from backend.experiments import feature_contributions
         run=compare_models(sample_rows(),'2023-02-01','2023-03-01')
