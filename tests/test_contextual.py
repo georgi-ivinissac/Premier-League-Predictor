@@ -97,6 +97,12 @@ class ContextTests(unittest.TestCase):
         self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
         self.assertEqual(self.context()['environment']['weather'], early)
 
+    def test_lower_division_context_and_membership_are_explicit(self):
+        self.put('competition', id='lower', division=2)
+        self.put('fixture', id='target', competition_id='lower', season_id='lower:2023')
+        self.assertEqual(self.context()['competition_context']['division'], 2)
+        self.assertEqual(self.context()['competition_id'], 'lower')
+
     def test_friendly_context_is_not_pooled_with_leagues(self):
         self.put('competition', id='league', competition_type='friendly', division=None)
         self.assertEqual(self.context()['competition_context']['type'], 'friendly')

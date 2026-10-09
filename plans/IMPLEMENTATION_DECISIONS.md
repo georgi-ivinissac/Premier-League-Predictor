@@ -302,3 +302,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 113: Continental competitions carry their own regular-time prediction context. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 114: Friendlies use explicit competition context without borrowing league intensity. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 115: Lower divisions use registry identity and explicit division context. See `docs/tactical-analytics.md` for contracts and validation.

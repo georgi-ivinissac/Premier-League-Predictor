@@ -40,3 +40,5 @@ The target is always the regular-time home/draw/away result.
 - Step 113: Continental competitions carry their own regular-time prediction context. Validation: `test_contextual.py` passes.
 
 - Step 114: Friendlies use explicit competition context without borrowing league intensity. Validation: `test_contextual.py` passes.
+
+- Step 115: Lower divisions use registry identity and explicit division context. Validation: `test_contextual.py` passes.
