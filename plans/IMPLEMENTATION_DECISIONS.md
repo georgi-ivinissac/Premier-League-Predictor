@@ -312,3 +312,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 118: Manager statistics require explicit dated tenure attribution and club orientation. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 120: Results-only form goals and opposition remain available as independent fallbacks. See `docs/tactical-analytics.md` for contracts and validation.

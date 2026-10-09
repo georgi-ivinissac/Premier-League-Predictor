@@ -8,6 +8,7 @@ from backend.historical import matches_as_of, relations_as_of, snapshots
 from backend.profiles import team_profile
 from backend.ratings import team_rating
 from backend.temporal import DataError, utc_timestamp
+from backend.features import build_fixture_features
 
 VERSION = 'context-features-v1'
 SUPPORTED_TYPES = {'league', 'domestic_cup', 'continental', 'friendly'}
@@ -220,4 +221,10 @@ def environment_features(store, result, fixture, competition, history, at, recor
             flags=[] if all(v is not None for v in values.values()) else ['reviewed_' + category + '_unavailable'])
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features, phase_features, environment_features]
+def fallback_features(store, result, fixture, competition, history, at, recorded):
+    result['results'] = build_fixture_features(store, fixture['id'], at,
+        retrospective=result['knowledge_mode'] == 'retrospective', recorded_at=recorded, include_context=True)
+    result['fallback_policy'] = 'results history retained independently of tactical and timing coverage'
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features, phase_features, environment_features, fallback_features]

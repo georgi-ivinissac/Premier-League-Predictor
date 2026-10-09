@@ -50,3 +50,5 @@ The target is always the regular-time home/draw/away result.
 - Step 118: Manager statistics require explicit dated tenure attribution and club orientation. Validation: `test_conditions.py` passes.
 
 - Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. Validation: `test_conditions.py` passes.
+
+- Step 120: Results-only form goals and opposition remain available as independent fallbacks. Validation: `test_contextual.py` passes.

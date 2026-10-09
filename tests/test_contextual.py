@@ -97,6 +97,12 @@ class ContextTests(unittest.TestCase):
         self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
         self.assertEqual(self.context()['environment']['weather'], early)
 
+    def test_results_fallback_survives_missing_personnel(self):
+        self.game('prior', '2023-09-10', 'a', 'c', 2, 0)
+        context = self.context()
+        self.assertEqual(context['results']['clubs']['home']['goals']['goals_for_per_game'], 2)
+        self.assertIsNone(context['clubs']['home']['ratings']['full_squad']['value'])
+
     def test_lower_division_context_and_membership_are_explicit(self):
         self.put('competition', id='lower', division=2)
         self.put('fixture', id='target', competition_id='lower', season_id='lower:2023')

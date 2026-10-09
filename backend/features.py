@@ -146,7 +146,8 @@ def _opposition(history, recent, club_id, target_opponent, window):
             'flags': flags}
 
 
-def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospective=False, recorded_at=None):
+def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospective=False, recorded_at=None,
+                           include_context=False):
     """Never include the target result, same-day results, or later matches."""
     if type(window) is not int or window < 1:
         raise DataError('Feature window must be a positive integer')
@@ -160,7 +161,7 @@ def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospe
         raise DataError('Target fixture unavailable at the information cutoff; retrospective reconstruction must be explicit')
     fixture = target['data']
     competition = store.get('competition', fixture['competition_id'], known_at=known, recorded_at=recorded)
-    if competition is None or competition['data']['competition_type'] != 'league':
+    if competition is None or (not include_context and competition['data']['competition_type'] != 'league'):
         raise DataError('Results features require an eligible league competition')
     scheduled = fixture['scheduled_date']
     if scheduled is None:
@@ -180,9 +181,9 @@ def build_fixture_features(store, fixture_id, forecast_at, *, window=5, retrospe
             reason = 'result_unavailable'
         elif score['data']['result_status'] != 'played':
             reason = 'awarded_result'
-        elif KNOCKOUT.search(data['round'] or ''):
+        elif not include_context and KNOCKOUT.search(data['round'] or ''):
             reason = 'knockout_round'
-        elif score['data']['extra_home_goals'] is not None or score['data']['penalty_home_goals'] is not None:
+        elif not include_context and (score['data']['extra_home_goals'] is not None or score['data']['penalty_home_goals'] is not None):
             reason = 'nonleague_score_periods'
         elif data['actual_utc'] and data['actual_utc'] >= forecast:
             reason = 'kickoff_after_forecast'
