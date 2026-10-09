@@ -270,3 +270,97 @@ tests. System Python lacked tzdata; its initial existing timezone failures were
 resolved by using the documented environment. No real detailed provider was
 enabled and synthetic coverage is not presented as real evidence. See
 docs/personnel-ratings.md and reports/milestone4-verification.md.
+
+- Step 99: Comparable tactical style interactions preserve evidence and confidence. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 100: Dated individual ratings and distinct arithmetic squad means retain membership and uncertainty. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 101: Pre-forecast availability preserves dated absences and coverage gaps. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 102: Lineups distinguish likely and confirmed with first-known boundaries. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 103: Rotation measures changes against the preceding confirmed match lineup. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 104: Positional balance uses complete dated lineup identities and supported positions. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 105: Rest days include prior imported commitments across competitions. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 106: Congestion counts observed commitments over seven fourteen and twenty-eight days. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 107: Travel uses reviewed pre-forecast coordinates with explicit distance semantics. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 108: Venue revisions and neutral-ground flags distinguish unknown from confirmed neutrality. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 109: Local kickoff uses a known UTC timestamp and venue timezone. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 110: Season phase requires exact season boundaries known at forecast time. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 111: Weather and pitch require reviewed timestamped observations valid at kickoff. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 112: Domestic cup context retains regular-time scores separately from extra periods. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 113: Continental competitions carry their own regular-time prediction context. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 114: Friendlies use explicit competition context without borrowing league intensity. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 115: Lower divisions use registry identity and explicit division context. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 116: Competition weights reject unsupported pooling and future opposition adjustments. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 117: Team condition statistics expose sample counts evidence and Wilson uncertainty. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 118: Manager statistics require explicit dated tenure attribution and club orientation. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 120: Results-only form goals and opposition remain available as independent fallbacks. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 121: Every numeric input has a missing indicator and stable feature-group identity. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 122: Logistic regression compares against frozen baselines with train-only transformations. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 123: Deterministic gradient boosting compares on the same chronological validation fixtures. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 124: Goal regression calibrates on a disjoint inner chronological training holdout. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 125: Chronological ablations measure paired feature-group contributions and supported coverage. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 126: Performance comparisons retain league season transitions manager confidence and coverage segments. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 127: Model selection uses equally covered validation log loss and Brier with fixed tie rules. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 128: Selected models are frozen before final test confirmation and baseline comparison. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 129: Model registry preserves immutable metadata and content-verified fitted artifacts. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 130: Feature registry versions freeze columns groups missing semantics and source hashes. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 131: Profile and rating registries freeze methodology weights evidence thresholds and fallback versions. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 132: Evaluation dataset registry preserves exact rows knowledge mode revision evidence and split boundaries. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 133: Registered contextual forecasts preserve full canonical and numeric feature snapshots. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 134: Settlement audits resolve immutable score revisions and independently reproduce metrics. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 135: Forecast and result revision audits preserve lineage original probabilities and settlement parents. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 136: Rolling model performance uses complete dates and exposes requested and actual sample sizes. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 137: Drift reports distinguish feature shifts coverage changes and descriptive loss changes. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 138: Probability calibration reports expose classwise reliability bins ECE and sparse coverage. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 139: Historical standings analytics preserve existing dated rules knowledge cutoffs and gap flags. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 140: Player and team rating reports compare eligible dated values within each methodology. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 141: Historical condition reports retain dated boundaries supported groups pooling and source limitations. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 142: Document model limitations unsupported coverage sparse estimates and chronological interpretation. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 143: Publish measured five-league validation ablations and reserved test confirmation
+  in `reports/milestones5-6-verification.md`. Condition features help French validation
+  logistic loss and worsen it in the other four samples; real tactical/rating coverage
+  is absent, so their benefit remains unproven. Registry artifacts replay all 899
+  selected test forecasts; 218 tests pass. Final test outcomes do not revise model choice.

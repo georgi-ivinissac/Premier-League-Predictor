@@ -1,6 +1,17 @@
 -- Canonical schema v1. Date intervals use [effective_from, effective_to).
 PRAGMA foreign_keys = ON;
 
+-- Pre-forecast observations are revisioned through the canonical store.
+CREATE TABLE IF NOT EXISTS condition_observations (
+    id TEXT PRIMARY KEY, fixture_id TEXT NOT NULL REFERENCES fixtures(id),
+    club_id TEXT REFERENCES clubs(id),
+    category TEXT NOT NULL CHECK (category IN ('travel','weather','pitch')),
+    valid_from TEXT NOT NULL, valid_until TEXT NOT NULL,
+    reliability TEXT NOT NULL CHECK (reliability IN ('reviewed','unverified')),
+    metrics_json TEXT NOT NULL, definition_version TEXT NOT NULL,
+    CHECK (valid_until > valid_from)
+);
+
 -- Additive personnel extension; compatible with existing schema-v1 databases.
 CREATE TABLE IF NOT EXISTS profile_inputs (
     id TEXT PRIMARY KEY, subject_kind TEXT NOT NULL CHECK (subject_kind IN ('player','club')),

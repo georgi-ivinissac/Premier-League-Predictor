@@ -14,7 +14,7 @@ do not establish real player coverage or measured predictive quality.
 
 ## Run and validate
 
-Use Python 3.9+ from the project root. Install the timezone database dependency in a local environment:
+Use Python 3.14 (the validated version) from the project root. Install the pinned numerical and timezone dependencies in a local environment:
 
 ```powershell
 python -m venv .venv
@@ -46,7 +46,30 @@ Historical sources were observed in 2026. Use explicit `--retrospective` to reco
 
 After completed results arrive in the canonical store, run `python -m backend.settlement --settled-at OFFSET_TIMESTAMP`. It appends settlement, postponement, void, and result-correction events while preserving original forecasts. Forecast revisions use `backend.forecasting.revise_forecast`; originals and lifecycle events are immutable. These stage commands run independently and do not start a scheduler.
 
-`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Tactical prediction models, fitted calibration, model selection, registries, services and UI remain later milestones.
+`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Contextual prediction models, calibration, selection, registries and analytics are implemented in milestones 5 and 6; remaining service/UI work is tracked separately.
+
+## Contextual models and analytics
+
+Milestones 5 and 6 add dated tactical and condition inputs, explicit results-only
+fallbacks, chronological model selection, fitted goal calibration, immutable
+registries and performance analytics. Install the updated pinned requirements, then:
+
+```powershell
+python -m backend.train_context --retrospective
+python -m backend.verify_context --verify-artifacts
+python -m backend.historical_analytics --database data/canonical/football.sqlite --kind ratings --as-of 2026-10-09
+```
+
+The training command freezes candidates before validation, selects by validation
+log loss/Brier, and confirms the choice on the reserved final test period. Results,
+datasets and registries are saved under `data/derived/context/`. Use the selected
+registry model ID with `backend.context_forecasting` to create/save new forecasts;
+settlement uses the existing command. Full commands, condition observation contracts,
+and limitations are in [tactical analytics](docs/tactical-analytics.md).
+
+All five league evaluations reproduce. Retained results do not contain real tactical,
+player-rating or environmental evidence; those feature contributions remain unproven.
+Measured condition contributions vary by league. See [the verification report](reports/milestones5-6-verification.md).
 
 ## Personnel profiles and ratings
 

@@ -7,6 +7,9 @@ from backend.temporal import iso_date, utc_timestamp
 
 def snapshots(store, kind, known_at=None, recorded_at=None, **filters):
     """Filter historical payloads rather than today's entity projections."""
+    if hasattr(store, 'iter_snapshots'):
+        yield from store.iter_snapshots(kind, known_at, recorded_at, **filters)
+        return
     if known_at is not None:
         known_at = utc_timestamp(known_at)
     if recorded_at is not None:
@@ -32,6 +35,8 @@ def snapshots(store, kind, known_at=None, recorded_at=None, **filters):
 
 def matches_as_of(store, effective_date, competition_id=None, season_id=None, known_at=None, recorded_at=None):
     day = iso_date(effective_date)
+    if hasattr(store, 'match_history') and known_at is None and recorded_at == store.recorded_at:
+        return store.match_history(day, competition_id, season_id)
     filters = {key: value for key, value in (('competition_id', competition_id), ('season_id', season_id))
                if value is not None}
     results = {row['data']['fixture_id']: row for row in snapshots(store, 'result', known_at, recorded_at)}

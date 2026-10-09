@@ -4,11 +4,11 @@ Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, 
 
 ## Current progress
 
-Milestones 1-4 are complete (steps 1-98). The checklist currently marks
-**113 of 212 steps complete**, including the existing frontend entries 161-175.
+Milestones 1-6 are complete (steps 1-143), with the real-data limits below. The checklist marks
+**143 of 212 steps complete**. Frontend steps 161-175 remain pending.
 The merged results-only baseline work includes frequency and Poisson forecasts,
 chronological evaluation, immutable forecast tracking, settlement, and leakage
-audits. The full suite passes **167 tests**; five-league baseline evaluations reproduce
+audits. The full suite passes **218 tests**; five-league baseline evaluations reproduce
 across **1,438 fixtures**. See [baseline verification](../reports/baseline-verification.md)
 for measured results and historical-source limitations.
 
@@ -18,8 +18,16 @@ arithmetic means. No detailed remote provider is enabled; real personnel coverag
 remains unavailable until reviewed exports are supplied. See [personnel contracts](../docs/personnel-ratings.md)
 and [verification](../reports/milestone4-verification.md).
 
-**Next: step 99**, tactical matchup features, begins milestone 5.
-Steps 99-160 and 176-212 remain pending.
+Milestones 5 and 6 add dated tactical and condition inputs, results-only fallbacks,
+chronological model comparison, validation-based selection, immutable registries,
+forecast snapshots, lifecycle audits and historical performance analytics. All five
+leagues reproduce **539 validation and 899 final test fixtures**. Missing real
+personnel and environmental coverage prevents measured tactical/rating benefit
+claims. See [contracts](../docs/tactical-analytics.md) and
+[measured verification](../reports/milestones5-6-verification.md).
+
+**Next: step 144**, manager-player fit, begins milestone 7.
+Steps 144-212 remain pending.
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -165,56 +173,60 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 5: Tactical and condition-aware predictions
 
-99. [ ] Derive tactical matchup features from supported style profiles.
-100. [ ] Add dated player and team rating features.
-101. [ ] Add pre-forecast player availability features.
-102. [ ] Add lineup features that distinguish likely from confirmed lineups.
-103. [ ] Add rotation features.
-104. [ ] Add positional-balance features.
-105. [ ] Add rest-day features.
-106. [ ] Add fixture-congestion features.
-107. [ ] Add travel features.
-108. [ ] Add venue and neutral-ground features.
-109. [ ] Add known local kickoff-time features.
-110. [ ] Add season-phase features.
-111. [ ] Add reliable weather and pitch features where available before the forecast.
-112. [ ] Enable domestic-cup prediction context.
-113. [ ] Enable continental-competition prediction context.
-114. [ ] Enable friendly-match prediction context.
-115. [ ] Enable lower-division prediction context.
-116. [ ] Validate competition weighting and opposition-strength adjustments.
-117. [ ] Calculate condition-based team statistics with sample sizes and uncertainty.
-118. [ ] Calculate condition-based manager statistics with sample sizes and uncertainty.
-119. [ ] Implement pooled estimates for sparse condition groups.
-120. [ ] Implement results-only fallback features for absent tactical or timing data.
-121. [ ] Add explicit missing-data indicators.
-122. [ ] Evaluate logistic regression against the baselines where supported by the data.
-123. [ ] Evaluate gradient boosting against the baselines where supported by the data.
-124. [ ] Evaluate calibrated goal models against the baselines where supported by the data.
-125. [ ] Measure the contribution of tactical, rating, and condition features using chronological evaluation.
+**Status: complete (steps 99-125), with explicit real personnel/environmental and non-league coverage limits.**
+
+99. [x] Derive tactical matchup features from supported style profiles.
+100. [x] Add dated player and team rating features.
+101. [x] Add pre-forecast player availability features.
+102. [x] Add lineup features that distinguish likely from confirmed lineups.
+103. [x] Add rotation features.
+104. [x] Add positional-balance features.
+105. [x] Add rest-day features.
+106. [x] Add fixture-congestion features.
+107. [x] Add travel features.
+108. [x] Add venue and neutral-ground features.
+109. [x] Add known local kickoff-time features.
+110. [x] Add season-phase features.
+111. [x] Add reliable weather and pitch features where available before the forecast.
+112. [x] Enable domestic-cup prediction context.
+113. [x] Enable continental-competition prediction context.
+114. [x] Enable friendly-match prediction context.
+115. [x] Enable lower-division prediction context.
+116. [x] Validate competition weighting and opposition-strength adjustments.
+117. [x] Calculate condition-based team statistics with sample sizes and uncertainty.
+118. [x] Calculate condition-based manager statistics with sample sizes and uncertainty.
+119. [x] Implement pooled estimates for sparse condition groups.
+120. [x] Implement results-only fallback features for absent tactical or timing data.
+121. [x] Add explicit missing-data indicators.
+122. [x] Evaluate logistic regression against the baselines where supported by the data.
+123. [x] Evaluate gradient boosting against the baselines where supported by the data.
+124. [x] Evaluate calibrated goal models against the baselines where supported by the data.
+125. [x] Measure the contribution of tactical, rating, and condition features using chronological evaluation.
 
 **Complete when:** forecasts across the five leagues use supported tactical and contextual inputs with documented fallback behavior and measured performance.
 
 ## Milestone 6: Model selection and performance analytics
 
-126. [ ] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
-127. [ ] Select models using validation results.
-128. [ ] Confirm selected model performance on the reserved final test period.
-129. [ ] Maintain a versioned model registry.
-130. [ ] Maintain a versioned feature registry.
-131. [ ] Maintain a versioned profile and rating registry.
-132. [ ] Maintain a versioned evaluation dataset registry.
-133. [ ] Preserve forecast feature snapshots.
-134. [ ] Verify prediction settlement history.
-135. [ ] Verify forecast and result revision history.
-136. [ ] Report rolling model performance.
-137. [ ] Report model drift.
-138. [ ] Report probability calibration.
-139. [ ] Report historical standings.
-140. [ ] Report player and team rating changes.
-141. [ ] Report statistics under supported historical conditions.
-142. [ ] Document model limitations and sparse samples.
-143. [ ] Document the measured contribution of each feature group.
+**Status: complete (steps 126-143).** See [measured verification](../reports/milestones5-6-verification.md).
+
+126. [x] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
+127. [x] Select models using validation results.
+128. [x] Confirm selected model performance on the reserved final test period.
+129. [x] Maintain a versioned model registry.
+130. [x] Maintain a versioned feature registry.
+131. [x] Maintain a versioned profile and rating registry.
+132. [x] Maintain a versioned evaluation dataset registry.
+133. [x] Preserve forecast feature snapshots.
+134. [x] Verify prediction settlement history.
+135. [x] Verify forecast and result revision history.
+136. [x] Report rolling model performance.
+137. [x] Report model drift.
+138. [x] Report probability calibration.
+139. [x] Report historical standings.
+140. [x] Report player and team rating changes.
+141. [x] Report statistics under supported historical conditions.
+142. [x] Document model limitations and sparse samples.
+143. [x] Document the measured contribution of each feature group.
 
 **Complete when:** reproducible reports explain model selection and performance, and every settled forecast can be traced to its original inputs and versions.
 
@@ -239,26 +251,26 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 8: API and responsive frontend
 
-**Status: partial; steps 161-175 are marked complete.**
+**Status: pending (steps 158-186).**
 
 158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
 159. [ ] Implement the defined API endpoints.
 160. [ ] Build league and season browsing.
-161. [x] Build the upcoming-predictions view.
-162. [x] Build the historical-results view.
-163. [x] Build club histories spanning top and lower divisions.
-164. [x] Build the club squad and average-rating view.
-165. [x] Build the club manager and style-history view.
-166. [x] Build the club condition-statistics view.
-167. [x] Build the club tactical-matchup view.
-168. [x] Build the club transfer-suggestions view.
-169. [x] Build the player role and style view.
-170. [x] Build the player rating-history view.
-171. [x] Build the player manager-suitability view.
-172. [x] Build the player club-history view.
-173. [x] Build the player valuation view with dates and confidence.
-174. [x] Add competition-enablement settings with provider-coverage limits.
-175. [x] Add historical-range settings.
+161. [ ] Build the upcoming-predictions view.
+162. [ ] Build the historical-results view.
+163. [ ] Build club histories spanning top and lower divisions.
+164. [ ] Build the club squad and average-rating view.
+165. [ ] Build the club manager and style-history view.
+166. [ ] Build the club condition-statistics view.
+167. [ ] Build the club tactical-matchup view.
+168. [ ] Build the club transfer-suggestions view.
+169. [ ] Build the player role and style view.
+170. [ ] Build the player rating-history view.
+171. [ ] Build the player manager-suitability view.
+172. [ ] Build the player club-history view.
+173. [ ] Build the player valuation view with dates and confidence.
+174. [ ] Add competition-enablement settings with provider-coverage limits.
+175. [ ] Add historical-range settings.
 176. [ ] Add refresh-preference settings.
 177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [ ] Display known kickoff times in the user's timezone.
