@@ -44,3 +44,7 @@ Inputs are nonnegative counts: passes_completed, chances_created, goals,
 progressive_actions, pressures, tackles, aerial_wins, box_entries, saves. Attributes
 describe observed action frequency, not proven causal quality. Unsupported positions
 require an explicit provider mapping. Missing attributes are never filled with zero.
+
+Roles are inferred scores: distributor, creator, ball winner, target forward,
+runner, shot stopper. All role components must exist and be supported by position;
+they are separate descriptive signals, not confirmed lineup assignments.

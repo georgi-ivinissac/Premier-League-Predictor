@@ -25,3 +25,16 @@ def position_attributes(position):
     if position not in POSITION_WEIGHTS:
         raise DataError('Unsupported position; map provider positions explicitly')
     return dict(POSITION_WEIGHTS[position])
+
+
+ROLES = {
+    'distributor': ('passing', 'progression'), 'creator': ('creation', 'passing'),
+    'ball_winner': ('defending', 'pressing'), 'target_forward': ('aerial', 'finishing'),
+    'runner': ('movement', 'progression'), 'shot_stopper': ('goalkeeping',),
+}
+
+
+def tactical_roles(attributes, position):
+    supported = position_attributes(position)
+    return {role: sum(attributes[key] for key in keys) / len(keys)
+            for role, keys in ROLES.items() if all(key in attributes and key in supported for key in keys)}

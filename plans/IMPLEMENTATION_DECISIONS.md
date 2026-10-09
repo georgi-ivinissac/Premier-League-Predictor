@@ -177,3 +177,8 @@ Import exact tenure intervals with explicit scoped coverage; appointments do not
 ## Step 81: Position-aware attributes
 
 Version explicit position weights and count definitions; reject unknown positions. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 82: Tactical roles
+
+Role scores require every component and position support; label them inferred. See docs/personnel-ratings.md. Relevant personnel tests pass.
