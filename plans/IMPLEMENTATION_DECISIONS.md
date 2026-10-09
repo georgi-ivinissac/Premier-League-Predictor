@@ -147,3 +147,8 @@ Two complete rolling evaluations and full metrics reproduce across five leagues:
 ## Step 75: Future-information leakage audit
 
 All five real-source evidence audits pass; five adversarial leakage tests enforce dates, UTC clocks, known/recorded revisions, and transform boundaries. Forecast saving requires audit, ineligible live targets are rejected, and revision links are queryable. Full suite passes 135 tests with pinned tzdata. README, plan, milestone checklist, contracts, canonical/feature docs, and measured verification report are updated. See [baseline contracts](../docs/results-baselines.md).
+
+
+## Step 76: Dated player-statistics imports
+
+Local rights-confirmed exports retain raw hashes, atomic revisions and scoped coverage. No real detailed feed is enabled. See docs/personnel-ratings.md. Relevant personnel tests pass.

@@ -1,6 +1,44 @@
 -- Canonical schema v1. Date intervals use [effective_from, effective_to).
 PRAGMA foreign_keys = ON;
 
+-- Additive personnel extension; compatible with existing schema-v1 databases.
+CREATE TABLE IF NOT EXISTS profile_inputs (
+    id TEXT PRIMARY KEY, subject_kind TEXT NOT NULL CHECK (subject_kind IN ('player','club')),
+    subject_id TEXT NOT NULL, club_id TEXT NOT NULL REFERENCES clubs(id),
+    fixture_id TEXT REFERENCES fixtures(id), competition_id TEXT NOT NULL REFERENCES competitions(id),
+    effective_date TEXT NOT NULL, position TEXT, minutes REAL NOT NULL CHECK (minutes > 0),
+    metrics_json TEXT NOT NULL, definition_version TEXT NOT NULL,
+    opposition_strength REAL CHECK (opposition_strength > 0),
+    FOREIGN KEY (subject_kind, subject_id) REFERENCES entity_keys(entity_kind, entity_id)
+);
+CREATE TABLE IF NOT EXISTS personnel_coverage (
+    id TEXT PRIMARY KEY, competition_id TEXT NOT NULL REFERENCES competitions(id),
+    club_id TEXT REFERENCES clubs(id), data_type TEXT NOT NULL,
+    effective_from TEXT NOT NULL, effective_to TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('available','partial','unavailable')),
+    complete INTEGER NOT NULL CHECK (complete IN (0,1)), fields_json TEXT NOT NULL,
+    CHECK (effective_to > effective_from), CHECK (complete = 0 OR status = 'available')
+);
+CREATE TABLE IF NOT EXISTS lineups (
+    id TEXT PRIMARY KEY, fixture_id TEXT NOT NULL REFERENCES fixtures(id),
+    club_id TEXT NOT NULL REFERENCES clubs(id), effective_date TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('likely','confirmed')),
+    formation TEXT, player_ids_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS availability (
+    id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id),
+    club_id TEXT NOT NULL REFERENCES clubs(id),
+    reason TEXT NOT NULL CHECK (reason IN ('injury','suspension','available')),
+    effective_from TEXT NOT NULL, effective_to TEXT,
+    CHECK (effective_to IS NULL OR effective_to > effective_from)
+);
+CREATE TABLE IF NOT EXISTS style_profiles (
+    id TEXT PRIMARY KEY, subject_kind TEXT NOT NULL CHECK (subject_kind IN ('player','club','manager')),
+    subject_id TEXT NOT NULL, effective_date TEXT NOT NULL, data_cutoff TEXT NOT NULL,
+    methodology_version TEXT NOT NULL, profile_json TEXT NOT NULL,
+    FOREIGN KEY (subject_kind, subject_id) REFERENCES entity_keys(entity_kind, entity_id)
+);
+
 CREATE TABLE IF NOT EXISTS entity_keys (
     entity_kind TEXT NOT NULL, entity_id TEXT NOT NULL,
     PRIMARY KEY (entity_kind, entity_id)

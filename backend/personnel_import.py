@@ -1,0 +1,87 @@
+"""Import explicitly licensed, local personnel exports; never fetch unreviewed feeds."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from backend.canonical import CanonicalStore, canonical_json, stable_id
+from backend.temporal import DataError
+
+
+CAPABILITIES = {'player_statistics': {'profile_input'}}
+IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
+PARSER_VERSION = 'personnel-export-v1'
+
+
+def import_export(store, path, raw_directory):
+    """Atomic import of canonical-ID records and explicit coverage declarations.
+
+    Export envelope: provider, source, terms_reference, rights_confirmed,
+    retrieved_at, data_type, coverage[], records[{kind,data,first_known_at?}].
+    Missing publication timestamps retain conservative observation-time semantics.
+    """
+    payload = Path(path).read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+    try:
+        export = json.loads(payload)
+    except (ValueError, UnicodeError) as exc:
+        raise DataError('Personnel export must be UTF-8 JSON') from exc
+    if not isinstance(export, dict) or export.get('rights_confirmed') is not True:
+        raise DataError('Local export requires an explicit rights confirmation')
+    for field in ('provider', 'source', 'terms_reference', 'retrieved_at'):
+        if not isinstance(export.get(field), str) or not export[field].strip():
+            raise DataError(f'Personnel export requires {field}')
+    data_type = export.get('data_type')
+    if data_type not in CAPABILITIES:
+        raise DataError('Unsupported personnel data type')
+    if not isinstance(export.get('coverage'), list) or not export['coverage']:
+        raise DataError('Export requires dated coverage, including explicit gaps')
+    provenance = {key: export[key] for key in ('provider', 'source', 'terms_reference', 'retrieved_at')}
+    provenance.update(content_hash=digest, parser_version=PARSER_VERSION)
+    raw = Path(raw_directory) / (digest + '.json')
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_bytes(payload)
+    counts = {}
+    with store.transaction():
+        for record in export.get('records', []):
+            if record.get('kind') not in IDENTITIES | CAPABILITIES[data_type]:
+                raise DataError('Record kind does not match export capability')
+            kind, data = record['kind'], record['data']
+            validate_personnel(store, kind, data)
+            store.put(kind, data, provenance, first_known_at=record.get('first_known_at'),
+                      event_at=data.get('effective_date') or data.get('effective_from'))
+            counts[kind] = counts.get(kind, 0) + 1
+        for coverage in export['coverage']:
+            data = dict(coverage, data_type=data_type)
+            data['id'] = stable_id('coverage', export['provider'], data_type,
+                                   data['competition_id'], data.get('club_id'), data['effective_from'])
+            store.put('personnel_coverage', data, provenance)
+    return {'content_hash': digest, 'parser_version': PARSER_VERSION, 'rows': counts,
+            'coverage': export['coverage'], 'raw_path': str(raw)}
+
+
+def validate_personnel(store, kind, data):
+    if kind == 'profile_input':
+        metrics = data.get('metrics_json')
+        if not isinstance(metrics, dict) or not metrics:
+            raise DataError('Statistics require named metric values')
+        canonical_json(metrics)
+        if any(type(value) not in (int, float) or value < 0 for value in metrics.values()):
+            raise DataError('Statistic values must be nonnegative finite numbers')
+        if data.get('subject_kind') != 'player':
+            raise DataError('Player-statistics export requires player subjects')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    parser.add_argument('--export', required=True)
+    parser.add_argument('--raw-directory', default='data/raw/personnel')
+    args = parser.parse_args()
+    with CanonicalStore(args.database) as store:
+        print(json.dumps(import_export(store, args.export, args.raw_directory), indent=2))
+
+
+if __name__ == '__main__':
+    main()

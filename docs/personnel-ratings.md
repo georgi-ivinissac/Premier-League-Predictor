@@ -1,0 +1,25 @@
+# Personnel, style profiles, and ratings
+
+Personnel imports accept local UTF-8 JSON exports with canonical IDs. Run
+`python -m backend.personnel_import --database data/canonical/football.sqlite --export export.json`.
+No detailed remote provider is enabled. The existing OpenFootball adapter supplies
+results only; real player/manager coverage remains unavailable until a reviewed
+export is supplied. Tests use synthetic evidence, never real coverage claims.
+
+The envelope requires `provider`, `source`, `terms_reference`, explicit
+`rights_confirmed: true`, `retrieved_at`, `data_type`, `records`, and `coverage`.
+Each record contains `kind`, canonical `data`, and optional `first_known_at`.
+Seed identities before dependent records; provider mappings are supported.
+Each coverage declaration contains `competition_id`, optional `club_id`,
+`effective_from`, exclusive `effective_to`, `status` (available/partial/unavailable),
+`complete` (0/1), and `fields_json`. Completeness is a provider assertion about
+that exact scope, not inferred from nonempty rows. Retained raw bytes are hashed;
+imports are atomic, deterministic on replay, and carry terms and parser provenance.
+Absent publication time uses retrieval time conservatively. Failed imports retain
+raw evidence but roll back canonical records. Rights confirmation records the
+operator's assertion; it does not independently verify a licence.
+
+`player_statistics` records use `profile_input`: player subject, club, competition,
+effective date, minutes, position, metric-count dictionary, and definition version.
+Optional fixture ID and opposition strength retain match context. Missing metrics
+remain missing, and unsupported definitions must not be treated as interchangeable.

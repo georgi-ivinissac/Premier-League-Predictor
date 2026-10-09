@@ -1,0 +1,62 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from backend.canonical import CanonicalStore
+from backend.personnel_import import import_export
+from backend.temporal import DataError
+
+
+PROVENANCE = {'provider': 'test', 'source': 'synthetic:milestone4'}
+
+
+class PersonnelTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.store = CanonicalStore(self.root / 'canonical.sqlite', clock=lambda: '2026-10-09T12:00:00Z')
+        self.addCleanup(self.store.close)
+        self.known = '2023-01-01T00:00:00Z'
+        self.put('competition', id='league', name='League', country='GB', division=1,
+                 competition_type='league', season_format='calendar_year')
+        for club in ('club', 'borrower'):
+            self.put('club', id=club, name=club, country='GB')
+        for player in ('p1', 'p2', 'p3'):
+            self.put('player', id=player, name=player, position='CM')
+        self.put('manager', id='manager', name='Manager')
+
+    def put(self, kind, **data):
+        return self.store.put(kind, data, PROVENANCE, first_known_at=self.known)
+
+    def export(self, data_type, records):
+        value = dict(provider='test', source='synthetic:export', terms_reference='synthetic fixture',
+                     rights_confirmed=True, retrieved_at='2023-02-01T00:00:00Z', data_type=data_type,
+                     records=records, coverage=[dict(competition_id='league', club_id='club',
+                     effective_from='2023-01-01', effective_to='2024-01-01', status='available',
+                     complete=1, fields_json=['synthetic'])])
+        path = self.root / 'export.json'
+        path.write_text(json.dumps(value), encoding='utf-8')
+        return import_export(self.store, path, self.root / 'raw')
+
+    def test_statistics_import_retains_raw_provenance_and_dated_coverage(self):
+        record = dict(kind='profile_input', data=dict(id='stats', subject_kind='player', subject_id='p1',
+                      club_id='club', competition_id='league', effective_date='2023-01-10',
+                      position='CM', minutes=90, metrics_json={'passes': 50}, definition_version='v1'))
+        result = self.export('player_statistics', [record])
+        self.assertTrue(Path(result['raw_path']).exists())
+        self.export('player_statistics', [record])
+        self.assertEqual(len(self.store.history('profile_input', 'stats')), 1)
+        self.assertIsNone(self.store.get('profile_input', 'stats', known_at='2023-01-31T00:00:00Z'))
+        self.assertEqual(self.store.get('profile_input', 'stats')['provenance']['content_hash'], result['content_hash'])
+
+    def test_invalid_import_rolls_back_all_canonical_rows(self):
+        with self.assertRaises(DataError):
+            self.export('player_statistics', [dict(kind='player', data=dict(id='new', name='New')),
+                        dict(kind='profile_input', data=dict(id='bad', metrics_json={'passes': -1}))])
+        self.assertIsNone(self.store.current('player', 'new'))
+
+
+if __name__ == '__main__':
+    unittest.main()
