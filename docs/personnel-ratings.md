@@ -38,3 +38,9 @@ injury row does not establish fitness without complete club/date coverage.
 `manager_tenures` exports preserve appointment/departure intervals and manager
 identities. Formation and tactical observations require separate club style inputs;
 an appointment alone never establishes tactical preferences.
+
+Style v1 maps explicit GK/CB/FB/DM/CM/AM/W/ST positions to weighted attributes.
+Inputs are nonnegative counts: passes_completed, chances_created, goals,
+progressive_actions, pressures, tackles, aerial_wins, box_entries, saves. Attributes
+describe observed action frequency, not proven causal quality. Unsupported positions
+require an explicit provider mapping. Missing attributes are never filled with zero.

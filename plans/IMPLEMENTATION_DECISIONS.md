@@ -172,3 +172,8 @@ Availability retains effective intervals and conservative publication cutoffs. S
 ## Step 80: Dated manager tenures
 
 Import exact tenure intervals with explicit scoped coverage; appointments do not imply style evidence. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 81: Position-aware attributes
+
+Version explicit position weights and count definitions; reject unknown positions. See docs/personnel-ratings.md. Relevant personnel tests pass.
