@@ -320,3 +320,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 122: Logistic regression compares against frozen baselines with train-only transformations. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 123: Deterministic gradient boosting compares on the same chronological validation fixtures. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 124: Goal regression calibrates on a disjoint inner chronological training holdout. See `docs/tactical-analytics.md` for contracts and validation.

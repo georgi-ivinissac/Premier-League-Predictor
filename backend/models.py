@@ -2,12 +2,12 @@
 import math
 import warnings
 import numpy as np
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, PoissonRegressor
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.exceptions import ConvergenceWarning
 from threadpoolctl import threadpool_limits
 
-from backend.baselines import OUTCOMES, outcome
+from backend.baselines import OUTCOMES, outcome, poisson_probabilities
 from backend.canonical import stable_id
 from backend.temporal import DataError
 
@@ -96,4 +96,67 @@ class GradientModel(ContextModel):
                                                learning_rate=.05, early_stopping=False, random_state=0)
 
 
-MODEL_TYPES = {'logistic': ContextModel, 'gradient': GradientModel}
+class CalibratedGoalModel(ContextModel):
+    kind = 'calibrated_goals'
+
+    def fit(self, rows, before, groups=('results','tactical','rating','condition')):
+        if len(rows) < 60 or any(r['date'] >= before for r in rows):
+            raise DataError('Calibrated goals need 60 prior rows for an inner chronological calibration holdout')
+        if len({r['competition_id'] for r in rows}) != 1:
+            raise DataError('Fit each competition independently')
+        ordered=sorted(rows,key=lambda r:(r['date'],r['fixture_id']))
+        calibration_start=ordered[int(.8*len(ordered))]['date']
+        fitting=[r for r in ordered if r['date'] < calibration_start]
+        calibration=[r for r in ordered if r['date'] >= calibration_start]
+        if len(fitting)<30 or len(calibration)<10:
+            raise DataError('Insufficient disjoint inner fitting and calibration days')
+        self.transform=NumericTransform().fit(fitting,calibration_start,groups)
+        self.groups,self.competition_id,self.sample_size=tuple(groups),rows[0]['competition_id'],len(fitting)
+        self.goals={}
+        with threadpool_limits(limits=1), warnings.catch_warnings():
+            warnings.simplefilter('error',ConvergenceWarning)
+            for side in ('home','away'):
+                if sum(r[side+'_goals'] for r in fitting)==0:
+                    raise DataError('Goal regression needs observed scoring')
+                self.goals[side]=PoissonRegressor(alpha=1,max_iter=1000).fit(
+                    self.transform.apply(fitting),[r[side+'_goals'] for r in fitting])
+            raw={side:np.clip(model.predict(self.transform.apply(calibration)),.05,10)
+                 for side,model in self.goals.items()}
+        self.scales={side:float(np.clip(sum(r[side+'_goals'] for r in calibration)/sum(values),.5,2))
+                     for side,values in raw.items()}
+        probabilities=[poisson_probabilities(float(np.clip(h*self.scales['home'],.05,10)),
+                                              float(np.clip(a*self.scales['away'],.05,10)))
+                       for h,a in zip(raw['home'],raw['away'])]
+        def loss(temperature):
+            return sum(-math.log(max(1e-15,self.temper(p,temperature)[outcome(r['home_goals'],r['away_goals'])]))
+                       for r,p in zip(calibration,probabilities))/len(calibration)
+        self.temperature=min((.7,1.,1.4,2.),key=lambda t:(loss(t),abs(t-1),t))
+        self.calibration=dict(start=calibration_start,end=max(r['date'] for r in calibration),
+                              sample_size=len(calibration),dataset_id=stable_id('calibration',calibration),
+                              goal_scales=self.scales,temperature=self.temperature,
+                              method='held-out goal mean scaling and probability temperature')
+        self.version=VERSION+':'+self.kind+':'+ '+'.join(groups)
+        self.id=stable_id('model',self.version,self.transform.snapshot(),self.calibration)
+        return self
+
+    @staticmethod
+    def temper(p,temperature):
+        values={k:max(p[k],1e-15)**(1/temperature) for k in OUTCOMES}
+        return {k:v/sum(values.values()) for k,v in values.items()}
+
+    def predict_many(self,rows):
+        if any(r['competition_id']!=self.competition_id for r in rows):
+            raise DataError('Prediction competition mismatch')
+        with threadpool_limits(limits=1):
+            goals={side:np.clip(model.predict(self.transform.apply(rows))*self.scales[side],.05,10)
+                   for side,model in self.goals.items()}
+        output=[]
+        for home,away in zip(goals['home'],goals['away']):
+            output.append(dict(probabilities=self.temper(poisson_probabilities(float(home),float(away)),self.temperature),
+                               expected_goals=dict(home=float(home),away=float(away)),model_version=self.version,
+                               model_id=self.id,sample_size=self.sample_size,flags=[],
+                               explanation=dict(calibration=self.calibration,transform=self.transform.snapshot())))
+        return output
+
+
+MODEL_TYPES = {'logistic': ContextModel, 'gradient': GradientModel, 'calibrated_goals': CalibratedGoalModel}

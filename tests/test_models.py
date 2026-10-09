@@ -5,9 +5,9 @@ from backend.canonical import canonical_json
 from backend.temporal import DataError
 
 
-def sample_rows():
+def sample_rows(count=90):
     rows=[]
-    for i in range(90):
+    for i in range(count):
         hg, ag = ((2,0),(1,1),(0,2))[i%3]
         rows.append(dict(fixture_id=str(i), competition_id='league', home='a',away='b', neutral=False,
                          date=f'2023-{1+i//30:02d}-{1+i%28:02d}',home_goals=hg,away_goals=ag,
@@ -16,6 +16,16 @@ def sample_rows():
 
 
 class ModelTests(unittest.TestCase):
+    def test_goal_calibration_uses_disjoint_days_within_train(self):
+        from backend.models import CalibratedGoalModel
+        rows=sample_rows(180)
+        run=compare_models(rows,'2023-04-01','2023-05-01',candidates=('calibrated_goals',))
+        model=run['models']['calibrated_goals']
+        self.assertLess(model.calibration['end'],'2023-04-01')
+        self.assertEqual(model.transform.before,model.calibration['start'])
+        forecasts=run['validation_forecasts']['calibrated_goals']
+        self.assertAlmostEqual(sum(forecasts[0]['prediction']['probabilities'].values()),1)
+        self.assertIsNotNone(forecasts[0]['prediction']['expected_goals'])
     def test_gradient_is_deterministic_on_the_same_chronological_rows(self):
         a=compare_models(sample_rows(),'2023-02-01','2023-03-01',candidates=('gradient',))
         b=compare_models(sample_rows(),'2023-02-01','2023-03-01',candidates=('gradient',))

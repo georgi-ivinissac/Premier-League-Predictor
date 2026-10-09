@@ -58,3 +58,5 @@ The target is always the regular-time home/draw/away result.
 - Step 122: Logistic regression compares against frozen baselines with train-only transformations. Validation: `test_models.py` passes.
 
 - Step 123: Deterministic gradient boosting compares on the same chronological validation fixtures. Validation: `test_models.py` passes.
+
+- Step 124: Goal regression calibrates on a disjoint inner chronological training holdout. Validation: `test_models.py` passes.

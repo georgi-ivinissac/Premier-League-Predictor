@@ -190,7 +190,7 @@ contribution and absolute cross-league quality are not yet validated.
 121. [x] Add explicit missing-data indicators.
 122. [x] Evaluate logistic regression against the baselines where supported by the data.
 123. [x] Evaluate gradient boosting against the baselines where supported by the data.
-124. [ ] Evaluate calibrated goal models against the baselines where supported by the data.
+124. [x] Evaluate calibrated goal models against the baselines where supported by the data.
 125. [ ] Measure the contribution of tactical, rating, and condition features using chronological evaluation.
 
 **Complete when:** forecasts across the five leagues use supported tactical and contextual inputs with documented fallback behavior and measured performance.
