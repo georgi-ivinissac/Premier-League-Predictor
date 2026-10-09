@@ -71,6 +71,27 @@ def save_forecast(store, forecast):
     return identifier
 
 
+def revise_forecast(store, original_id, forecast, reason):
+    original = store.get('prediction', original_id)
+    if not original or original['data']['fixture_id'] != forecast['fixture_id']:
+        raise DataError('Revision must reference a forecast for the same fixture')
+    if utc_timestamp(forecast['forecast_at']) <= original['data']['forecast_at']:
+        raise DataError('Revised forecast time must be later than its parent')
+    if not isinstance(reason, str) or not reason.strip():
+        raise DataError('Forecast revision needs a reason')
+    with store.transaction():
+        revised_id = save_forecast(store, forecast)
+        event_id = stable_id('forecast-revision', original_id, revised_id)
+        store.put('event', {'id': event_id, 'fixture_id': forecast['fixture_id'],
+                  'event_type': 'forecast_revision', 'occurred_at': forecast['forecast_at'],
+                  'timestamp_precision': 'timestamp',
+                  'details_json': {'original_forecast_id': original_id, 'revised_forecast_id': revised_id,
+                                   'reason': reason}},
+                  {'provider': 'results-baseline', 'source': revised_id, 'version': VERSION},
+                  first_known_at=forecast['forecast_at'])
+    return revised_id
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_SETTINGS)

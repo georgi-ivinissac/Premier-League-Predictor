@@ -146,6 +146,14 @@ CREATE TABLE IF NOT EXISTS events (
     occurred_at TEXT, occurred_date TEXT, timestamp_precision TEXT NOT NULL,
     match_minute REAL CHECK (match_minute >= 0), details_json TEXT NOT NULL DEFAULT '{}'
 );
+CREATE TRIGGER IF NOT EXISTS predictions_immutable_update
+BEFORE UPDATE ON predictions BEGIN
+    SELECT RAISE(ABORT, 'Original forecasts are immutable; issue a new forecast');
+END;
+CREATE TRIGGER IF NOT EXISTS predictions_immutable_delete
+BEFORE DELETE ON predictions BEGIN
+    SELECT RAISE(ABORT, 'Original forecasts cannot be deleted');
+END;
 CREATE TABLE IF NOT EXISTS fixture_schedule_changes (
     id TEXT PRIMARY KEY, fixture_id TEXT NOT NULL REFERENCES fixtures(id),
     old_date TEXT, old_time TEXT, old_utc TEXT, old_timezone TEXT, old_precision TEXT,

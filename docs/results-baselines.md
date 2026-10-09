@@ -91,3 +91,11 @@ feature, transform and tracking versions, dataset hash, all training revision
 references, full feature snapshots, sample sizes, flags, and explanations.
 Confidence is explicitly maximum outcome probability, not calibrated certainty.
 Content-derived IDs and canonical revision deduplication make replays stable.
+
+## Step 70: Forecast revisions preserve originals
+
+SQLite triggers prohibit updates/deletes of prediction projections. A replay
+of the same forecast remains a no-op. `revise_forecast` saves a new content ID
+and an atomic linking event, requiring the same fixture, a later forecast time,
+and a reason. Original probabilities, metadata, and snapshots remain unchanged.
+These additive triggers also protect existing prediction rows on store opening.

@@ -123,3 +123,7 @@ Accuracy, fixed-three-class macro F1, and goal MAE/RMSE have explicit denominato
 ## Step 69: Forecast persistence
 
 Save content-addressed forecasts with training references, feature snapshots, versions, cutoffs, explanations, and named confidence semantics. Persistence and replay test passes. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 70: Immutable forecast revisions
+
+SQLite prohibits prediction updates/deletes; revisions save new IDs with parent links atomically. Two forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
