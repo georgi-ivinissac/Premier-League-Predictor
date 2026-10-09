@@ -203,4 +203,18 @@ def phase_features(store, result, fixture, competition, history, at, recorded):
                                  flags=[] if phase is not None else ['exact_season_boundaries_unavailable'])
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features, phase_features]
+def environment_features(store, result, fixture, competition, history, at, recorded):
+    result['environment'] = {}
+    for category, definition, fields in (
+            ('weather', 'weather-si-v1', {'temperature_c': (-80, 60), 'wind_mps': (0, 120), 'rain_mm': (0, 1000)}),
+            ('pitch', 'pitch-v1', {'quality_0_1': (0, 1)})):
+        row = observation(store, fixture, category, at, recorded)
+        metrics = row['data']['metrics_json'] if row and row['data']['definition_version'] == definition else {}
+        values = {key: metrics.get(key) if type(metrics.get(key)) in (int, float)
+                  and math.isfinite(metrics[key]) and low <= metrics[key] <= high else None
+                  for key, (low, high) in fields.items()}
+        result['environment'][category] = dict(values=values, evidence=row,
+            flags=[] if all(v is not None for v in values.values()) else ['reviewed_' + category + '_unavailable'])
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features, phase_features, environment_features]

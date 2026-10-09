@@ -85,3 +85,14 @@ class ContextTests(unittest.TestCase):
         self.assertIsNone(self.context()['season_phase']['fraction'])
         self.put('season', id='league:2023', effective_from='2023-09-01', effective_to='2024-09-01', boundary_precision='exact')
         self.assertAlmostEqual(self.context()['season_phase']['fraction'], 14 / 366)
+
+    def test_weather_is_reviewed_known_and_valid_for_kickoff(self):
+        self.put('condition_observation', id='weather', fixture_id='target', category='weather',
+                 valid_from='2023-09-15T12:00:00Z', valid_until='2023-09-15T18:00:00Z',
+                 reliability='reviewed', definition_version='weather-si-v1',
+                 metrics_json=dict(temperature_c=18, wind_mps=4, rain_mm=0))
+        early = self.context()['environment']['weather']
+        self.assertEqual(early['values']['temperature_c'], 18)
+        self.known = '2023-09-15T11:00:00Z'
+        self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
+        self.assertEqual(self.context()['environment']['weather'], early)
