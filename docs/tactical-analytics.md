@@ -76,3 +76,5 @@ The target is always the regular-time home/draw/away result.
 - Step 131: Profile and rating registries freeze methodology weights evidence thresholds and fallback versions. Validation: `test_registry.py` passes.
 
 - Step 132: Evaluation dataset registry preserves exact rows knowledge mode revision evidence and split boundaries. Validation: `test_registry.py` passes.
+
+- Step 133: Registered contextual forecasts preserve full canonical and numeric feature snapshots. Validation: `test_context_tracking.py` passes.

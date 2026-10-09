@@ -204,7 +204,7 @@ contribution and absolute cross-league quality are not yet validated.
 130. [x] Maintain a versioned feature registry.
 131. [x] Maintain a versioned profile and rating registry.
 132. [x] Maintain a versioned evaluation dataset registry.
-133. [ ] Preserve forecast feature snapshots.
+133. [x] Preserve forecast feature snapshots.
 134. [ ] Verify prediction settlement history.
 135. [ ] Verify forecast and result revision history.
 136. [ ] Report rolling model performance.
