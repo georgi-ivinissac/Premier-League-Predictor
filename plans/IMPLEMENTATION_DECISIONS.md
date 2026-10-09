@@ -350,3 +350,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 137: Drift reports distinguish feature shifts coverage changes and descriptive loss changes. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 138: Probability calibration reports expose classwise reliability bins ECE and sparse coverage. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 139: Historical standings analytics preserve existing dated rules knowledge cutoffs and gap flags. See `docs/tactical-analytics.md` for contracts and validation.

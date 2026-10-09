@@ -10,6 +10,13 @@ def forecasts(count=60):
 
 
 class AnalyticsTests(unittest.TestCase):
+    def test_historical_standings_uses_existing_dated_rules_contract(self):
+        from unittest.mock import patch
+        from backend.analytics import historical_standings_report
+        with patch('backend.standings.calculate_standings',return_value={'flags':['unconfigured_historical_rules']}) as query:
+            result=historical_standings_report('store','league',2023,'2023-12-01',known_at='2023-12-02T00:00:00Z')
+        self.assertEqual(result['flags'],['unconfigured_historical_rules'])
+        self.assertEqual(query.call_args.kwargs['known_at'],'2023-12-02T00:00:00Z')
     def test_calibration_reports_keep_bin_counts(self):
         report=calibration_report(forecasts(12))
         self.assertEqual(sum(b['sample_size'] for b in report['classes']['home']['bins']),12)

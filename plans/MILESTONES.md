@@ -210,7 +210,7 @@ contribution and absolute cross-league quality are not yet validated.
 136. [x] Report rolling model performance.
 137. [x] Report model drift.
 138. [x] Report probability calibration.
-139. [ ] Report historical standings.
+139. [x] Report historical standings.
 140. [ ] Report player and team rating changes.
 141. [ ] Report statistics under supported historical conditions.
 142. [ ] Document model limitations and sparse samples.

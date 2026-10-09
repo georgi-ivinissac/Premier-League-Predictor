@@ -65,3 +65,8 @@ def calibration_report(forecasts,bins=10):
                 by_league={league:calibration([f for f in forecasts if f.get('metadata',{}).get('league','unknown')==league],bins)
                            for league in sorted({f.get('metadata',{}).get('league','unknown') for f in forecasts})},
                 interpretation='one-vs-rest reliability with bin counts; sparse bins do not establish calibration')
+
+
+def historical_standings_report(store,competition_id,start_year,as_of,*,known_at=None,recorded_at=None):
+    from backend.standings import calculate_standings
+    return calculate_standings(store,competition_id,start_year,as_of,known_at=known_at,recorded_at=recorded_at)
