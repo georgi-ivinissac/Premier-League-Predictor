@@ -91,3 +91,7 @@ Publish intentional audit artifacts in [coverage.md](../reports/coverage.md) and
 ## Step 61: Frequency baseline
 
 Use per-league fixed Laplace smoothing and strict pre-day information cutoffs. Two baseline tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 62: Poisson baseline
+
+Independent regular-time Poisson scores use training-only venue rates with fixed shrinkage. Three baseline tests pass. See [baseline contracts](../docs/results-baselines.md).

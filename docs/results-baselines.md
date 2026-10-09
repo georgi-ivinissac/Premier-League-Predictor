@@ -12,3 +12,15 @@ Fit `FrequencyBaseline` independently per league. Home/draw/away probabilities
 are `(count + 1) / (training matches + 3)`. The fixed Laplace prior prevents zero
 probabilities without validation/test tuning. Empty training data is rejected;
 fewer than 30 matches is flagged as sparse. This baseline has no goal estimates.
+
+## Step 62: Poisson baseline
+
+`PoissonBaseline` fits home/away league scoring means and club venue scoring and
+conceding rates from training results. Five fixed pseudo-matches shrink each rate
+to its league mean. Expected goals multiply league scoring by attack and opposing
+defence ratios, bounded to [0.05, 10]. Independent Poisson score masses produce
+regular-time H/D/A probabilities, with marginal tails below 1e-12 and final
+normalization. These estimates are predicted goals, not provider shot-based xG.
+New clubs use league rates and sparse flags. Known neutral fixtures use equal
+pooled league goal means; neutral history does not train club venue rates.
+Unknown neutrality remains flagged. No hyperparameters are tuned on holdouts.

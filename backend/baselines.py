@@ -73,3 +73,71 @@ class FrequencyBaseline:
                 'sample_size': self.sample_size, 'model_version': self.version,
                 'flags': ['sparse_training'] if self.sample_size < 30 else [],
                 'explanation': {'method': 'league_frequencies_laplace_1', 'trained_through': self.trained_through}}
+
+
+def poisson_probabilities(home_mean, away_mean):
+    """Sum independent Poisson scores with less than 1e-12 marginal tail."""
+    def mass(mean):
+        if not math.isfinite(mean) or not 0 < mean <= 100:
+            raise DataError('Poisson means must be finite in (0, 100]')
+        values = [math.exp(-mean)]
+        while sum(values) < 1 - 1e-12:
+            values.append(values[-1] * mean / len(values))
+        return values
+    home, away = mass(home_mean), mass(away_mean)
+    totals = dict.fromkeys(OUTCOMES, 0.0)
+    for hg, hp in enumerate(home):
+        for ag, ap in enumerate(away):
+            totals[outcome(hg, ag)] += hp * ap
+    normalizer = sum(totals.values())
+    return {key: value / normalizer for key, value in totals.items()}
+
+
+class PoissonBaseline(FrequencyBaseline):
+    """Smoothed venue attack/defence ratios against league scoring means."""
+    version = VERSION + ':poisson'
+
+    def fit(self, rows):
+        super().fit(rows)
+        # Known neutral matches train pooled scoring, not venue-specific rates.
+        self.means = {side: max(.05, sum(r[side + '_goals'] for r in rows) / len(rows))
+                      for side in ('home', 'away')}
+        self.stats = {}
+        for r in rows:
+            if r.get('neutral'):
+                continue
+            for side, other in (('home', 'away'), ('away', 'home')):
+                stat = self.stats.setdefault((r[side], side), [0, 0, 0])
+                stat[0] += 1
+                stat[1] += r[side + '_goals']
+                stat[2] += r[other + '_goals']
+        return self
+
+    def predict(self, fixture):
+        prediction = super().predict(fixture)
+        neutral = fixture.get('neutral') == 1
+        estimates, counts = {}, {}
+        for side, other in (('home', 'away'), ('away', 'home')):
+            own = self.stats.get((fixture[side], side), [0, 0, 0])
+            opposing = self.stats.get((fixture[other], other), [0, 0, 0])
+            mean = self.means[side]
+            # Five pseudo-matches shrink sparse/new clubs toward the league.
+            attack = (own[1] + 5 * mean) / (own[0] + 5) / mean
+            defence = (opposing[2] + 5 * mean) / (opposing[0] + 5) / mean
+            estimates[side] = min(10.0, max(.05, mean * attack * defence))
+            counts[side] = own[0]
+        if neutral:
+            pooled = sum(self.means.values()) / 2
+            estimates = {'home': pooled, 'away': pooled}
+            prediction['flags'].append('neutral_league_pool_fallback')
+        elif fixture.get('neutral') is None:
+            prediction['flags'].append('neutral_site_unverified')
+        if min(counts.values()) < 5:
+            prediction['flags'].append('sparse_club_history_pooled')
+        prediction.update(probabilities=poisson_probabilities(estimates['home'], estimates['away']),
+                          expected_goals=estimates,
+                          explanation={'method': 'independent_poisson_venue_shrinkage_5',
+                                       'trained_through': self.trained_through,
+                                       'league_goal_means': self.means, 'club_venue_samples': counts,
+                                       'goal_mean_bounds': [.05, 10.0], 'tail_tolerance': 1e-12})
+        return prediction
