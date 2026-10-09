@@ -105,3 +105,8 @@ The primary `team_rating.full_squad` is the unweighted arithmetic mean over ever
 resolved first-team member. Each member lists its dated saved rating revision or
 the recomputed evidence-bearing calculation. Confidence is the least member
 confidence. Empty, incomplete, or partly unrated squads have no primary value.
+
+Fallback v1 carries only a then-known rating from the same sporting methodology,
+at most 180 days old. Confidence is half the source confidence times exp(-age/180),
+and must remain at least 0.2. Every estimate exposes its source date, ID, revision,
+age and fallback version. No default positional or league average is invented.

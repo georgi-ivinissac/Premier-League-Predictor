@@ -5,6 +5,7 @@ from backend.ratings import player_rating
 from backend.ratings import save_rating, dated_rating, METHODOLOGY
 from backend.ratings import active_squad
 from backend.ratings import team_rating
+from backend.ratings import fallback_rating
 from tests import test_profiles as fixtures
 
 
@@ -69,3 +70,12 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(result['value'], 50)
         self.assertEqual(result['member_count'], 3)
         self.assertEqual([row['value'] for row in result['members']], [10, 40, 100])
+
+    def test_supported_prior_fallback_is_explicit_and_confidence_decays(self):
+        self.registrations()
+        self.rating_records(day='2023-01-25')
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')['full_squad']
+        self.assertEqual(result['value'], 50)
+        self.assertEqual(result['estimated_player_ids'], ['p1', 'p2', 'p3'])
+        self.assertLess(result['confidence'], 0.4)
+        self.assertIsNone(fallback_rating(self.store, 'p1', '2024-02-01', '2024-02-01T00:00:00Z'))

@@ -222,3 +222,8 @@ Dated registrations deduplicate members, exclude loan-outs and require first-tea
 ## Step 90: Full-squad arithmetic mean
 
 Every active first-team member has an explicit rating source; primary mean is unweighted and requires complete membership. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 91: Supported rating fallback
+
+Carry eligible same-method priors up to 180 days with halved decaying confidence and explicit estimate/source labels. See docs/personnel-ratings.md. Relevant personnel tests pass.

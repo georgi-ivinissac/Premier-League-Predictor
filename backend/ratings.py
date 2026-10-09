@@ -4,6 +4,8 @@ from backend.canonical import stable_id
 from backend.historical import snapshots, relations_as_of
 from backend.profiles import player_profile, position_attributes, POSITION_WEIGHTS
 from backend.temporal import DataError, iso_date, utc_timestamp
+from datetime import date
+import math
 
 
 METHODOLOGY = 'sporting-peer-rating-v1'
@@ -80,8 +82,33 @@ def resolve_rating(store, player_id, day, known_at, recorded_at=None):
         return dict(player_id=player_id, value=saved['data']['value'], confidence=saved['data']['confidence'],
                     basis='dated_rating', rating_id=saved['entity_id'], revision=saved['version'], estimate=False)
     calculated = player_rating(store, player_id, day, known_at, recorded_at)
+    if calculated['value'] is None:
+        estimate = fallback_rating(store, player_id, day, known_at, recorded_at)
+        if estimate:
+            return estimate
     return dict(player_id=player_id, value=calculated['value'], confidence=calculated['confidence'],
                 basis='recomputed_from_eligible_evidence', rating=calculated, estimate=False)
+
+
+def fallback_rating(store, player_id, effective_date, known_at, recorded_at=None):
+    day, cutoff = iso_date(effective_date), utc_timestamp(known_at)
+    eligible = []
+    for row in snapshots(store, 'rating', cutoff, recorded_at, subject_kind='player',
+                         subject_id=player_id, methodology_version=METHODOLOGY):
+        data = row['data']
+        age = (date.fromisoformat(day) - date.fromisoformat(data['effective_date'])).days
+        if (0 < age <= 180 and data['value'] is not None and data['confidence'] is not None
+                and data['data_cutoff'] and data['data_cutoff'] <= cutoff):
+            confidence = data['confidence'] * 0.5 * math.exp(-age / 180)
+            if confidence >= 0.2:
+                eligible.append((data['effective_date'], row['entity_id'], row, age, confidence))
+    if not eligible:
+        return None
+    _, _, row, age, confidence = max(eligible, key=lambda item: item[:2])
+    return dict(player_id=player_id, value=row['data']['value'], confidence=confidence,
+                basis='carried_prior_rating', rating_id=row['entity_id'], revision=row['version'],
+                source_effective_date=row['data']['effective_date'], age_days=age, estimate=True,
+                fallback_methodology='prior-180d-confidence-decay-v1')
 
 
 def arithmetic_average(members, complete=True, flags=None):
@@ -91,6 +118,7 @@ def arithmetic_average(members, complete=True, flags=None):
                 confidence=min(member['confidence'] or 0 for member in members) if available else 0,
                 status='available' if available else 'unavailable', member_count=len(members),
                 members=members, missing_player_ids=missing, flags=flags or [],
+                estimated_player_ids=[member['player_id'] for member in members if member['estimate']],
                 aggregation='unweighted arithmetic mean')
 
 
