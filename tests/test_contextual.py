@@ -96,3 +96,12 @@ class ContextTests(unittest.TestCase):
         self.known = '2023-09-15T11:00:00Z'
         self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
         self.assertEqual(self.context()['environment']['weather'], early)
+
+    def test_domestic_cup_regular_time_context(self):
+        self.put('competition', id='league', competition_type='domestic_cup', division=None)
+        self.assertEqual(self.context()['competition_context']['type'], 'domestic_cup')
+        self.game('cup', '2023-09-10', 'a', 'c', 1, 1, round='Final')
+        self.put('result', id='cup:result', extra_home_goals=2, extra_away_goals=0)
+        from backend.baselines import result_rows
+        rows = result_rows(self.store, 'league', include_context=True)
+        self.assertEqual(rows[0]['home_goals'], 1)

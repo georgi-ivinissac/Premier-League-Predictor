@@ -34,3 +34,5 @@ The target is always the regular-time home/draw/away result.
 - Step 110: Season phase requires exact season boundaries known at forecast time. Validation: `test_contextual.py` passes.
 
 - Step 111: Weather and pitch require reviewed timestamped observations valid at kickoff. Validation: `test_contextual.py` passes.
+
+- Step 112: Domestic cup context retains regular-time scores separately from extra periods. Validation: `test_contextual.py` passes.

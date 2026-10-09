@@ -15,10 +15,10 @@ def outcome(home, away):
     return 'home' if home > away else 'away' if away > home else 'draw'
 
 
-def result_rows(store, competition_id, *, known_at=None, recorded_at=None):
+def result_rows(store, competition_id, *, known_at=None, recorded_at=None, include_context=False):
     """Materialize revision-aware eligible played league results once per run."""
     competition = store.get('competition', competition_id, known_at=known_at, recorded_at=recorded_at)
-    if competition is None or competition['data']['competition_type'] != 'league':
+    if competition is None or (not include_context and competition['data']['competition_type'] != 'league'):
         raise DataError('Baselines require an available league competition')
     results = {r['data']['fixture_id']: r for r in snapshots(store, 'result', known_at, recorded_at)}
     rows = []
@@ -28,8 +28,8 @@ def result_rows(store, competition_id, *, known_at=None, recorded_at=None):
         if not result or f['status'] != 'completed' or not f['actual_date']:
             continue
         r = result['data']
-        if (r['result_status'] != 'played' or KNOCKOUT.search(f['round'] or '')
-                or r['extra_home_goals'] is not None or r['penalty_home_goals'] is not None):
+        if (r['result_status'] != 'played' or (not include_context and (KNOCKOUT.search(f['round'] or '')
+                or r['extra_home_goals'] is not None or r['penalty_home_goals'] is not None))):
             continue
         rows.append({'fixture_id': f['id'], 'competition_id': competition_id, 'season_id': f['season_id'],
                      'date': f['actual_date'], 'home': f['home_club_id'], 'away': f['away_club_id'],

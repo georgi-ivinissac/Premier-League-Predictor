@@ -10,7 +10,7 @@ from backend.ratings import team_rating
 from backend.temporal import DataError, utc_timestamp
 
 VERSION = 'context-features-v1'
-SUPPORTED_TYPES = {'league'}
+SUPPORTED_TYPES = {'league', 'domestic_cup'}
 
 
 def tactical_matchup(home, away):
@@ -56,6 +56,9 @@ def build_context_features(store, fixture_id, forecast_at, *, retrospective=Fals
     result = dict(version=VERSION, fixture_id=fixture_id, fixture_version=target['version'],
                   competition_id=f['competition_id'], competition_version=competition['version'],
                   season_id=f['season_id'], forecast_at=at, history_through=through,
+                  competition_context=dict(type=competition['data']['competition_type'],
+                      division=competition['data']['division'], target='regular_time',
+                      pooling_policy='fit within competition; no unvalidated cross-competition weights'),
                   known_at=known, recorded_at=recorded_at,
                   knowledge_mode='retrospective' if retrospective else 'contemporary',
                   tactical=tactical_matchup(profiles['home'], profiles['away']), clubs={},
