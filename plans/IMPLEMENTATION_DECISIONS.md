@@ -119,3 +119,7 @@ Classwise reliability bins expose sample sizes and ECE; empty bins remain null. 
 ## Step 68: Supporting metrics
 
 Accuracy, fixed-three-class macro F1, and goal MAE/RMSE have explicit denominators. Three metric tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 69: Forecast persistence
+
+Save content-addressed forecasts with training references, feature snapshots, versions, cutoffs, explanations, and named confidence semantics. Persistence and replay test passes. See [baseline contracts](../docs/results-baselines.md).

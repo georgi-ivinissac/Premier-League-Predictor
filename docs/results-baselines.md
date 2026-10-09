@@ -79,3 +79,15 @@ order. Goal MAE/RMSE average over both team goal errors, using only forecasts
 that provide expected goals. The fixture denominator is explicit; frequency
 forecasts return null goal metrics. `evaluate` and `summarize_backtest` include
 all probability, supporting, and calibration metrics per partition/model.
+
+## Step 69: Persisted forecasts
+
+`python -m backend.forecasting --fixture ID --forecast-at OFFSET_TIMESTAMP
+--model poisson --save` generates and saves a canonical regular-time forecast.
+Without `--save`, it only prints the forecast. Historical reconstruction requires
+`--retrospective`. The same pre-match feature cutoff applies to league training.
+Forecasts preserve probabilities, expected goals, forecast/data cutoffs, model,
+feature, transform and tracking versions, dataset hash, all training revision
+references, full feature snapshots, sample sizes, flags, and explanations.
+Confidence is explicitly maximum outcome probability, not calibrated certainty.
+Content-derived IDs and canonical revision deduplication make replays stable.

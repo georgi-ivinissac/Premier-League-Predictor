@@ -86,7 +86,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 66. [x] Calculate log loss and Brier score.
 67. [x] Assess probability calibration.
 68. [x] Calculate supporting accuracy, macro F1, and goal-error metrics where applicable.
-69. [ ] Save forecasts with forecast time, data cutoff, versions, confidence, and explanations.
+69. [x] Save forecasts with forecast time, data cutoff, versions, confidence, and explanations.
 70. [ ] Preserve original forecasts when revisions are issued.
 71. [ ] Settle forecasts after completed fixture results arrive.
 72. [ ] Record forecast revisions, postponements, voids, and result corrections as separate events.
@@ -211,7 +211,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 166. [x] Build the club condition-statistics view.
 167. [x] Build the club tactical-matchup view.
 168. [x] Build the club transfer-suggestions view.
-169. [ ] Build the player role and style view.
+169. [x] Build the player role and style view.
 170. [ ] Build the player rating-history view.
 171. [ ] Build the player manager-suitability view.
 172. [ ] Build the player club-history view.
