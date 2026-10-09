@@ -145,7 +145,7 @@ events preserve versions, snapshots, and original probabilities.
 92. [x] Mark the full-squad average unavailable when an unrated player has no supported fallback.
 93. [x] Calculate a separate starting-XI average with explicit membership.
 94. [x] Calculate a separate available-squad average with explicit membership.
-95. [ ] Test historical squad membership used in ratings.
+95. [x] Test historical squad membership used in ratings.
 96. [ ] Test reproducibility of player and team ratings.
 97. [ ] Test loan inclusion and exclusion in team averages.
 98. [ ] Test missing-rating and fallback behavior.
@@ -272,7 +272,7 @@ events preserve versions, snapshots, and original probabilities.
 192. [x] Centralize application configuration.
 193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
 194. [x] Add structured logging.
-195. [ ] Add incremental imports.
+195. [x] Add incremental imports.
 196. [ ] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.
 198. [ ] Provide actionable failure messages.

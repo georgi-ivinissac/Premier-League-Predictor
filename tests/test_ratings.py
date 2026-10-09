@@ -125,3 +125,30 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(result['available_squad']['value'], 65)
         self.assertEqual(result['available_squad']['excluded_player_ids'], ['p1'])
         self.assertEqual(result['full_squad']['value'], 50)
+
+    def test_historical_transfer_and_late_registration_correction(self):
+        self.registrations()
+        self.rating_records()
+        self.put('squad_membership', id='reg-p1', effective_to='2023-02-01')
+        self.put('squad_membership', id='borrower-p1', player_id='p1', club_id='borrower',
+                 kind='registration', first_team=True, effective_from='2023-02-01')
+        cutoff = '2023-02-01T00:00:00Z'
+        original = team_rating(self.store, 'club', '2023-02-01', cutoff)
+        self.assertEqual(original['full_squad']['value'], 65)
+        self.assertEqual(active_squad(self.store, 'borrower', '2023-02-01', cutoff)['player_ids'], ['p1'])
+        self.known = '2023-03-01T00:00:00Z'
+        self.put('squad_membership', id='reg-p1', effective_to='2023-03-01')
+        self.assertEqual(original, team_rating(self.store, 'club', '2023-02-01', cutoff))
+        self.assertEqual(active_squad(self.store, 'club', '2023-01-31',
+                         '2023-01-31T00:00:00Z')['player_ids'], ['p1', 'p2', 'p3'])
+
+    def test_reserve_and_unknown_first_team_status_are_explicit(self):
+        self.registrations()
+        self.put('squad_membership', id='reg-p3', first_team=False)
+        squad = active_squad(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(squad['player_ids'], ['p1', 'p2'])
+        self.assertTrue(squad['complete'])
+        self.put('squad_membership', id='reg-p3', first_team=None)
+        squad = active_squad(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertFalse(squad['complete'])
+        self.assertIn('first_team_designation_unknown', squad['flags'])

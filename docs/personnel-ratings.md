@@ -129,3 +129,7 @@ Run `python -m backend.ratings --database DB --kind club --subject CLUB_ID --as-
 YYYY-MM-DD --known-at OFFSET_TIMESTAMP --fixture FIXTURE_ID --save` (fixture and
 save are optional). `--kind player` calculates a player rating. Saved team rating
 components retain all separate means, members, coverage and source references.
+
+Historical membership tests cover exclusive transfer dates, later registration
+corrections, reserve exclusions and unknown first-team status. Eligibility filters
+historical revision payloads rather than current projections.

@@ -242,3 +242,8 @@ Require explicit fixture and eligible eleven-player registered lineup; distingui
 ## Step 94: Separate available-squad mean
 
 Require complete dated fitness coverage, exclude known injuries/suspensions, preserve primary mean; add rate CLI and team snapshots. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 95: Historical membership acceptance
+
+Adversarial transfer boundaries, later registration corrections, reserves and unknown first-team states pass. See docs/personnel-ratings.md. Relevant personnel tests pass.
