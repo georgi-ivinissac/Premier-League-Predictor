@@ -100,3 +100,8 @@ outputs with an eligible input cutoff and exact effective date.
 includes explicitly first-team loan-ins; and removes loan-outs from the owner.
 Exclusive loan end dates restore owner membership. Unknown first-team designation
 or incomplete/missing scoped squad coverage prevents a complete full-squad claim.
+
+The primary `team_rating.full_squad` is the unweighted arithmetic mean over every
+resolved first-team member. Each member lists its dated saved rating revision or
+the recomputed evidence-bearing calculation. Confidence is the least member
+confidence. Empty, incomplete, or partly unrated squads have no primary value.

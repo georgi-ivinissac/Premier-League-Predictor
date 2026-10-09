@@ -72,3 +72,32 @@ def active_squad(store, club_id, effective_date, known_at, recorded_at=None):
     return dict(player_ids=sorted(members), registrations=members,
                 coverage=[dict(id=row['entity_id'], revision=row['version']) for row in coverage],
                 complete=complete and not flags, flags=sorted(set(flags)))
+
+
+def resolve_rating(store, player_id, day, known_at, recorded_at=None):
+    saved = dated_rating(store, player_id, day, known_at, recorded_at)
+    if saved and saved['data']['value'] is not None:
+        return dict(player_id=player_id, value=saved['data']['value'], confidence=saved['data']['confidence'],
+                    basis='dated_rating', rating_id=saved['entity_id'], revision=saved['version'], estimate=False)
+    calculated = player_rating(store, player_id, day, known_at, recorded_at)
+    return dict(player_id=player_id, value=calculated['value'], confidence=calculated['confidence'],
+                basis='recomputed_from_eligible_evidence', rating=calculated, estimate=False)
+
+
+def arithmetic_average(members, complete=True, flags=None):
+    missing = [member['player_id'] for member in members if member['value'] is None]
+    available = complete and bool(members) and not missing
+    return dict(value=sum(member['value'] for member in members) / len(members) if available else None,
+                confidence=min(member['confidence'] or 0 for member in members) if available else 0,
+                status='available' if available else 'unavailable', member_count=len(members),
+                members=members, missing_player_ids=missing, flags=flags or [],
+                aggregation='unweighted arithmetic mean')
+
+
+def team_rating(store, club_id, effective_date, known_at, recorded_at=None):
+    day = iso_date(effective_date)
+    squad = active_squad(store, club_id, day, known_at, recorded_at)
+    members = [resolve_rating(store, player, day, known_at, recorded_at) for player in squad['player_ids']]
+    return dict(club_id=club_id, effective_date=day, data_cutoff=utc_timestamp(known_at),
+                methodology_version=METHODOLOGY, squad=squad,
+                full_squad=arithmetic_average(members, squad['complete'], squad['flags']))

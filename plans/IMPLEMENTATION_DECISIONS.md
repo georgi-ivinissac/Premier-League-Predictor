@@ -217,3 +217,8 @@ Canonical revision history preserves player/date/method IDs; derived snapshots a
 ## Step 89: Active registered first teams
 
 Dated registrations deduplicate members, exclude loan-outs and require first-team designation plus scoped completeness. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 90: Full-squad arithmetic mean
+
+Every active first-team member has an explicit rating source; primary mean is unweighted and requires complete membership. See docs/personnel-ratings.md. Relevant personnel tests pass.

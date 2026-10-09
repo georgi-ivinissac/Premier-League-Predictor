@@ -140,7 +140,7 @@ events preserve versions, snapshots, and original probabilities.
 87. [x] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
 88. [x] Version player ratings by effective date and methodology.
 89. [x] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
-90. [ ] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
+90. [x] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
 91. [ ] Define supported fallback estimates for unrated players with explicit confidence.
 92. [ ] Mark the full-squad average unavailable when an unrated player has no supported fallback.
 93. [ ] Calculate a separate starting-XI average with explicit membership.
@@ -267,7 +267,7 @@ events preserve versions, snapshots, and original probabilities.
 187. [x] Add the top-level application entry point.
 188. [x] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
 189. [x] Verify that each workflow stage can run independently.
-190. [ ] Define the default workflow's execution order and dependency checks.
+190. [x] Define the default workflow's execution order and dependency checks.
 191. [ ] Make the default workflow respect caches, refresh settings, and trained-model availability.
 192. [ ] Centralize application configuration.
 193. [ ] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.

@@ -4,6 +4,7 @@ from backend.canonical import stable_id
 from backend.ratings import player_rating
 from backend.ratings import save_rating, dated_rating, METHODOLOGY
 from backend.ratings import active_squad
+from backend.ratings import team_rating
 from tests import test_profiles as fixtures
 
 
@@ -53,3 +54,18 @@ class RatingTests(unittest.TestCase):
         squad = active_squad(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
         self.assertEqual(squad['player_ids'], ['p2', 'p3'])
         self.assertTrue(squad['complete'])
+
+    def rating_records(self, day='2023-02-01', values=(20, 50, 80)):
+        for player, value in zip(('p1', 'p2', 'p3'), values):
+            self.put('rating', id=stable_id('rating', player, day, METHODOLOGY), subject_kind='player',
+                     subject_id=player, effective_date=day, value=value, confidence=0.8,
+                     methodology_version=METHODOLOGY, data_cutoff=day + 'T00:00:00Z',
+                     components_json={'basis': 'synthetic fixture'})
+
+    def test_full_squad_mean_is_unweighted_and_lists_all_members(self):
+        self.registrations()
+        self.rating_records(values=(10, 40, 100))
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')['full_squad']
+        self.assertEqual(result['value'], 50)
+        self.assertEqual(result['member_count'], 3)
+        self.assertEqual([row['value'] for row in result['members']], [10, 40, 100])
