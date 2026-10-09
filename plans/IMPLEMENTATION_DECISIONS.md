@@ -135,3 +135,7 @@ Then-known completed played results produce idempotent settlement events with re
 ## Step 72: Forecast lifecycle events
 
 Append immutable revision, postponement, void, correction, and settlement events without changing originals; historical state and replays are tested. Four forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 73: Five-league forecast reproducibility
+
+Both full baseline forecasts reproduce exactly for retained targets in all five leagues; training dates and target exclusion are checked. Published hashes and probability evidence are in reports/baseline-verification.md. See [baseline contracts](../docs/results-baselines.md).

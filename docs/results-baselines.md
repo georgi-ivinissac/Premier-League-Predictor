@@ -121,3 +121,11 @@ events and `forecast_revision` links are immutable, replay-safe canonical rows.
 `forecast_history` supports information cutoffs for inspecting prior states;
 the latest settlement or void defines current settlement state. Revisions remain
 separate predictions, and all saved predictions are tracked independently.
+
+## Step 73: Five-league forecast reproducibility
+
+`python -m backend.verify_baselines` selects the first retained fixture on/after
+October 1, 2023 in each initial top division. It computes each baseline forecast
+twice, compares complete JSON, checks every training evidence date and target
+exclusion, and writes hashes/probabilities to ignored local output. This performs
+retrospective reconstruction without downloads or saved historical predictions.

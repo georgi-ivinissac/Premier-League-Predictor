@@ -90,7 +90,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 70. [x] Preserve original forecasts when revisions are issued.
 71. [x] Settle forecasts after completed fixture results arrive.
 72. [x] Record forecast revisions, postponements, voids, and result corrections as separate events.
-73. [ ] Verify reproducible baseline forecasts across all five leagues.
+73. [x] Verify reproducible baseline forecasts across all five leagues.
 74. [ ] Verify reproducible chronological baseline evaluations.
 75. [ ] Audit baseline features for future-information leakage.
 
@@ -215,7 +215,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 170. [x] Build the player rating-history view.
 171. [x] Build the player manager-suitability view.
 172. [x] Build the player club-history view.
-173. [ ] Build the player valuation view with dates and confidence.
+173. [x] Build the player valuation view with dates and confidence.
 174. [ ] Add competition-enablement settings with provider-coverage limits.
 175. [ ] Add historical-range settings.
 176. [ ] Add refresh-preference settings.
