@@ -87,3 +87,51 @@ Resolve only explicit club aliases. Membership reports use observed league match
 Preserve explicit source dates and infer absent years from season boundaries and source order, including COVID-delayed summer finishes. Preserve only explicitly written local kickoff times; timezone verification and UTC conversion remain milestone 2 work. All imported dates are filtered to the inclusive configured calendar years.
 
 Publish intentional audit artifacts in [coverage.md](../reports/coverage.md) and [verification.md](../reports/verification.md), keeping generated raw/import/cache data out of source control. The Portuguese extension check changes only registry and provider settings and imports a real season. Player, manager, and detailed tactical datasets are explicitly not imported; the provider audit defines their field, chronology, coverage, licensing, and access requirements.
+
+## Step 61: Frequency baseline
+
+Use per-league fixed Laplace smoothing and strict pre-day information cutoffs. Two baseline tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 62: Poisson baseline
+
+Independent regular-time Poisson scores use training-only venue rates with fixed shrinkage. Three baseline tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 63: Chronological splits
+
+Explicit half-open date partitions preserve same-day groups and reserve final test data. Split boundary and duplicate tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 64: Training-only transformations
+
+Freeze identity baseline transforms and optional numeric scaling with training dataset hash and boundary. Two evaluation tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 65: Rolling backtests
+
+Expanding daily refits freeze transformations and models before target-day results; contemporary runs re-query revisions. Three evaluation tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 66: Probability metrics
+
+Use natural log loss with 1e-15 floor and unhalved multiclass Brier score. Hand-calculation and invalid-vector checks pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 67: Calibration assessment
+
+Classwise reliability bins expose sample sizes and ECE; empty bins remain null. Two metric tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 68: Supporting metrics
+
+Accuracy, fixed-three-class macro F1, and goal MAE/RMSE have explicit denominators. Three metric tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 69: Forecast persistence
+
+Save content-addressed forecasts with training references, feature snapshots, versions, cutoffs, explanations, and named confidence semantics. Persistence and replay test passes. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 70: Immutable forecast revisions
+
+SQLite prohibits prediction updates/deletes; revisions save new IDs with parent links atomically. Two forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 71: Forecast settlement
+
+Then-known completed played results produce idempotent settlement events with regular-time metrics and source versions. Three forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 72: Forecast lifecycle events
+
+Append immutable revision, postponement, void, correction, and settlement events without changing originals; historical state and replays are tested. Four forecast tests pass. See [baseline contracts](../docs/results-baselines.md).

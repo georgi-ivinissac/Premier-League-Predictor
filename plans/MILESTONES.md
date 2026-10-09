@@ -78,18 +78,18 @@ Implementation and rule scope: [historical standings](../docs/historical-standin
 60. [x] Build opposition-strength features.
 
 Steps 57–60: [results feature contracts](../docs/result-features.md) and [verification](../reports/results-feature-verification.md). Features enforce pre-match information/date cutoffs and expose sparse-history flags; historical source reconstruction requires explicit retrospective mode.
-61. [ ] Implement the home/draw/away frequency baseline.
-62. [ ] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
-63. [ ] Define chronological train/validation/test splits.
-64. [ ] Fit feature transformations using training data only.
-65. [ ] Implement rolling chronological backtests.
-66. [ ] Calculate log loss and Brier score.
-67. [ ] Assess probability calibration.
-68. [ ] Calculate supporting accuracy, macro F1, and goal-error metrics where applicable.
-69. [ ] Save forecasts with forecast time, data cutoff, versions, confidence, and explanations.
-70. [ ] Preserve original forecasts when revisions are issued.
-71. [ ] Settle forecasts after completed fixture results arrive.
-72. [ ] Record forecast revisions, postponements, voids, and result corrections as separate events.
+61. [x] Implement the home/draw/away frequency baseline.
+62. [x] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
+63. [x] Define chronological train/validation/test splits.
+64. [x] Fit feature transformations using training data only.
+65. [x] Implement rolling chronological backtests.
+66. [x] Calculate log loss and Brier score.
+67. [x] Assess probability calibration.
+68. [x] Calculate supporting accuracy, macro F1, and goal-error metrics where applicable.
+69. [x] Save forecasts with forecast time, data cutoff, versions, confidence, and explanations.
+70. [x] Preserve original forecasts when revisions are issued.
+71. [x] Settle forecasts after completed fixture results arrive.
+72. [x] Record forecast revisions, postponements, voids, and result corrections as separate events.
 73. [ ] Verify reproducible baseline forecasts across all five leagues.
 74. [ ] Verify reproducible chronological baseline evaluations.
 75. [ ] Audit baseline features for future-information leakage.
@@ -203,18 +203,18 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
 159. [ ] Implement the defined API endpoints.
 160. [ ] Build league and season browsing.
-161. [ ] Build the upcoming-predictions view.
-162. [ ] Build the historical-results view.
-163. [ ] Build club histories spanning top and lower divisions.
-164. [ ] Build the club squad and average-rating view.
-165. [ ] Build the club manager and style-history view.
-166. [ ] Build the club condition-statistics view.
-167. [ ] Build the club tactical-matchup view.
-168. [ ] Build the club transfer-suggestions view.
-169. [ ] Build the player role and style view.
-170. [ ] Build the player rating-history view.
-171. [ ] Build the player manager-suitability view.
-172. [ ] Build the player club-history view.
+161. [x] Build the upcoming-predictions view.
+162. [x] Build the historical-results view.
+163. [x] Build club histories spanning top and lower divisions.
+164. [x] Build the club squad and average-rating view.
+165. [x] Build the club manager and style-history view.
+166. [x] Build the club condition-statistics view.
+167. [x] Build the club tactical-matchup view.
+168. [x] Build the club transfer-suggestions view.
+169. [x] Build the player role and style view.
+170. [x] Build the player rating-history view.
+171. [x] Build the player manager-suitability view.
+172. [x] Build the player club-history view.
 173. [ ] Build the player valuation view with dates and confidence.
 174. [ ] Add competition-enablement settings with provider-coverage limits.
 175. [ ] Add historical-range settings.
