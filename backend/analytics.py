@@ -1,6 +1,6 @@
 """Coverage-aware model performance and historical analytics."""
 from collections import defaultdict
-from backend.metrics import evaluate
+from backend.metrics import evaluate, calibration
 from backend.temporal import DataError
 import math
 
@@ -58,3 +58,10 @@ def drift_report(reference,recent):
     return dict(reference_sample_size=len(reference),recent_sample_size=len(recent),features=features,
                 log_loss_delta=performance_delta,
                 interpretation='descriptive covariate coverage and loss changes; no causal or significance claim')
+
+
+def calibration_report(forecasts,bins=10):
+    return dict(calibration(forecasts,bins),
+                by_league={league:calibration([f for f in forecasts if f.get('metadata',{}).get('league','unknown')==league],bins)
+                           for league in sorted({f.get('metadata',{}).get('league','unknown') for f in forecasts})},
+                interpretation='one-vs-rest reliability with bin counts; sparse bins do not establish calibration')

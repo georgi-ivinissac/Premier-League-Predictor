@@ -1,5 +1,5 @@
 import unittest
-from backend.analytics import grouped_performance, rolling_performance, drift_report
+from backend.analytics import grouped_performance, rolling_performance, drift_report, calibration_report
 
 
 def forecasts(count=60):
@@ -10,6 +10,10 @@ def forecasts(count=60):
 
 
 class AnalyticsTests(unittest.TestCase):
+    def test_calibration_reports_keep_bin_counts(self):
+        report=calibration_report(forecasts(12))
+        self.assertEqual(sum(b['sample_size'] for b in report['classes']['home']['bins']),12)
+        self.assertIn('sparse_calibration',report['by_league']['league']['flags'])
     def test_drift_distinguishes_missing_and_shifted_values(self):
         old=forecasts(12)
         new=forecasts(12)

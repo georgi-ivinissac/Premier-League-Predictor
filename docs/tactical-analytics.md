@@ -86,3 +86,5 @@ The target is always the regular-time home/draw/away result.
 - Step 136: Rolling model performance uses complete dates and exposes requested and actual sample sizes. Validation: `test_analytics.py` passes.
 
 - Step 137: Drift reports distinguish feature shifts coverage changes and descriptive loss changes. Validation: `test_analytics.py` passes.
+
+- Step 138: Probability calibration reports expose classwise reliability bins ECE and sparse coverage. Validation: `test_analytics.py` passes.

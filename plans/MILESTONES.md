@@ -209,7 +209,7 @@ contribution and absolute cross-league quality are not yet validated.
 135. [x] Verify forecast and result revision history.
 136. [x] Report rolling model performance.
 137. [x] Report model drift.
-138. [ ] Report probability calibration.
+138. [x] Report probability calibration.
 139. [ ] Report historical standings.
 140. [ ] Report player and team rating changes.
 141. [ ] Report statistics under supported historical conditions.
