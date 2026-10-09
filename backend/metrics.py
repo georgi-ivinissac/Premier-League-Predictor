@@ -2,7 +2,7 @@
 
 import math
 
-from backend.baselines import OUTCOMES, outcome
+from backend.baselines import OUTCOMES, FrequencyBaseline, PoissonBaseline, outcome
 from backend.temporal import DataError
 
 
@@ -32,7 +32,7 @@ def probability_metrics(forecasts):
 def summarize_backtest(run):
     return {part: {model: evaluate([f for f in run['forecasts']
                 if f['partition'] == part and f['prediction']['model_version'] == model])
-                for model in sorted({f['prediction']['model_version'] for f in run['forecasts']})}
+                for model in sorted({FrequencyBaseline.version, PoissonBaseline.version})}
             for part in ('validation', 'test')}
 
 

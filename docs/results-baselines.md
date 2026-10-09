@@ -129,3 +129,17 @@ October 1, 2023 in each initial top division. It computes each baseline forecast
 twice, compares complete JSON, checks every training evidence date and target
 exclusion, and writes hashes/probabilities to ignored local output. This performs
 retrospective reconstruction without downloads or saved historical predictions.
+
+## Step 74: Reproducible chronological evaluation
+
+`python -m backend.evaluate_baselines --retrospective` evaluates all five initial
+leagues with history from July 1, 2022, validation from October 1, 2023, final
+test from January 1, 2024, and exclusive end June 1, 2024. These explicit CLI
+boundaries may be overridden. Both forecast runs and complete metrics must
+reproduce exactly; SHA-256 hashes, all fit records, predictions, outcomes,
+skipped targets, and class calibration bins are retained under
+`data/derived/baselines/evaluation.json`. Contemporary runs use the same selected
+history range with revision queries at each forecast time; insufficient historical
+knowledge produces skipped targets and null scores. Scores appear separately
+for each model and validation/test partition. See the published verification
+report for retained-data measurements and limitations.

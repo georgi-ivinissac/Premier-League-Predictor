@@ -139,3 +139,7 @@ Append immutable revision, postponement, void, correction, and settlement events
 ## Step 73: Five-league forecast reproducibility
 
 Both full baseline forecasts reproduce exactly for retained targets in all five leagues; training dates and target exclusion are checked. Published hashes and probability evidence are in reports/baseline-verification.md. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 74: Chronological evaluation reproducibility
+
+Two complete rolling evaluations and full metrics reproduce across five leagues: 1438 fixtures, 539 validation, 899 test, no skips. Contemporary history-range test passes; hashes and measured scores are published. See [baseline contracts](../docs/results-baselines.md).
