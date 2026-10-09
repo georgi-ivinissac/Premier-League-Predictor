@@ -1,7 +1,6 @@
 """Deterministic results-only, regular-time baselines."""
 
 from collections import Counter
-from datetime import date, timedelta
 import math
 
 from backend.historical import snapshots
@@ -36,6 +35,7 @@ def result_rows(store, competition_id, *, known_at=None, recorded_at=None):
                      'date': f['actual_date'], 'home': f['home_club_id'], 'away': f['away_club_id'],
                      'home_goals': r['regular_home_goals'], 'away_goals': r['regular_away_goals'],
                      'neutral': f['neutral_site'], 'fixture_version': fixture['version'],
+                     **({'actual_utc': f['actual_utc']} if f['actual_utc'] else {}),
                      'result_id': result['entity_id'], 'result_version': result['version'],
                      'known_at': max(fixture['first_known_at'] or fixture['observed_at'],
                                      result['first_known_at'] or result['observed_at']),
@@ -46,6 +46,7 @@ def result_rows(store, competition_id, *, known_at=None, recorded_at=None):
 def training_rows(rows, forecast_at, *, retrospective=False):
     cutoff = utc_timestamp(forecast_at)
     return [r for r in rows if r['date'] < cutoff[:10]
+            and (not r.get('actual_utc') or utc_timestamp(r['actual_utc']) < cutoff)
             and (retrospective or utc_timestamp(r['known_at']) <= cutoff)]
 
 

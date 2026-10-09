@@ -135,3 +135,15 @@ Then-known completed played results produce idempotent settlement events with re
 ## Step 72: Forecast lifecycle events
 
 Append immutable revision, postponement, void, correction, and settlement events without changing originals; historical state and replays are tested. Four forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 73: Five-league forecast reproducibility
+
+Both full baseline forecasts reproduce exactly for retained targets in all five leagues; training dates and target exclusion are checked. Published hashes and probability evidence are in reports/baseline-verification.md. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 74: Chronological evaluation reproducibility
+
+Two complete rolling evaluations and full metrics reproduce across five leagues: 1438 fixtures, 539 validation, 899 test, no skips. Contemporary history-range test passes; hashes and measured scores are published. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 75: Future-information leakage audit
+
+All five real-source evidence audits pass; five adversarial leakage tests enforce dates, UTC clocks, known/recorded revisions, and transform boundaries. Forecast saving requires audit, ineligible live targets are rejected, and revision links are queryable. Full suite passes 135 tests with pinned tzdata. README, plan, milestone checklist, contracts, canonical/feature docs, and measured verification report are updated. See [baseline contracts](../docs/results-baselines.md).

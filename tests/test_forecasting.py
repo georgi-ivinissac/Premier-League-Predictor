@@ -62,6 +62,8 @@ class ForecastTests(unittest.TestCase):
         revised_id = revise_forecast(self.store, original_id, revised, 'new forecast date')
         self.assertNotEqual(original_id, revised_id)
         self.assertEqual(self.store.get('prediction', original_id), original)
+        self.assertEqual(forecast_history(self.store, original_id)[0]['data']['event_type'], 'forecast_revision')
+        self.assertEqual(forecast_history(self.store, revised_id)[0]['data']['event_type'], 'forecast_revision')
         with self.assertRaises(DataError):
             self.put('prediction', id=original_id, confidence=.1)
         self.assertEqual(self.store.get('prediction', original_id), original)

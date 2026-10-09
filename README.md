@@ -2,7 +2,7 @@
 
 The project is expanding into the multi-league Football Predictor described in [the development plan](plans/PLAN.md). [The milestone checklist](plans/MILESTONES.md) tracks delivery.
 
-Steps 1-60 provide historical imports, a versioned canonical store, validation/quarantine, dated queries, standings, and pre-match form, venue, goals, and opposition features. Predictions remain pending. See [implementation decisions](plans/IMPLEMENTATION_DECISIONS.md), [canonical data](docs/canonical-data.md), [historical standings](docs/historical-standings.md), and [results features](docs/result-features.md). Shipped standings rules are audited for 2023/24; other seasons explicitly flag missing rules. Imported player/manager histories remain unavailable.
+Steps 1-75 provide historical imports, a versioned canonical store, validation/quarantine, dated queries, standings, pre-match results features, frequency and Poisson forecasts, chronological evaluation, and immutable forecast tracking/settlement. See [implementation decisions](plans/IMPLEMENTATION_DECISIONS.md), [canonical data](docs/canonical-data.md), [historical standings](docs/historical-standings.md), [results features](docs/result-features.md), and [baseline contracts](docs/results-baselines.md). [Baseline verification](reports/baseline-verification.md) publishes reproducible five-league forecasts, measured retrospective evaluations, and the leakage audit. Shipped standings rules are audited for 2023/24; other seasons explicitly flag missing rules. Imported player/manager histories remain unavailable.
 
 ## Run and validate
 
@@ -19,12 +19,26 @@ python -m backend.dataset_import --offline
 python -m backend.canonical_import
 python -m backend.standings --competition eng-premier-league --season 2023 --as-of 2024-05-20 --final --adjustments config/standings-adjustments.json
 python -m backend.verify_milestone2 --adjustments config/standings-adjustments.json
+python -m backend.forecasting --fixture match-2f765f385a046767db856626 --forecast-at 2023-10-01T00:00:00Z --model poisson --retrospective
+python -m backend.verify_baselines
+python -m backend.evaluate_baselines --retrospective
+python -m backend.audit_baselines
 python -m backend.dataset_import --competitions eng-premier-league eng-championship --seasons 1999 2023
 ```
 
 Configuration validation prints a safe summary without downloading data. The default online import attempts all configured seasons and enabled competitions, including lower-division opponents. Public-domain OpenFootball files download sequentially with request spacing and bounded retries. Completed results are imported; structured fixtures remain later work. The legacy `python backend/dataset_import.py` invocation also works.
 
 Set `offline: true` or pass `--offline` to prohibit all network requests. Offline runs read retained, hash-verified cache entries, label stale data, and report absent or corrupt entries. A run with no imported results exits with code 1; invalid settings or unwritable output paths exit with code 2. Partial coverage still produces reports and must be reviewed.
+
+## Baseline forecasts and tracking
+
+Forecasts default to contemporary information cutoffs. Supply a known scheduled canonical fixture and a timestamp before kickoff: `python -m backend.forecasting --fixture ID --forecast-at OFFSET_TIMESTAMP --model poisson --save`. Use `--model frequency` for the smoothed league outcome baseline. Omitting `--save` prints a forecast without saving a prediction. Forecasts include source revisions, feature snapshots, versions, cutoffs, probabilities, expected goals where supported, explanations, and named confidence semantics.
+
+Historical sources were observed in 2026. Use explicit `--retrospective` to reconstruct earlier match-date features; this does not establish what was known at the historical forecast time. All same-day results are excluded. `--recorded-at` freezes recording eligibility across subsequent imports. Both baselines need at least 30 eligible league results and flag sparse club histories.
+
+After completed results arrive in the canonical store, run `python -m backend.settlement --settled-at OFFSET_TIMESTAMP`. It appends settlement, postponement, void, and result-correction events while preserving original forecasts. Forecast revisions use `backend.forecasting.revise_forecast`; originals and lifecycle events are immutable. These stage commands run independently and do not start a scheduler.
+
+`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Personnel/tactical models, fitted calibration, model selection, registries, services and UI remain later milestones.
 
 ## Configuration
 

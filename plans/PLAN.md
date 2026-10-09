@@ -3,9 +3,9 @@
 ## Current state
 
 - Steps 1-45 of [MILESTONES.md](MILESTONES.md) establish configuration, historical importing, canonical SQLite schemas, provider identity mappings, dated personnel and club histories, timezone precision, and immutable revisions with provenance. See [canonical data](../docs/canonical-data.md) and [verification](../reports/canonical-verification.md).
-- `backend/dataset_import.py` implements registry-based historical importing. `backend/standings.py` calculates dated tables with audited 2023/24 rules and explicit gaps for other seasons. `backend/features.py` builds pre-match form, venue, goals, and opposition features. Steps 1–60 are implemented; baseline models begin at step 61. See [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md).
+- `backend/dataset_import.py` implements registry-based historical importing. `backend/standings.py` calculates dated tables with audited 2023/24 rules and explicit gaps for other seasons. `backend/features.py` builds pre-match form, venue, goals, and opposition features. Steps 1–75 are implemented: frequency/Poisson baselines, chronological splits and daily backtests, metrics/calibration assessment, immutable forecast tracking and settlement, five-league reproducibility, and source-evidence leakage audit. See [baseline contracts](../docs/results-baselines.md), [verification](../reports/baseline-verification.md), and [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Retrospective source reconstruction does not establish historical publication availability.
 - OpenFootball is the enabled public-domain source. Football-Data automated imports are disabled after the access audit. [Coverage](../reports/coverage.md), [verification](../reports/verification.md), and [provider requirements](../docs/provider-audit.md) document actual observations and historical/player/manager gaps.
-- Prediction models, player and manager profiles, recruitment analysis, valuations, evaluation, tracking, frontend, and a unified runner remain to be implemented.
+- Player and manager profiles, ratings, tactical/contextual models, fitted calibration, model selection/registries, recruitment analysis, valuations, extended analytics, frontend, and a unified runner remain to be implemented.
 
 ## Target outcome and scope
 

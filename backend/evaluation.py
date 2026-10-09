@@ -80,6 +80,7 @@ def rolling_backtest(rows, validation_start, test_start, *, test_end=None,
         raise DataError('Backtest each competition independently')
     split = chronological_split(rows, validation_start, test_start, test_end)
     competition = rows[0]['competition_id']
+    history_start = min(r['date'] for r in rows)
     forecasts, skipped, fits = [], [], []
     for part in ('validation', 'test'):
         targets = split['parts'][part]
@@ -87,6 +88,7 @@ def rolling_backtest(rows, validation_start, test_start, *, test_end=None,
             forecast_at = day + 'T00:00:00Z'
             available = rows if retrospective else result_rows(store, competition, known_at=forecast_at,
                                                               recorded_at=recorded_at)
+            available = [r for r in available if r['date'] >= history_start]
             train = training_rows(available, forecast_at, retrospective=retrospective)
             daily = [r for r in targets if r['date'] == day]
             if len(train) < min_train:

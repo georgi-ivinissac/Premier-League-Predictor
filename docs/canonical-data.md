@@ -78,3 +78,11 @@ Use a declaration only after checking that reference; this example is a format i
 Changed payloads or event/first-known metadata produce increasing revision numbers. Identical observations replay without extra revisions; additional source observations can be retained against an existing revision. Club aliases and mappings retain their first supporting row per raw source, while fixtures and results retain their individual rows. Alias display names collapse whitespace to prevent revision churn from text alignment. Database triggers prohibit updating or deleting revision and observation history. The current entity tables are projections; write through `CanonicalStore`, rather than editing them directly.
 
 Player/manager, squad, contract, transfer, statistic, rating, valuation, and prediction schemas and APIs are available, but the public results import does not fabricate those datasets. See [provider requirements](provider-audit.md). Steps 46–56 add validation/quarantine, competition-aware standings, and dated query acceptance checks; see [historical standings](historical-standings.md).
+
+Steps 61–75 add [baseline forecast generation and lifecycle tracking](results-baselines.md).
+Prediction projections now prohibit updates/deletes through additive SQLite
+triggers; issue a new forecast ID for a revision. Events whose type starts with
+`forecast_` also prohibit updates/deletes. Forecast snapshots retain model and
+feature versions, training references, probabilities, and explanations. Result
+and fixture corrections still use canonical revisions; settlement records them
+as separate linked lifecycle events rather than overwriting original forecasts.
