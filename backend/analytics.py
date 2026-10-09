@@ -70,3 +70,28 @@ def calibration_report(forecasts,bins=10):
 def historical_standings_report(store,competition_id,start_year,as_of,*,known_at=None,recorded_at=None):
     from backend.standings import calculate_standings
     return calculate_standings(store,competition_id,start_year,as_of,known_at=known_at,recorded_at=recorded_at)
+
+
+def rating_changes(store,as_of,*,known_at=None,recorded_at=None):
+    from backend.historical import snapshots
+    from backend.temporal import iso_date
+    day=iso_date(as_of)
+    groups=defaultdict(list)
+    for row in snapshots(store,'rating',known_at,recorded_at):
+        r=row['data']
+        if r['effective_date']<=day:
+            groups[(r['subject_kind'],r['subject_id'],r['methodology_version'])].append(row)
+    histories=[]
+    for (kind,subject,method),rows in sorted(groups.items()):
+        previous=None
+        changes=[]
+        for row in sorted(rows,key=lambda r:(r['data']['effective_date'],r['entity_id'])):
+            value=row['data']['value']
+            changes.append(dict(effective_date=row['data']['effective_date'],value=value,
+                                change=value-previous if value is not None and previous is not None else None,
+                                confidence=row['data']['confidence'],rating_id=row['entity_id'],revision=row['version']))
+            previous=value
+        histories.append(dict(subject_kind=kind,subject_id=subject,methodology_version=method,history=changes))
+    return dict(as_of=day,known_at=known_at,recorded_at=recorded_at,histories=histories,
+                flags=[] if histories else ['rating_history_unavailable'],
+                policy='same-methodology changes; unavailable dates break the change chain')

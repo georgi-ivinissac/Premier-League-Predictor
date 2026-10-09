@@ -90,3 +90,5 @@ The target is always the regular-time home/draw/away result.
 - Step 138: Probability calibration reports expose classwise reliability bins ECE and sparse coverage. Validation: `test_analytics.py` passes.
 
 - Step 139: Historical standings analytics preserve existing dated rules knowledge cutoffs and gap flags. Validation: `test_standings.py` passes.
+
+- Step 140: Player and team rating reports compare eligible dated values within each methodology. Validation: `test_analytics.py` passes.

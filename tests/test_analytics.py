@@ -10,6 +10,20 @@ def forecasts(count=60):
 
 
 class AnalyticsTests(unittest.TestCase):
+    def test_rating_changes_do_not_bridge_missing_dates_or_methods(self):
+        import tempfile
+        from pathlib import Path
+        from backend.canonical import CanonicalStore
+        from backend.analytics import rating_changes
+        with tempfile.TemporaryDirectory() as tmp, CanonicalStore(Path(tmp)/'db',clock=lambda:'2026-01-01T00:00:00Z') as store:
+            source=dict(provider='test',source='synthetic')
+            store.put('player',dict(id='p',name='Player'),source)
+            for i,value in enumerate((50,60,None,70)):
+                store.put('rating',dict(id=str(i),subject_kind='player',subject_id='p',methodology_version='v1',
+                          effective_date=f'2023-01-0{i+1}',value=value,components_json={}),source,
+                          first_known_at='2023-01-01T00:00:00Z')
+            report=rating_changes(store,'2023-01-04',known_at='2023-01-05T00:00:00Z')
+        self.assertEqual([r['change'] for r in report['histories'][0]['history']],[None,10,None,None])
     def test_historical_standings_uses_existing_dated_rules_contract(self):
         from unittest.mock import patch
         from backend.analytics import historical_standings_report
