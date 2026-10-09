@@ -43,3 +43,6 @@ class ContextTests(unittest.TestCase):
 
     def test_rotation_without_consecutive_lineups_is_unavailable(self):
         self.assertIsNone(self.context()['clubs']['home']['rotation']['changes'])
+
+    def test_missing_positions_do_not_create_zero_balance(self):
+        self.assertIsNone(self.context()['clubs']['home']['balance']['counts'])

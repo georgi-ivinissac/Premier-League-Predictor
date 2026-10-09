@@ -170,7 +170,7 @@ contribution and absolute cross-league quality are not yet validated.
 101. [x] Add pre-forecast player availability features.
 102. [x] Add lineup features that distinguish likely from confirmed lineups.
 103. [x] Add rotation features.
-104. [ ] Add positional-balance features.
+104. [x] Add positional-balance features.
 105. [ ] Add rest-day features.
 106. [ ] Add fixture-congestion features.
 107. [ ] Add travel features.

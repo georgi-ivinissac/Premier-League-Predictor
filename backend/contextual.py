@@ -109,4 +109,15 @@ def rotation_features(store, result, fixture, competition, history, at, recorded
             flags=[] if supported else ['consecutive_lineups_unavailable'])
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features]
+def balance_features(store, result, fixture, competition, history, at, recorded):
+    for block in result['clubs'].values():
+        players = [store.get('player', p, known_at=at, recorded_at=recorded)
+                   for p in block['lineup']['player_ids']]
+        positions = [p['data']['position'] if p else None for p in players]
+        complete = block['lineup']['valid'] and all(p in {'GK','CB','FB','DM','CM','AM','W','ST'} for p in positions)
+        block['balance'] = dict(counts={name: positions.count(name) for name in ('GK','CB','FB','DM','CM','AM','W','ST')}
+                                if complete else None, player_revisions=players,
+                                flags=[] if complete else ['lineup_positions_unavailable'])
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features]

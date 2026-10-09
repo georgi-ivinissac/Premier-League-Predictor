@@ -280,3 +280,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 102: Lineups distinguish likely and confirmed with first-known boundaries. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 103: Rotation measures changes against the preceding confirmed match lineup. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 104: Positional balance uses complete dated lineup identities and supported positions. See `docs/tactical-analytics.md` for contracts and validation.
