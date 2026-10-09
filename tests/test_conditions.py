@@ -4,6 +4,14 @@ from backend.temporal import DataError
 
 
 class ConditionTests(unittest.TestCase):
+    def test_team_condition_statistics_and_uncertainty(self):
+        stats = condition_statistics(self.rows(), club_id='a', conditions={'neutral':True})
+        self.assertEqual(stats['sample_size'], 6)
+        self.assertAlmostEqual(stats['points_per_game'], 4/3)
+        low, high = stats['win_rate_interval_95']
+        self.assertLess(low, stats['win_rate'])
+        self.assertGreater(high, stats['win_rate'])
+        self.assertIsNone(condition_statistics([], club_id='a')['points_per_game'])
     def rows(self):
         return [dict(fixture_id=str(i), competition_id='league', date='2023-01-01', home='a', away='b',
                      home_goals=i%3, away_goals=1, conditions={'neutral': bool(i%2)}) for i in range(12)]

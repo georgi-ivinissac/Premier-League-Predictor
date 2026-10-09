@@ -44,3 +44,5 @@ The target is always the regular-time home/draw/away result.
 - Step 115: Lower divisions use registry identity and explicit division context. Validation: `test_contextual.py` passes.
 
 - Step 116: Competition weights reject unsupported pooling and future opposition adjustments. Validation: `test_conditions.py` passes.
+
+- Step 117: Team condition statistics expose sample counts evidence and Wilson uncertainty. Validation: `test_conditions.py` passes.
