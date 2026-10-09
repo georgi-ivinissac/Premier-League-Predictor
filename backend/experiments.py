@@ -77,3 +77,14 @@ def select_model(validation_metrics):
     chosen=min(eligible,key=lambda name:(eligible[name]['log_loss'],eligible[name]['brier_score'],name))
     return dict(selected=chosen,policy='validation log loss then Brier then stable model name',
                 validation_metrics=eligible[chosen],test_used_for_selection=False)
+
+
+def confirm_final_test(run):
+    selection=select_model(run['report']['validation'])
+    rows=run['split']['parts']['test']
+    chosen=selection['selected']
+    selected=forecast_rows(run['models'][chosen],rows,'test')
+    benchmarks={name:evaluate(forecast_rows(run['models'][name],rows,'test')) for name in ('frequency','poisson')}
+    return dict(selection=selection,selected_model=chosen,metrics=evaluate(selected),forecasts=selected,
+                benchmarks=benchmarks,test_dataset_id=__import__('backend.canonical',fromlist=['stable_id']).stable_id('test',rows),
+                policy='selection frozen before test predictions; no tuning or promotion using test results')

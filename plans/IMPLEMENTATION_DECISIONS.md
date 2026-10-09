@@ -328,3 +328,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 126: Performance comparisons retain league season transitions manager confidence and coverage segments. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 127: Model selection uses equally covered validation log loss and Brier with fixed tie rules. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 128: Selected models are frozen before final test confirmation and baseline comparison. See `docs/tactical-analytics.md` for contracts and validation.

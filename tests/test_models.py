@@ -16,6 +16,17 @@ def sample_rows(count=90):
 
 
 class ModelTests(unittest.TestCase):
+    def test_final_test_does_not_change_validation_selection(self):
+        from backend.experiments import confirm_final_test, select_model
+        run=compare_models(sample_rows(),'2023-02-01','2023-03-01')
+        chosen=select_model(run['report']['validation'])['selected']
+        result=confirm_final_test(run)
+        self.assertEqual(result['selected_model'],chosen)
+        self.assertEqual(result['metrics']['sample_size'],30)
+        self.assertTrue(all(f['partition']=='test' for f in result['forecasts']))
+        for row in run['split']['parts']['test']:
+            row['home_goals']=100
+        self.assertEqual(confirm_final_test(run)['selected_model'],chosen)
     def test_selection_reads_validation_only_with_deterministic_ties(self):
         from backend.experiments import select_model
         metrics={'a':dict(sample_size=10,log_loss=1,brier_score=.5),
