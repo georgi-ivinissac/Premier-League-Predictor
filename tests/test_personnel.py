@@ -57,6 +57,13 @@ class PersonnelTests(unittest.TestCase):
                         dict(kind='profile_input', data=dict(id='bad', metrics_json={'passes': -1}))])
         self.assertIsNone(self.store.current('player', 'new'))
 
+    def test_squad_export_preserves_registration_dates(self):
+        self.export('squads', [dict(kind='squad_membership', data=dict(id='reg', player_id='p1',
+                    club_id='club', kind='registration', first_team=True,
+                    effective_from='2023-01-01', effective_to='2023-07-01'))])
+        self.assertEqual(len(self.store.squad_at('club', '2023-06-30')), 1)
+        self.assertEqual(self.store.squad_at('club', '2023-07-01'), [])
+
 
 if __name__ == '__main__':
     unittest.main()

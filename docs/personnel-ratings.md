@@ -23,3 +23,7 @@ operator's assertion; it does not independently verify a licence.
 effective date, minutes, position, metric-count dictionary, and definition version.
 Optional fixture ID and opposition strength retain match context. Missing metrics
 remain missing, and unsupported definitions must not be treated as interchangeable.
+
+`squads` exports use canonical `squad_membership` rows, with exact registration
+intervals, first-team status and registration/loan-in/loan-out kinds. Completeness
+declarations must include absent members as well as observed players.

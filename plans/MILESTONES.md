@@ -127,7 +127,7 @@ events preserve versions, snapshots, and original probabilities.
 **Status: pending; next step is 76.**
 
 76. [x] Import available player statistics with dated coverage.
-77. [ ] Import available squad membership with dated coverage.
+77. [x] Import available squad membership with dated coverage.
 78. [ ] Import available lineups with dated coverage.
 79. [ ] Import available injuries and suspensions with dated coverage.
 80. [ ] Import available manager tenures with dated coverage.
@@ -249,7 +249,7 @@ events preserve versions, snapshots, and original probabilities.
 174. [x] Add competition-enablement settings with provider-coverage limits.
 175. [x] Add historical-range settings.
 176. [x] Add refresh-preference settings.
-177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
+177. [x] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [ ] Display known kickoff times in the user's timezone.
 179. [ ] Flag date-only fixtures.
 180. [ ] Display sources, freshness, confidence, and missing coverage.

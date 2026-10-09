@@ -152,3 +152,8 @@ All five real-source evidence audits pass; five adversarial leakage tests enforc
 ## Step 76: Dated player-statistics imports
 
 Local rights-confirmed exports retain raw hashes, atomic revisions and scoped coverage. No real detailed feed is enabled. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 77: Dated squad imports
+
+Canonical registrations preserve exclusive end dates and explicit completeness. See docs/personnel-ratings.md. Relevant personnel tests pass.
