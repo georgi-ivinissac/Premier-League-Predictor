@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 from backend.historical import matches_as_of
 from backend.profiles import team_profile
+from backend.ratings import team_rating
 from backend.temporal import DataError, utc_timestamp
 
 VERSION = 'context-features-v1'
@@ -62,4 +63,11 @@ def build_context_features(store, fixture_id, forecast_at, *, retrospective=Fals
     return result
 
 
-EXTRACTORS = []
+def rating_features(store, result, fixture, competition, history, at, recorded):
+    for side in ('home', 'away'):
+        club = fixture[side + '_club_id']
+        result['clubs'].setdefault(side, dict(club_id=club))['ratings'] = team_rating(
+            store, club, at[:10], at, recorded, fixture['id'])
+
+
+EXTRACTORS = [rating_features]

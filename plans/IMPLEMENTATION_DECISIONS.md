@@ -272,3 +272,5 @@ enabled and synthetic coverage is not presented as real evidence. See
 docs/personnel-ratings.md and reports/milestone4-verification.md.
 
 - Step 99: Comparable tactical style interactions preserve evidence and confidence. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 100: Dated individual ratings and distinct arithmetic squad means retain membership and uncertainty. See `docs/tactical-analytics.md` for contracts and validation.

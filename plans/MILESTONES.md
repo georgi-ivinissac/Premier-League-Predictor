@@ -166,7 +166,7 @@ contribution and absolute cross-league quality are not yet validated.
 ## Milestone 5: Tactical and condition-aware predictions
 
 99. [x] Derive tactical matchup features from supported style profiles.
-100. [ ] Add dated player and team rating features.
+100. [x] Add dated player and team rating features.
 101. [ ] Add pre-forecast player availability features.
 102. [ ] Add lineup features that distinguish likely from confirmed lineups.
 103. [ ] Add rotation features.

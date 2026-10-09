@@ -10,3 +10,5 @@ The target is always the regular-time home/draw/away result.
 ## Step contracts and validation
 
 - Step 99: Comparable tactical style interactions preserve evidence and confidence. Validation: `test_contextual.py` passes.
+
+- Step 100: Dated individual ratings and distinct arithmetic squad means retain membership and uncertainty. Validation: `test_contextual.py` passes.

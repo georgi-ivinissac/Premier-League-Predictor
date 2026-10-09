@@ -19,3 +19,8 @@ class ContextTests(unittest.TestCase):
         b['attributes']['buildup']['definition_version'] = 'v2'
         self.assertIsNone(tactical_matchup(a, b)['values']['home_pressing_vs_buildup'])
         self.assertTrue(all(v is None for v in self.context()['tactical']['values'].values()))
+
+    def test_ratings_preserve_unavailable_full_squad(self):
+        rating = self.context()['clubs']['home']['ratings']
+        self.assertIsNone(rating['full_squad']['value'])
+        self.assertIn('squad_coverage_incomplete', rating['full_squad']['flags'])
