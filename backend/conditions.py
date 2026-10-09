@@ -7,7 +7,8 @@ def validate_context_weights(rows, forecast_at):
     if not rows or len({r['competition_id'] for r in rows}) != 1:
         raise DataError('Unvalidated cross-competition pooling is forbidden')
     for row in rows:
-        if row['date'] >= forecast_at[:10] or row.get('weight', 1) != 1:
+        if (row['date'] >= forecast_at[:10] or row.get('weight', 1) != 1
+                or (row.get('actual_utc') and row['actual_utc'] >= forecast_at)):
             raise DataError('Require prior results and validated unit competition weights')
         strength = row.get('opposition_strength')
         if strength is not None and (not math.isfinite(strength) or not .5 <= strength <= 2

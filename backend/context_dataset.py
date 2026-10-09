@@ -26,22 +26,47 @@ class RetrospectiveView:
         self.history={None:[]}
         for fixture in fixtures:
             f=fixture['data']
-            if f['status'] == 'completed' and f['actual_date']:
+            result=results.get(f['id'])
+            played_day=f['scheduled_date'] if result and result['data']['result_status']=='awarded' else f['actual_date']
+            if f['status'] == 'completed' and played_day:
                 match=dict(fixture=fixture,result=results.get(f['id']))
                 self.history[None].append(match)
                 self.history.setdefault(f['competition_id'],[]).append(match)
         for matches in self.history.values():
-            matches.sort(key=lambda m:(m['fixture']['data']['actual_date'],m['fixture']['entity_id']))
-        self.history_days={key:[m['fixture']['data']['actual_date'] for m in matches] for key,matches in self.history.items()}
+            matches.sort(key=lambda m:(self.match_day(m),m['fixture']['entity_id']))
+        self.history_days={key:[self.match_day(m) for m in matches] for key,matches in self.history.items()}
+        self.competitions={r['entity_id']:r for r in snapshots(store,'competition',recorded_at=recorded_at)}
+        self.club_history={}
+        for match in self.history[None]:
+            f=match['fixture']['data']
+            comp=self.competitions.get(f['competition_id'])
+            if comp and comp['data']['competition_type']=='league' and match['result'] and match['result']['data']['result_status']=='played':
+                for club in (f['home_club_id'],f['away_club_id']):
+                    self.club_history.setdefault(club,[]).append((f['actual_date'],f['season_id'],comp['data']['division']))
+
+    @staticmethod
+    def match_day(match):
+        awarded=match['result'] and match['result']['data']['result_status']=='awarded'
+        return match['fixture']['data']['scheduled_date' if awarded else 'actual_date']
+
+    def transition(self,row):
+        transitions=[]
+        division=self.competitions[row['competition_id']]['data']['division']
+        for side in ('home','away'):
+            previous=[r for r in self.club_history.get(row[side],[]) if r[0]<row['date'] and r[1]!=row['season_id']]
+            if previous:
+                transitions.append(previous[-1][2]!=division)
+        return ('changed' if any(transitions) else 'stable') if len(transitions)==2 else 'unknown'
 
     def match_history(self,day,competition_id=None,season_id=None):
         matches=self.history.get(competition_id,[])
         selected=matches[:bisect_right(self.history_days.get(competition_id,[]),day)]
         if season_id is not None:
             selected=[m for m in selected if m['fixture']['data']['season_id'] == season_id]
+        missing=[m['fixture']['entity_id'] for m in selected if not m['result']]
         return dict(effective_date=day,known_at=None,recorded_at=self.recorded_at,knowledge_mode='retrospective',
-                    matches=selected,missing_results=[m['fixture']['entity_id'] for m in selected if not m['result']],
-                    flags=[] if selected else ['matches_unavailable_at_cutoff'])
+                    matches=selected,missing_results=missing,
+                    flags=['results_unavailable'] if missing else [] if selected else ['matches_unavailable_at_cutoff'])
 
     def iter_snapshots(self,kind,known_at=None,recorded_at=None,**filters):
         if kind in self.cache and known_at is None and recorded_at == self.recorded_at:
@@ -90,21 +115,8 @@ def dataset(store,competition_id,history_start,end,*,retrospective=False,recorde
                 changed.append((date.fromisoformat(row['date'])-date.fromisoformat(tenure['data']['effective_from'])).days <= 30)
         if len(changed)==2:
             metadata['manager_change']='recent' if any(changed) else 'stable'
-        transitions=[]
         if isinstance(store,RetrospectiveView):
-            for side in ('home','away'):
-                previous=[]
-                for match in store.history[None]:
-                    f=match['fixture']['data']
-                    if f['actual_date']>=row['date'] or f['season_id']==row['season_id'] or row[side] not in (f['home_club_id'],f['away_club_id']):
-                        continue
-                    comp=store.get('competition',f['competition_id'],recorded_at=recorded_at)
-                    if comp and comp['data']['competition_type']=='league':
-                        previous.append((f['actual_date'],comp['data']['division']))
-                if previous:
-                    transitions.append(max(previous)[1] != context['competition_context']['division'])
-        if len(transitions)==2:
-            metadata['division_transition']='changed' if any(transitions) else 'stable'
+            metadata['division_transition']=store.transition(row)
         rows.append(dict(row,features=numeric_features(context),forecast_at=at,
                          context_snapshot_id=stable_id('context',context),metadata=metadata,managers=managers,
                          conditions={'neutral':context['venue']['neutral'],

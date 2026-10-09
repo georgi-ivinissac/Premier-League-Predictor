@@ -358,3 +358,9 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 141: Historical condition reports retain dated boundaries supported groups pooling and source limitations. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 142: Document model limitations unsupported coverage sparse estimates and chronological interpretation. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 143: Publish measured five-league validation ablations and reserved test confirmation
+  in `reports/milestones5-6-verification.md`. Condition features help French validation
+  logistic loss and worsen it in the other four samples; real tactical/rating coverage
+  is absent, so their benefit remains unproven. Registry artifacts replay all 899
+  selected test forecasts; 218 tests pass. Final test outcomes do not revise model choice.

@@ -7,8 +7,6 @@ Dates alone never establish local kickoff times. Missing values remain null,
 with training-only imputation and numeric missing indicators at the model boundary.
 The target is always the regular-time home/draw/away result.
 
-## Step contracts and validation
-
 ## Limitations and interpretation
 
 No remote personnel, weather, pitch, or travel provider is enabled. Reviewed
@@ -17,7 +15,7 @@ observations remain null. Travel records require origin/destination latitude and
 longitude, weather uses `weather-si-v1` (Celsius, metres/second, millimetres), and
 pitch uses `pitch-v1` (`quality_0_1`). All need first-known time, reviewed reliability,
 a validity interval covering the kickoff, and retained provenance. Unknown kickoff
-times cannot establish weather applicability precisely.
+times leave travel, weather and pitch observations unavailable.
 
 Rest and congestion count imported completed commitments, so missing cups,
 friendlies, or continental fixtures can overstate rest and understate congestion.
@@ -58,6 +56,41 @@ correction events retain exact immutable source revisions.
 Model APIs follow the official [linear model](https://scikit-learn.org/stable/modules/linear_model.html),
 [gradient boosting](https://scikit-learn.org/stable/modules/ensemble.html), and
 [calibration](https://scikit-learn.org/stable/modules/calibration.html) documentation.
+
+## Running the stages
+
+Install the pinned requirements in a Python virtual environment. Run
+`python -m backend.train_context --retrospective` against retained canonical data.
+This builds five-league pre-match datasets, compares fixed candidates, selects on
+validation, confirms the choice on the reserved test set, and writes immutable
+registries plus rolling, drift, calibration and segment reports under
+`data/derived/context/`. It also repeats comparisons, ablations and selected test
+forecasts to check reproducibility. `--reuse-datasets` verifies retained dataset
+hashes and boundaries before avoiding feature rebuilding.
+
+`python -m backend.verify_context --verify-artifacts` replays every selected test
+forecast from its registered artifact and publishes the measured Markdown report.
+The JSON report gives each league's `registry.selected_model` identifier.
+Pass that ID to `python -m backend.context_forecasting --database DATABASE
+--registry data/derived/context/registry --model-id MODEL_ID --fixture FIXTURE_ID
+--forecast-at OFFSET_TIMESTAMP --save`. Historical replay requires explicit
+`--retrospective`; live forecasts require an artifact available before the forecast.
+All saved forecasts use the existing settlement command.
+
+`python -m backend.historical_analytics --database DATABASE --kind ratings
+--as-of DATE` reports rating changes. Other `--kind` values are `standings`
+(with `--competition` and `--season`), `conditions` (with `--dataset`, a `--club`
+or `--manager`, and optional JSON `--conditions`), and `lifecycle` (with `--forecast`).
+Standings and rating queries expose `--known-at` and `--recorded-at`. Conditions
+use the dataset's retained knowledge mode and cannot silently become contemporary.
+
+See [measured evidence](../reports/milestones5-6-verification.md). The available
+condition features improved validation logistic loss in France and worsened it
+in the other four leagues. Sparse tactical and rating coverage supports no empirical
+claim of benefit. Selected final test models can underperform another model;
+that result is retained without changing the validation-selected choice.
+
+## Step contracts and validation
 
 - Step 99: Comparable tactical style interactions preserve evidence and confidence. Validation: `test_contextual.py` passes.
 
@@ -146,3 +179,7 @@ Model APIs follow the official [linear model](https://scikit-learn.org/stable/mo
 - Step 141: Historical condition reports retain dated boundaries supported groups pooling and source limitations. Validation: `test_analytics.py` passes.
 
 - Step 142: Document model limitations unsupported coverage sparse estimates and chronological interpretation. Validation: `test_analytics.py` passes.
+
+- Step 143: Publish five-league measured feature contributions, selected test results,
+  registry replay and coverage limits. Validation: 218 tests pass; all five repeated
+  comparisons and all 899 selected test forecasts reproduce; no targets are skipped.

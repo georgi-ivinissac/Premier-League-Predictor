@@ -49,6 +49,7 @@ def build_context_features(store, fixture_id, forecast_at, *, retrospective=Fals
     through = (date.fromisoformat(at[:10]) - timedelta(days=1)).isoformat()
     history = [m for m in matches_as_of(store, through, known_at=known, recorded_at=recorded_at)['matches']
                if m['result'] and m['result']['data']['result_status'] == 'played'
+               and (not m['fixture']['data']['actual_utc'] or m['fixture']['data']['actual_utc'] < at)
                and m['fixture']['entity_id'] != fixture_id]
     history.sort(key=lambda m: (m['fixture']['data']['actual_date'], m['fixture']['entity_id']))
     # Reconstructed personnel inputs still enforce their first-known timestamps.
@@ -147,10 +148,12 @@ def congestion_features(store, result, fixture, competition, history, at, record
 
 
 def observation(store, fixture, category, at, recorded, club=None):
+    if not fixture['scheduled_utc']:
+        return None
     rows = [r for r in snapshots(store, 'condition_observation', at, recorded,
                                 fixture_id=fixture['id'], category=category, club_id=club)
             if r['data']['reliability'] == 'reviewed' and
-            r['data']['valid_from'] <= (fixture['scheduled_utc'] or at) < r['data']['valid_until']]
+            r['data']['valid_from'] <= fixture['scheduled_utc'] < r['data']['valid_until']]
     return rows[0] if len(rows) == 1 else None
 
 

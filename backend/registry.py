@@ -85,7 +85,8 @@ class Registry:
 
     def register_features(self,columns):
         from backend.feature_matrix import VERSION, GROUPS
-        source=Path(__file__).with_name('feature_matrix.py').read_bytes()
+        source=b''.join(Path(__file__).with_name(name).read_bytes() for name in
+                        ('feature_matrix.py','contextual.py','features.py','conditions.py'))
         return self.register('feature','context-matrix',VERSION,
                              dict(columns=sorted(columns),groups=GROUPS,
                                   source_sha256=hashlib.sha256(source).hexdigest(),

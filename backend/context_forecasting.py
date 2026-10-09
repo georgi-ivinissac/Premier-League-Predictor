@@ -22,6 +22,11 @@ def create_context_forecast(store,registry,model_id,fixture_id,forecast_at,*,ret
     if payload['competition_id']!=context['competition_id']:
         raise DataError('Registered model competition mismatch')
     model=registry.load_model(model_id)
+    fit_before=model.transform.before if hasattr(model,'transform') else None
+    trained_through=getattr(model,'trained_through',None)
+    if (model.competition_id!=payload['competition_id'] or (fit_before and fit_before>payload['trained_before'])
+            or (trained_through and trained_through>=payload['trained_before'])):
+        raise DataError('Registered model training metadata differs from fitted artifact')
     fixture=store.get('fixture',fixture_id,revision=context['fixture_version'])['data']
     row=dict(competition_id=context['competition_id'],home=fixture['home_club_id'],away=fixture['away_club_id'],
              neutral=fixture['neutral_site'],features=numeric_features(context))
@@ -35,14 +40,14 @@ def create_context_forecast(store,registry,model_id,fixture_id,forecast_at,*,ret
                 confidence_method='maximum outcome probability; not evidence certainty',prediction=prediction)
 
 
-def save_context_forecast(store,forecast):
+def save_context_forecast(store,forecast,registry):
     context=forecast['context']
-    repeated=build_context_features(store,forecast['fixture_id'],forecast['forecast_at'],
-        retrospective=context['knowledge_mode']=='retrospective',recorded_at=context['recorded_at'])
-    if canonical_json(repeated)!=canonical_json(context) or numeric_features(context)!=forecast['numeric_features']:
-        raise DataError('Forecast feature snapshot differs from eligible canonical evidence')
     if forecast['data_cutoff']!=forecast['forecast_at']:
         raise DataError('Context forecast must retain its inclusive information cutoff')
+    verified=create_context_forecast(store,registry,forecast['model_registry_id'],forecast['fixture_id'],forecast['forecast_at'],
+                    retrospective=context['knowledge_mode']=='retrospective',recorded_at=context['recorded_at'])
+    if canonical_json(verified)!=canonical_json(forecast):
+        raise DataError('Forecast tracking metadata differs from registered model replay')
     probabilities=forecast['prediction']['probabilities']
     validate_probabilities(probabilities)
     identifier=stable_id('forecast',forecast)
@@ -57,13 +62,13 @@ def save_context_forecast(store,forecast):
     return identifier
 
 
-def revise_context_forecast(store,original_id,forecast,reason):
+def revise_context_forecast(store,original_id,forecast,reason,registry):
     original=store.get('prediction',original_id)
     if (not original or original['data']['fixture_id']!=forecast['fixture_id']
             or forecast['forecast_at']<=original['data']['forecast_at'] or not reason.strip()):
         raise DataError('Forecast revision requires the same fixture a later time and a reason')
     with store.transaction():
-        revised=save_context_forecast(store,forecast)
+        revised=save_context_forecast(store,forecast,registry)
         identifier=stable_id('forecast-revision',original_id,revised)
         store.put('event',dict(id=identifier,fixture_id=forecast['fixture_id'],event_type='forecast_revision',
                   occurred_at=forecast['forecast_at'],timestamp_precision='timestamp',
@@ -89,7 +94,7 @@ def main():
             forecast=create_context_forecast(store,registry,args.model_id,args.fixture,args.forecast_at,
                         retrospective=args.retrospective,recorded_at=args.recorded_at)
             if args.save:
-                forecast['id']=save_context_forecast(store,forecast)
+                forecast['id']=save_context_forecast(store,forecast,registry)
         print(json.dumps(forecast,indent=2,allow_nan=False))
     finally:
         registry.close()

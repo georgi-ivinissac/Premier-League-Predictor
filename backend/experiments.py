@@ -5,6 +5,7 @@ from backend.metrics import evaluate
 from backend.models import MODEL_TYPES
 from backend.conditions import validate_context_weights
 from backend.baselines import outcome
+from backend.canonical import stable_id
 from backend.temporal import DataError
 import math
 
@@ -86,5 +87,5 @@ def confirm_final_test(run):
     selected=forecast_rows(run['models'][chosen],rows,'test')
     benchmarks={name:evaluate(forecast_rows(run['models'][name],rows,'test')) for name in ('frequency','poisson')}
     return dict(selection=selection,selected_model=chosen,metrics=evaluate(selected),forecasts=selected,
-                benchmarks=benchmarks,test_dataset_id=__import__('backend.canonical',fromlist=['stable_id']).stable_id('test',rows),
+                benchmarks=benchmarks,test_dataset_id=stable_id('test',rows),
                 policy='selection frozen before test predictions; no tuning or promotion using test results')

@@ -5,6 +5,28 @@ from backend.contextual import build_context_features, tactical_matchup, travel_
 
 
 class ContextTests(unittest.TestCase):
+    def test_retrospective_cache_matches_canonical_results_and_gap_flags(self):
+        from backend.context_dataset import RetrospectiveView
+        self.game('past','2023-09-01','a','c',1,0)
+        self.put('fixture',id='missing',competition_id='league',season_id='league:2023',home_club_id='a',
+                 away_club_id='c',scheduled_date='2023-09-03',actual_date='2023-09-03',status='completed')
+        expected=self.context(retrospective=True)
+        view=RetrospectiveView(self.store,'2023-08-01','2023-10-01')
+        actual=build_context_features(view,'target','2023-09-15T10:00:00Z',retrospective=True)
+        self.assertEqual(actual,expected)
+
+    def test_date_only_targets_do_not_use_forecast_time_as_weather_time(self):
+        self.put('condition_observation',id='w',fixture_id='target',category='weather',
+                 valid_from='2023-09-15T00:00:00Z',valid_until='2023-09-16T00:00:00Z',reliability='reviewed',
+                 definition_version='weather-si-v1',metrics_json=dict(temperature_c=20,wind_mps=0,rain_mm=0))
+        self.put('fixture',id='target',scheduled_time=None)
+        self.assertIsNone(self.context()['environment']['weather']['values']['temperature_c'])
+
+    def test_local_previous_day_future_utc_game_does_not_supply_rest(self):
+        self.game('utc-future','2023-09-14','a','c',1,0,actual_time='23:30',source_timezone='America/Los_Angeles')
+        result=build_context_features(self.store,'target','2023-09-15T00:00:00Z')
+        self.assertIsNone(result['clubs']['home']['rest']['calendar_days'])
+
     setUp = test_features.FeatureTests.setUp
     put = test_features.FeatureTests.put
     game = test_features.FeatureTests.game

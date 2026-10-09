@@ -6,6 +6,16 @@ from backend.temporal import DataError
 
 
 class RegistryTests(unittest.TestCase):
+    def test_all_context_models_replay_after_serialization(self):
+        from backend.models import MODEL_TYPES
+        from tests.test_models import sample_rows
+        from backend.canonical import canonical_json
+        rows=sample_rows(180)
+        for kind,cls in MODEL_TYPES.items():
+            model=cls().fit(rows[:90],'2023-04-01')
+            identifier=self.registry.save_model(kind,model,dict(competition_id='league',trained_before='2023-04-01'))
+            loaded=self.registry.load_model(identifier)
+            self.assertEqual(canonical_json(model.predict_many(rows[90:93])),canonical_json(loaded.predict_many(rows[90:93])))
     def test_dataset_registry_verifies_content_and_split(self):
         from backend.canonical import stable_id
         data=dict(rows=[],dataset_id=stable_id('evaluation',[]),version='v1',knowledge_mode='retrospective',

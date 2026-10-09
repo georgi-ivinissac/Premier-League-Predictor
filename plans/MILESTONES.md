@@ -4,11 +4,11 @@ Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, 
 
 ## Current progress
 
-Milestones 1-4 are complete (steps 1-98). The checklist currently marks
-**113 of 212 steps complete**, including the existing frontend entries 161-175.
+Milestones 1-6 are complete (steps 1-143), with the real-data limits below. The checklist marks
+**158 of 212 steps complete**, including the existing frontend entries 161-175.
 The merged results-only baseline work includes frequency and Poisson forecasts,
 chronological evaluation, immutable forecast tracking, settlement, and leakage
-audits. The full suite passes **167 tests**; five-league baseline evaluations reproduce
+audits. The full suite passes **218 tests**; five-league baseline evaluations reproduce
 across **1,438 fixtures**. See [baseline verification](../reports/baseline-verification.md)
 for measured results and historical-source limitations.
 
@@ -18,8 +18,16 @@ arithmetic means. No detailed remote provider is enabled; real personnel coverag
 remains unavailable until reviewed exports are supplied. See [personnel contracts](../docs/personnel-ratings.md)
 and [verification](../reports/milestone4-verification.md).
 
-**Next: step 99**, tactical matchup features, begins milestone 5.
-Steps 99-160 and 176-212 remain pending.
+Milestones 5 and 6 add dated tactical and condition inputs, results-only fallbacks,
+chronological model comparison, validation-based selection, immutable registries,
+forecast snapshots, lifecycle audits and historical performance analytics. All five
+leagues reproduce **539 validation and 899 final test fixtures**. Missing real
+personnel and environmental coverage prevents measured tactical/rating benefit
+claims. See [contracts](../docs/tactical-analytics.md) and
+[measured verification](../reports/milestones5-6-verification.md).
+
+**Next: step 144**, manager-player fit, begins milestone 7.
+Steps 144-160 and 176-212 remain pending.
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -165,6 +173,8 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 5: Tactical and condition-aware predictions
 
+**Status: complete (steps 99-125), with explicit real personnel/environmental and non-league coverage limits.**
+
 99. [x] Derive tactical matchup features from supported style profiles.
 100. [x] Add dated player and team rating features.
 101. [x] Add pre-forecast player availability features.
@@ -197,6 +207,8 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 6: Model selection and performance analytics
 
+**Status: complete (steps 126-143).** See [measured verification](../reports/milestones5-6-verification.md).
+
 126. [x] Compare model performance by league, season, division transition, competition type, manager change, confidence, and data coverage.
 127. [x] Select models using validation results.
 128. [x] Confirm selected model performance on the reserved final test period.
@@ -214,7 +226,7 @@ contribution and absolute cross-league quality are not yet validated.
 140. [x] Report player and team rating changes.
 141. [x] Report statistics under supported historical conditions.
 142. [x] Document model limitations and sparse samples.
-143. [ ] Document the measured contribution of each feature group.
+143. [x] Document the measured contribution of each feature group.
 
 **Complete when:** reproducible reports explain model selection and performance, and every settled forecast can be traced to its original inputs and versions.
 
