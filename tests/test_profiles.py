@@ -6,6 +6,7 @@ from backend.profiles import fit_normalizer, normalized_attributes
 from backend.profiles import player_profile, save_profile
 from backend.profiles import manager_profile
 from backend.profiles import team_profile
+from backend.profiles import observed_style
 from tests import test_personnel as fixtures
 from backend.temporal import DataError
 
@@ -94,3 +95,20 @@ class DatedProfileTests(unittest.TestCase):
         after = team_profile(self.store, 'club', '2023-02-03', '2023-02-03T00:00:00Z')
         self.assertEqual(after['sample_size'], 0)
         self.assertNotEqual(before['tenure_revisions'], after['tenure_revisions'])
+
+    def test_incompatible_style_metric_definitions_are_unavailable(self):
+        self.club_statistics()
+        self.put('profile_input', id='club-3', definition_version='incompatible')
+        profile = manager_profile(self.store, 'manager', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(profile['attributes'], {})
+        self.assertIn('manager_style_evidence_unavailable', profile['flags'])
+
+    def test_manager_formations_require_eligible_confirmed_tenure_lineups(self):
+        data = fixtures.PersonnelTests.lineup(self)
+        self.put('lineup', **data)
+        self.put('manager_tenure', id='appointment', manager_id='manager', club_id='club', effective_from='2023-01-01')
+        profile = manager_profile(self.store, 'manager', '2023-02-02', '2023-02-02T00:00:00Z')
+        self.assertEqual(profile['formations'], {'4-3-3': 1})
+        self.put('lineup', id='xi', status='likely')
+        self.assertEqual(manager_profile(self.store, 'manager', '2023-02-02',
+                         '2023-02-02T00:00:00Z')['formations'], {})

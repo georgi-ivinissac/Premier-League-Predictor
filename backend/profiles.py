@@ -125,10 +125,17 @@ def player_profile(store, player_id, effective_date, known_at, recorded_at=None)
     if any(row['data']['opposition_strength'] is None for row in own):
         flags.append('opposition_unadjusted')
     summary = evidence_summary(own, day)
+    attribute_evidence = {}
+    if position in POSITION_WEIGHTS:
+        for attribute in POSITION_WEIGHTS[position]:
+            supported = [row for row in own if row['data']['position'] == position
+                         and ATTRIBUTES[attribute] in row['data']['metrics_json']]
+            attribute_evidence[attribute] = evidence_summary(supported, day)
     summary['confidence'] *= len(attributes) / len(POSITION_WEIGHTS[position]) if position in POSITION_WEIGHTS else 0
     return dict(subject_kind='player', subject_id=player_id, effective_date=day,
                 data_cutoff=utc_timestamp(known_at), recorded_at=recorded_at, methodology_version=METHODOLOGY,
-                position=position, attributes=attributes, roles=tactical_roles(attributes, position) if attributes else {},
+                position=position, attributes=attributes, attribute_evidence=attribute_evidence,
+                roles=tactical_roles(attributes, position) if attributes else {},
                 attribute_basis='inferred peer percentiles from observed counts',
                 normalization=normalizer['id'], normalization_evidence=normalizer['evidence'], flags=flags, **summary)
 
@@ -152,12 +159,13 @@ def observed_style(rows):
     output = {}
     for attribute, metric in STYLE_METRICS.items():
         supported = [row['data'] for row in rows if metric in row['data']['metrics_json']]
-        if not supported:
+        if not supported or len({row['definition_version'] for row in supported}) != 1:
             continue
         minutes = sum(row['minutes'] for row in supported)
         count = sum(row['metrics_json'][metric] for row in supported)
         divisor = minutes * 60 if attribute == 'possession' else minutes / 90
         output[attribute] = dict(value=count / divisor, sample_size=len(supported), minutes=minutes,
+                                 definition_version=supported[0]['definition_version'],
                                  basis='observed share' if attribute == 'possession' else 'observed count per 90')
     return output
 
@@ -177,9 +185,21 @@ def manager_profile(store, manager_id, effective_date, known_at, recorded_at=Non
             evidence.append(row)
             tenures[eligible[0]['entity_id']] = eligible[0]['version']
     attributes = observed_style(evidence)
+    formations, lineup_evidence = defaultdict(int), []
+    start = (date.fromisoformat(day) - timedelta(days=365)).isoformat()
+    for row in snapshots(store, 'lineup', known_at, recorded_at, status='confirmed'):
+        data = row['data']
+        if not start <= data['effective_date'] < day or not data['formation']:
+            continue
+        appointments = relations_as_of(store, 'manager_tenure', data['effective_date'], known_at,
+                                       recorded_at, club_id=data['club_id'], role='manager')
+        if len(appointments) == 1 and appointments[0]['data']['manager_id'] == manager_id:
+            formations[data['formation']] += 1
+            lineup_evidence.append(dict(id=row['entity_id'], revision=row['version']))
+            tenures[appointments[0]['entity_id']] = appointments[0]['version']
     return dict(subject_kind='manager', subject_id=manager_id, effective_date=day,
                 data_cutoff=utc_timestamp(known_at), recorded_at=recorded_at, methodology_version=METHODOLOGY,
-                attributes=attributes, tenure_revisions=tenures,
+                attributes=attributes, tenure_revisions=tenures, formations=dict(formations), lineup_evidence=lineup_evidence,
                 flags=[] if attributes else ['manager_style_evidence_unavailable'], **evidence_summary(evidence, day))
 
 
@@ -187,7 +207,8 @@ def team_profile(store, club_id, effective_date, known_at, recorded_at=None):
     day = iso_date(effective_date)
     rows = eligible_inputs(store, day, known_at, recorded_at)
     tenures = relations_as_of(store, 'manager_tenure', day, known_at, recorded_at, club_id=club_id, role='manager')
-    start = tenures[0]['data']['effective_from'] if len(tenures) == 1 else day
+    window_start = (date.fromisoformat(day) - timedelta(days=365)).isoformat()
+    start = max(tenures[0]['data']['effective_from'], window_start) if len(tenures) == 1 else day
     evidence = [row for row in rows if row['data']['subject_kind'] == 'club'
                 and row['data']['club_id'] == club_id and row['data']['effective_date'] >= start]
     formations = defaultdict(int)

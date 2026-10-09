@@ -202,3 +202,71 @@ Attribute observed club statistics only within unambiguous eligible manager tenu
 ## Step 86: Evolving team styles
 
 Reset evidence by current tenure; retain dated squad and formation references; expose independently runnable profile CLI. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 87: Sporting rating methodology
+
+Weighted position percentiles require every component and minimum evidence; separate sporting heuristic from market value. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 88: Versioned dated ratings
+
+Canonical revision history preserves player/date/method IDs; derived snapshots are observed when generated, never backdated. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 89: Active registered first teams
+
+Dated registrations deduplicate members, exclude loan-outs and require first-team designation plus scoped completeness. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 90: Full-squad arithmetic mean
+
+Every active first-team member has an explicit rating source; primary mean is unweighted and requires complete membership. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 91: Supported rating fallback
+
+Carry eligible same-method priors up to 180 days with halved decaying confidence and explicit estimate/source labels. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 92: Unavailable full averages
+
+Missing supported ratings retain all members and expose reasons; partial coverage never produces a primary full-squad average. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 93: Separate starting-XI mean
+
+Require explicit fixture and eligible eleven-player registered lineup; distinguish likely and confirmed without replacing primary mean. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 94: Separate available-squad mean
+
+Require complete dated fitness coverage, exclude known injuries/suspensions, preserve primary mean; add rate CLI and team snapshots. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 95: Historical membership acceptance
+
+Adversarial transfer boundaries, later registration corrections, reserves and unknown first-team states pass. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 96: Rating reproducibility acceptance
+
+Complete payload replay, immutable snapshots, future isolation, five synthetic league cohorts and independent CLIs reproduce. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 97: Loan average acceptance
+
+Owner exclusion, borrower inclusion, exclusive loan return and later corrections preserve dated arithmetic means. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+## Step 98: Missing-rating and fallback acceptance
+
+Reject unsupported, future, expired and low-confidence priors; retain every unrated
+member and require minimum evidence for each positional component. Final checks
+also reject unknown identities, inconsistent fixture statistics and incompatible
+tactical definitions, and retain dated formation evidence. Corrected checklist
+number matching so only steps 76-98 are newly complete. All 167 tests pass in the
+project environment with pinned tzdata, including 32 new personnel/profile/rating
+tests. System Python lacked tzdata; its initial existing timezone failures were
+resolved by using the documented environment. No real detailed provider was
+enabled and synthetic coverage is not presented as real evidence. See
+docs/personnel-ratings.md and reports/milestone4-verification.md.

@@ -53,6 +53,13 @@ For each prospective provider, verify all twelve registered divisions and every 
 
 ## Identity and interpretation limits
 
+Milestone 4 supplies a local UTF-8 JSON export adapter for player statistics,
+club statistics, squads, lineups, availability and manager tenures. This does not
+enable a remote provider or change the results importer's `not_imported` coverage.
+The operator must supply reviewed rights, terms, timestamps and canonical IDs;
+raw exports and scoped dated coverage are retained. See [personnel contracts](personnel-ratings.md)
+and [Milestone 4 coverage limitations](../reports/milestone4-verification.md).
+
 Club names are normalized for whitespace, Unicode, and case, with explicit country-scoped aliases. Leicester's known source names are mapped for the promoted/relegated-club check. Other historical names remain distinct until an explicit alias is supplied; names are not merged by automatically stripping `FC`, `United`, or other meaningful words.
 
 Membership records are inferred from observed league appearances in each season, with first/last observed match dates and opponent IDs. They are not exact registration periods. Division-change evidence requires consecutive observed seasons; gaps do not produce invented transitions. Multiple observed divisions in one season are flagged as ambiguous.

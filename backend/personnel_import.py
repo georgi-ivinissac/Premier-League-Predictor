@@ -29,7 +29,7 @@ def import_export(store, path, raw_directory):
     payload = Path(path).read_bytes()
     digest = hashlib.sha256(payload).hexdigest()
     try:
-        export = json.loads(payload)
+        export = json.loads(payload.decode('utf-8'))
     except (ValueError, UnicodeError) as exc:
         raise DataError('Personnel export must be UTF-8 JSON') from exc
     if not isinstance(export, dict) or export.get('rights_confirmed') is not True:
@@ -42,6 +42,11 @@ def import_export(store, path, raw_directory):
         raise DataError('Unsupported personnel data type')
     if not isinstance(export.get('coverage'), list) or not export['coverage']:
         raise DataError('Export requires dated coverage, including explicit gaps')
+    if not isinstance(export.get('records'), list) or any(not isinstance(row, dict)
+            or not isinstance(row.get('data'), dict) for row in export['records']):
+        raise DataError('Export records must be objects with canonical data objects')
+    if any(not isinstance(row, dict) for row in export['coverage']):
+        raise DataError('Coverage declarations must be objects')
     provenance = {key: export[key] for key in ('provider', 'source', 'terms_reference', 'retrieved_at')}
     provenance.update(content_hash=digest, parser_version=PARSER_VERSION)
     raw = Path(raw_directory) / (digest + '.json')
@@ -71,7 +76,8 @@ def import_export(store, path, raw_directory):
 def validate_personnel(store, kind, data):
     if kind == 'lineup':
         players = data.get('player_ids_json')
-        if not isinstance(players, list) or len(players) != 11 or len(set(players)) != 11:
+        if (not isinstance(players, list) or any(not isinstance(player, str) for player in players)
+                or len(players) != 11 or len(set(players)) != 11):
             raise DataError('Starting lineups require eleven distinct player IDs')
         if any(store.current('player', player) is None for player in players):
             raise DataError('Lineup contains unknown players')
@@ -91,6 +97,14 @@ def validate_personnel(store, kind, data):
             raise DataError('Statistics require player or club subjects')
         if data.get('subject_kind') == 'club' and data.get('subject_id') != data.get('club_id'):
             raise DataError('Club statistic subject must match its club')
+        if 'possession_seconds' in metrics and metrics['possession_seconds'] > data.get('minutes', 0) * 60:
+            raise DataError('Possession cannot exceed observed minutes')
+        if data.get('fixture_id'):
+            fixture = store.current('fixture', data['fixture_id'])
+            if (not fixture or fixture['competition_id'] != data.get('competition_id')
+                    or data.get('club_id') not in (fixture['home_club_id'], fixture['away_club_id'])
+                    or data.get('effective_date') != fixture['actual_date']):
+                raise DataError('Match statistics must match fixture competition, club and actual date')
 
 
 def main():

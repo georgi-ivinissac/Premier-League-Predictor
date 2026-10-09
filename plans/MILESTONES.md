@@ -1,19 +1,25 @@
 # Football Predictor - Milestones
 
-Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-75 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
+Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-98 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
 
 ## Current progress
 
-Milestones 1-3 are complete (steps 1-75). The checklist currently marks
-**90 of 212 steps complete**, including the existing frontend entries 161-175.
+Milestones 1-4 are complete (steps 1-98). The checklist currently marks
+**113 of 212 steps complete**, including the existing frontend entries 161-175.
 The merged results-only baseline work includes frequency and Poisson forecasts,
 chronological evaluation, immutable forecast tracking, settlement, and leakage
-audits. The full suite passes **135 tests**; five-league evaluations reproduce
+audits. The full suite passes **167 tests**; five-league baseline evaluations reproduce
 across **1,438 fixtures**. See [baseline verification](../reports/baseline-verification.md)
 for measured results and historical-source limitations.
 
-**Next: step 76**, importing available player statistics with dated coverage,
-begins milestone 4. Steps 76-160 and 176-212 remain pending.
+Milestone 4 adds local personnel exports, dated evidence-bearing styles, versioned
+sporting ratings and reproducible full-squad, starting-XI and available-squad
+arithmetic means. No detailed remote provider is enabled; real personnel coverage
+remains unavailable until reviewed exports are supplied. See [personnel contracts](../docs/personnel-ratings.md)
+and [verification](../reports/milestone4-verification.md).
+
+**Next: step 99**, tactical matchup features, begins milestone 5.
+Steps 99-160 and 176-212 remain pending.
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -124,7 +130,7 @@ events preserve versions, snapshots, and original probabilities.
 
 ## Milestone 4: Playing styles, player ratings, and team averages
 
-**Status: pending; next step is 76.**
+**Status: complete (steps 76-98), with real personnel coverage unavailable until reviewed exports are supplied.**
 
 76. [x] Import available player statistics with dated coverage.
 77. [x] Import available squad membership with dated coverage.
@@ -137,20 +143,25 @@ events preserve versions, snapshots, and original probabilities.
 84. [x] Build dated player style profiles with evidence, sample size, recency, and confidence.
 85. [x] Build dated manager style profiles with evidence, sample size, recency, and confidence.
 86. [x] Build evolving team style profiles with evidence, sample size, recency, and confidence.
-87. [ ] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
-88. [ ] Version player ratings by effective date and methodology.
-89. [ ] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
-90. [ ] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
-91. [ ] Define supported fallback estimates for unrated players with explicit confidence.
-92. [ ] Mark the full-squad average unavailable when an unrated player has no supported fallback.
-93. [ ] Calculate a separate starting-XI average with explicit membership.
-94. [ ] Calculate a separate available-squad average with explicit membership.
-95. [ ] Test historical squad membership used in ratings.
-96. [ ] Test reproducibility of player and team ratings.
-97. [ ] Test loan inclusion and exclusion in team averages.
-98. [ ] Test missing-rating and fallback behavior.
+87. [x] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
+88. [x] Version player ratings by effective date and methodology.
+89. [x] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
+90. [x] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
+91. [x] Define supported fallback estimates for unrated players with explicit confidence.
+92. [x] Mark the full-squad average unavailable when an unrated player has no supported fallback.
+93. [x] Calculate a separate starting-XI average with explicit membership.
+94. [x] Calculate a separate available-squad average with explicit membership.
+95. [x] Test historical squad membership used in ratings.
+96. [x] Test reproducibility of player and team ratings.
+97. [x] Test loan inclusion and exclusion in team averages.
+98. [x] Test missing-rating and fallback behavior.
 
 **Complete when:** dated profiles and player/team ratings expose their evidence and uncertainty, and team averages can be reproduced from squad membership.
+
+Steps 76-98: [personnel/style/rating contracts](../docs/personnel-ratings.md) and
+[acceptance evidence with explicit real-data gaps](../reports/milestone4-verification.md).
+Initial rating and style methods are transparent heuristics; their predictive
+contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 5: Tactical and condition-aware predictions
 
@@ -248,17 +259,17 @@ events preserve versions, snapshots, and original probabilities.
 173. [x] Build the player valuation view with dates and confidence.
 174. [x] Add competition-enablement settings with provider-coverage limits.
 175. [x] Add historical-range settings.
-176. [x] Add refresh-preference settings.
-177. [x] Add competition, season, club, manager-tenure, date-range, and condition filters.
-178. [x] Display known kickoff times in the user's timezone.
-179. [x] Flag date-only fixtures.
-180. [x] Display sources, freshness, confidence, and missing coverage.
-181. [x] Label forecasts, results, recommendations, and estimates distinctly.
-182. [x] Implement loading states.
-183. [x] Implement empty and sparse-data states.
-184. [x] Implement failed-request states.
-185. [x] Verify desktop workflows.
-186. [x] Verify mobile workflows.
+176. [ ] Add refresh-preference settings.
+177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
+178. [ ] Display known kickoff times in the user's timezone.
+179. [ ] Flag date-only fixtures.
+180. [ ] Display sources, freshness, confidence, and missing coverage.
+181. [ ] Label forecasts, results, recommendations, and estimates distinctly.
+182. [ ] Implement loading states.
+183. [ ] Implement empty and sparse-data states.
+184. [ ] Implement failed-request states.
+185. [ ] Verify desktop workflows.
+186. [ ] Verify mobile workflows.
 
 **Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.
 
