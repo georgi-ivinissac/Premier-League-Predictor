@@ -17,12 +17,15 @@ def player_rating(store, player_id, effective_date, known_at, recorded_at=None):
     profile = player_profile(store, player_id, effective_date, known_at, recorded_at)
     weights = position_attributes(profile['position']) if profile['position'] in POSITION_WEIGHTS else {}
     missing = sorted(set(weights) - set(profile['attributes']))
-    supported = bool(weights) and not missing and profile['minutes'] >= MIN_MINUTES and profile['sample_size'] >= MIN_SAMPLES
+    sparse = sorted(key for key in weights if profile['attribute_evidence'][key]['minutes'] < MIN_MINUTES
+                    or profile['attribute_evidence'][key]['sample_size'] < MIN_SAMPLES)
+    supported = bool(weights) and not missing and not sparse
     value = sum(profile['attributes'][key] * weight for key, weight in weights.items()) if supported else None
     return dict(subject_kind='player', subject_id=player_id, effective_date=profile['effective_date'],
                 data_cutoff=profile['data_cutoff'], methodology_version=METHODOLOGY,
-                value=value, confidence=profile['confidence'] if supported else 0,
+                value=value, confidence=min(profile['attribute_evidence'][key]['confidence'] for key in weights) if supported else 0,
                 components=dict(profile=profile, weights=weights, missing_attributes=missing,
+                                sparse_attributes=sparse,
                                 minimum_minutes=MIN_MINUTES, minimum_samples=MIN_SAMPLES),
                 status='available' if supported else 'unavailable', basis='sporting heuristic; unrelated to market value')
 
@@ -66,6 +69,8 @@ def active_squad(store, club_id, effective_date, known_at, recorded_at=None):
             flags.append('first_team_designation_unknown')
         if data['first_team'] == 1:
             members.setdefault(data['player_id'], []).append(dict(id=row['entity_id'], revision=row['version']))
+            if store.get('player', data['player_id'], known_at=cutoff, recorded_at=recorded_at) is None:
+                flags.append('player_identity_unavailable')
     coverage = relations_as_of(store, 'personnel_coverage', day, cutoff, recorded_at,
                                club_id=club_id, data_type='squads')
     complete = bool(coverage) and all(row['data']['complete'] == 1 for row in coverage)

@@ -174,7 +174,7 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(team, team_rating(self.store, 'club', day, cutoff))
 
     def test_five_league_synthetic_rating_reproducibility(self):
-        for league in ('eng-premier-league', 'de-bundesliga', 'es-la-liga', 'fr-ligue-1', 'it-serie-a'):
+        for league in ('eng-premier-league', 'ger-bundesliga', 'esp-la-liga', 'fra-ligue-one', 'ita-serie-a'):
             self.put('competition', id=league, name=league, country='test', division=1,
                      competition_type='league', season_format='autumn_spring')
             club = league + '-club'
@@ -233,3 +233,26 @@ class RatingTests(unittest.TestCase):
         self.known = '2023-04-01T00:00:00Z'
         self.put('squad_membership', id=loan, first_team=False)
         self.assertEqual(borrower, team_rating(self.store, 'borrower', '2023-02-01', cutoff))
+
+    def test_unsupported_fallbacks_and_future_ratings_cannot_fill_missing_members(self):
+        self.registrations()
+        self.rating_records(day='2023-01-25')
+        prior = stable_id('rating', 'p3', '2023-01-25', METHODOLOGY)
+        self.put('rating', id=prior, confidence=0.1)
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')['full_squad']
+        self.assertIsNone(result['value'])
+        self.assertEqual(result['missing_player_ids'], ['p3'])
+        self.known = '2023-03-01T00:00:00Z'
+        self.put('rating', id=prior, confidence=1.0)
+        self.assertEqual(result, team_rating(self.store, 'club', '2023-02-01',
+                         '2023-02-01T00:00:00Z')['full_squad'])
+        self.assertIsNone(fallback_rating(self.store, 'p3', '2023-01-24', '2023-01-24T00:00:00Z'))
+
+    def test_sparse_required_attribute_cannot_borrow_other_metric_minutes(self):
+        self.statistics()
+        for n in range(1, 5):
+            self.put('profile_input', id=f'p2-{n}', metrics_json=dict(passes_completed=40,
+                     chances_created=4, progressive_actions=8))
+        rating = player_rating(self.store, 'p2', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertIsNone(rating['value'])
+        self.assertIn('pressing', rating['components']['sparse_attributes'])

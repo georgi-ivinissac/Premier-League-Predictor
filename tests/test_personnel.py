@@ -102,6 +102,28 @@ class PersonnelTests(unittest.TestCase):
         self.assertEqual(len(relations_as_of(self.store, 'manager_tenure', '2023-05-31')), 1)
         self.assertEqual(relations_as_of(self.store, 'manager_tenure', '2023-06-01'), [])
 
+    def test_unavailable_coverage_and_missing_rights_are_not_silently_accepted(self):
+        self.export('squads', [])
+        path = self.root / 'export.json'
+        data = json.loads(path.read_text(encoding='utf-8'))
+        data['coverage'][0].update(status='unavailable', complete=0)
+        path.write_text(json.dumps(data), encoding='utf-8')
+        import_export(self.store, path, self.root / 'raw')
+        from backend.historical import snapshots
+        self.assertEqual(list(snapshots(self.store, 'personnel_coverage'))[0]['data']['status'], 'unavailable')
+        data['rights_confirmed'] = False
+        path.write_text(json.dumps(data), encoding='utf-8')
+        with self.assertRaises(DataError):
+            import_export(self.store, path, self.root / 'raw')
+
+    def test_invalid_statistic_fixture_context_is_rejected(self):
+        self.lineup()
+        with self.assertRaises(DataError):
+            self.export('player_statistics', [dict(kind='profile_input', data=dict(id='bad',
+                        subject_kind='player', subject_id='p1', club_id='club', competition_id='league',
+                        fixture_id='fixture', effective_date='2023-02-01', minutes=90,
+                        definition_version='v1', metrics_json={'passes_completed': 50}))])
+
 
 if __name__ == '__main__':
     unittest.main()

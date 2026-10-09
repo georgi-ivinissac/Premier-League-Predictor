@@ -142,3 +142,49 @@ prove implementation contracts; they do not establish real personnel coverage.
 Loan acceptance verifies owner exclusion, borrower inclusion, explicit first-team
 designation, arithmetic means on each side, exclusive return boundaries and later
 loan-record corrections without changing earlier queries.
+
+Missing-rating acceptance rejects expired, low-confidence, future and later-known
+priors. Each required rating attribute must itself meet the minutes/sample minimum;
+evidence for another metric or past position cannot satisfy it. Attribute-specific
+sample/minutes/recency/confidence and revisions are exposed in the player profile.
+
+Manager and team formation counts use confirmed, dated, tenure-attributable lineups
+within the same 365-day window. Incompatible tactical metric definitions are not
+merged into one attribute. Player rating confidence uses the least required
+attribute confidence. Fixture-linked statistics must agree with the fixture's
+competition, participating club and actual date; possession cannot exceed minutes.
+
+Example export (synthetic; seed `example-player`, `example-club` and competition
+identities first). A single row is deliberately insufficient for a sporting rating:
+
+```json
+{
+  "provider": "example-local",
+  "source": "synthetic:example",
+  "terms_reference": "synthetic example owned by the operator",
+  "rights_confirmed": true,
+  "retrieved_at": "2026-10-09T09:00:00Z",
+  "data_type": "player_statistics",
+  "coverage": [{
+    "competition_id": "eng-premier-league", "club_id": "example-club",
+    "effective_from": "2026-10-01", "effective_to": "2026-10-09",
+    "status": "partial", "complete": 0, "fields_json": ["passes_completed"]
+  }],
+  "records": [{
+    "kind": "profile_input", "first_known_at": "2026-10-08T20:00:00Z",
+    "data": {
+      "id": "example-statistic", "subject_kind": "player", "subject_id": "example-player",
+      "club_id": "example-club", "competition_id": "eng-premier-league",
+      "effective_date": "2026-10-08", "position": "CM", "minutes": 90,
+      "definition_version": "example-counts-v1", "metrics_json": {"passes_completed": 40}
+    }
+  }]
+}
+```
+
+Exports must contain nonoverlapping observation windows and stable canonical IDs;
+provider disagreement resolution remains an operator responsibility. Current
+decade cohorts, action-frequency proxies, opposition multipliers, role weights and
+confidence/fallback thresholds are initial heuristics. Validate their predictive
+contribution chronologically in later milestones before using them as evidence of
+absolute quality or tactical advantage.

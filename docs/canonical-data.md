@@ -17,6 +17,11 @@ All records have stable IDs. Foreign keys enforce references, including polymorp
 
 ## Identity
 
+Milestone 4 adds compatible schema-v1 tables for profile inputs, personnel coverage,
+lineups, availability and style profiles. Existing databases receive these tables
+when reopened. [Personnel contracts](personnel-ratings.md) describe validation,
+dated knowledge eligibility and the implemented rating/profile calculations.
+
 `map_provider(provider, entity_kind, provider_id, canonical_id, provenance)` creates a provider-scoped mapping. `resolve_provider` retrieves it, optionally at a knowledge cutoff. Reassigning an existing provider ID to another entity raises `DataError`.
 
 OpenFootball has no native club or fixture IDs. Promotion labels its country-scoped club names as `source_name` identifiers and its fixture keys as `derived_source_key`; it does not claim these are native IDs. Existing explicit club aliases from configuration are retained. Synthetic date-based fixture keys cannot automatically link a later source correction that changes the date or teams; that requires an explicit identity decision or a provider's stable fixture ID.

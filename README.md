@@ -4,6 +4,14 @@ The project is expanding into the multi-league Football Predictor described in [
 
 Steps 1-75 provide historical imports, a versioned canonical store, validation/quarantine, dated queries, standings, pre-match results features, frequency and Poisson forecasts, chronological evaluation, and immutable forecast tracking/settlement. See [implementation decisions](plans/IMPLEMENTATION_DECISIONS.md), [canonical data](docs/canonical-data.md), [historical standings](docs/historical-standings.md), [results features](docs/result-features.md), and [baseline contracts](docs/results-baselines.md). [Baseline verification](reports/baseline-verification.md) publishes reproducible five-league forecasts, measured retrospective evaluations, and the leakage audit. Shipped standings rules are audited for 2023/24; other seasons explicitly flag missing rules. Imported player/manager histories remain unavailable.
 
+Milestone 4 adds local personnel export imports, dated player/manager/team styles,
+versioned sporting ratings and separate full-squad, starting-XI and available-squad
+arithmetic averages. [Personnel contracts](docs/personnel-ratings.md) describe input
+formats, cutoffs, confidence and fallback rules; [verification](reports/milestone4-verification.md)
+records acceptance evidence. No detailed remote provider is enabled. Real personnel
+coverage remains unavailable until reviewed exports are supplied; synthetic tests
+do not establish real player coverage or measured predictive quality.
+
 ## Run and validate
 
 Use Python 3.9+ from the project root. Install the timezone database dependency in a local environment:
@@ -38,7 +46,25 @@ Historical sources were observed in 2026. Use explicit `--retrospective` to reco
 
 After completed results arrive in the canonical store, run `python -m backend.settlement --settled-at OFFSET_TIMESTAMP`. It appends settlement, postponement, void, and result-correction events while preserving original forecasts. Forecast revisions use `backend.forecasting.revise_forecast`; originals and lifecycle events are immutable. These stage commands run independently and do not start a scheduler.
 
-`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Personnel/tactical models, fitted calibration, model selection, registries, services and UI remain later milestones.
+`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Tactical prediction models, fitted calibration, model selection, registries, services and UI remain later milestones.
+
+## Personnel profiles and ratings
+
+Seed canonical identities and import a rights-confirmed local export. These stages
+run independently and print evidence-bearing JSON; `--save` preserves snapshots:
+
+```powershell
+python -m backend.personnel_import --database data/canonical/football.sqlite --export personnel-export.json
+python -m backend.profiles --database data/canonical/football.sqlite --kind player --subject PLAYER_ID --as-of 2026-10-09 --known-at 2026-10-09T12:00:00Z --save
+python -m backend.ratings --database data/canonical/football.sqlite --kind club --subject CLUB_ID --as-of 2026-10-09 --known-at 2026-10-09T12:00:00Z --save
+```
+
+Use `--kind manager` or `club` for other styles, `--kind player` for individual
+ratings, and `--fixture ID` for a separate lineup mean. Inputs exclude the rating
+day and later-known revisions. Unknown publication times use retrieval times.
+Incomplete squad coverage or an unsupported missing player rating produces an
+unavailable primary mean, preserving every member. Availability needs its own
+complete dated coverage. See [the export format](docs/personnel-ratings.md).
 
 ## Configuration
 

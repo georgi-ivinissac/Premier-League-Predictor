@@ -257,3 +257,16 @@ Complete payload replay, immutable snapshots, future isolation, five synthetic l
 ## Step 97: Loan average acceptance
 
 Owner exclusion, borrower inclusion, exclusive loan return and later corrections preserve dated arithmetic means. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+## Step 98: Missing-rating and fallback acceptance
+
+Reject unsupported, future, expired and low-confidence priors; retain every unrated
+member and require minimum evidence for each positional component. Final checks
+also reject unknown identities, inconsistent fixture statistics and incompatible
+tactical definitions, and retain dated formation evidence. Corrected checklist
+number matching so only steps 76-98 are newly complete. All 167 tests pass in the
+project environment with pinned tzdata, including 32 new personnel/profile/rating
+tests. System Python lacked tzdata; its initial existing timezone failures were
+resolved by using the documented environment. No real detailed provider was
+enabled and synthetic coverage is not presented as real evidence. See
+docs/personnel-ratings.md and reports/milestone4-verification.md.

@@ -1,19 +1,25 @@
 # Football Predictor - Milestones
 
-Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-75 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
+Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-98 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
 
 ## Current progress
 
-Milestones 1-3 are complete (steps 1-75). The checklist currently marks
-**90 of 212 steps complete**, including the existing frontend entries 161-175.
+Milestones 1-4 are complete (steps 1-98). The checklist currently marks
+**113 of 212 steps complete**, including the existing frontend entries 161-175.
 The merged results-only baseline work includes frequency and Poisson forecasts,
 chronological evaluation, immutable forecast tracking, settlement, and leakage
-audits. The full suite passes **135 tests**; five-league evaluations reproduce
+audits. The full suite passes **167 tests**; five-league baseline evaluations reproduce
 across **1,438 fixtures**. See [baseline verification](../reports/baseline-verification.md)
 for measured results and historical-source limitations.
 
-**Next: step 76**, importing available player statistics with dated coverage,
-begins milestone 4. Steps 76-160 and 176-212 remain pending.
+Milestone 4 adds local personnel exports, dated evidence-bearing styles, versioned
+sporting ratings and reproducible full-squad, starting-XI and available-squad
+arithmetic means. No detailed remote provider is enabled; real personnel coverage
+remains unavailable until reviewed exports are supplied. See [personnel contracts](../docs/personnel-ratings.md)
+and [verification](../reports/milestone4-verification.md).
+
+**Next: step 99**, tactical matchup features, begins milestone 5.
+Steps 99-160 and 176-212 remain pending.
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -124,7 +130,7 @@ events preserve versions, snapshots, and original probabilities.
 
 ## Milestone 4: Playing styles, player ratings, and team averages
 
-**Status: pending; next step is 76.**
+**Status: complete (steps 76-98), with real personnel coverage unavailable until reviewed exports are supplied.**
 
 76. [x] Import available player statistics with dated coverage.
 77. [x] Import available squad membership with dated coverage.
@@ -148,9 +154,14 @@ events preserve versions, snapshots, and original probabilities.
 95. [x] Test historical squad membership used in ratings.
 96. [x] Test reproducibility of player and team ratings.
 97. [x] Test loan inclusion and exclusion in team averages.
-98. [ ] Test missing-rating and fallback behavior.
+98. [x] Test missing-rating and fallback behavior.
 
 **Complete when:** dated profiles and player/team ratings expose their evidence and uncertainty, and team averages can be reproduced from squad membership.
+
+Steps 76-98: [personnel/style/rating contracts](../docs/personnel-ratings.md) and
+[acceptance evidence with explicit real-data gaps](../reports/milestone4-verification.md).
+Initial rating and style methods are transparent heuristics; their predictive
+contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 5: Tactical and condition-aware predictions
 
@@ -248,33 +259,33 @@ events preserve versions, snapshots, and original probabilities.
 173. [x] Build the player valuation view with dates and confidence.
 174. [x] Add competition-enablement settings with provider-coverage limits.
 175. [x] Add historical-range settings.
-176. [x] Add refresh-preference settings.
-177. [x] Add competition, season, club, manager-tenure, date-range, and condition filters.
-178. [x] Display known kickoff times in the user's timezone.
-179. [x] Flag date-only fixtures.
-180. [x] Display sources, freshness, confidence, and missing coverage.
-181. [x] Label forecasts, results, recommendations, and estimates distinctly.
-182. [x] Implement loading states.
-183. [x] Implement empty and sparse-data states.
-184. [x] Implement failed-request states.
-185. [x] Verify desktop workflows.
-186. [x] Verify mobile workflows.
+176. [ ] Add refresh-preference settings.
+177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
+178. [ ] Display known kickoff times in the user's timezone.
+179. [ ] Flag date-only fixtures.
+180. [ ] Display sources, freshness, confidence, and missing coverage.
+181. [ ] Label forecasts, results, recommendations, and estimates distinctly.
+182. [ ] Implement loading states.
+183. [ ] Implement empty and sparse-data states.
+184. [ ] Implement failed-request states.
+185. [ ] Verify desktop workflows.
+186. [ ] Verify mobile workflows.
 
 **Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.
 
 ## Milestone 9: Unified application and release readiness
 
-187. [x] Add the top-level application entry point.
-188. [x] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
-189. [x] Verify that each workflow stage can run independently.
-190. [x] Define the default workflow's execution order and dependency checks.
-191. [x] Make the default workflow respect caches, refresh settings, and trained-model availability.
-192. [x] Centralize application configuration.
-193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
-194. [x] Add structured logging.
-195. [x] Add incremental imports.
-196. [x] Add scheduled refreshes.
-197. [x] Make supported runs deterministic.
+187. [ ] Add the top-level application entry point.
+188. [ ] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
+189. [ ] Verify that each workflow stage can run independently.
+190. [ ] Define the default workflow's execution order and dependency checks.
+191. [ ] Make the default workflow respect caches, refresh settings, and trained-model availability.
+192. [ ] Centralize application configuration.
+193. [ ] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
+194. [ ] Add structured logging.
+195. [ ] Add incremental imports.
+196. [ ] Add scheduled refreshes.
+197. [ ] Make supported runs deterministic.
 198. [ ] Provide actionable failure messages.
 199. [ ] Estimate storage requirements before enabling extensive historical event-level imports.
 200. [ ] Estimate provider API costs before enabling extensive historical event-level imports.
