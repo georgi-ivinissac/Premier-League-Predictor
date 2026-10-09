@@ -66,3 +66,11 @@ recency and missing-data flags. Confidence combines minutes/900, samples/5,
 exponential recency decay (180 days), and attribute coverage, each capped at 1.
 This is an evidence heuristic, not a probability. `save_profile` stores a content
 addressed dated snapshot; revised evidence produces a new ID and preserves originals.
+
+`club_statistics` exports supply club profile inputs with consistent count definitions.
+Manager styles use only club observations falling within an unambiguous dated
+manager tenure. Possession is observed seconds divided by observed minutes*60;
+tempo, pressing, high-regain defensive-line proxy, transitions, width, buildup,
+and set pieces expose count-per-90 signals and per-attribute evidence denominators.
+They describe observed teams under a manager, not proven personal preferences.
+Absent metrics stay unavailable. Manager profiles include tenure revision references.

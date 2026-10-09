@@ -14,6 +14,7 @@ CAPABILITIES['squads'] = {'squad_membership'}
 CAPABILITIES['lineups'] = {'lineup'}
 CAPABILITIES['availability'] = {'availability'}
 CAPABILITIES['manager_tenures'] = {'manager_tenure'}
+CAPABILITIES['club_statistics'] = {'profile_input'}
 IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
 PARSER_VERSION = 'personnel-export-v1'
 
@@ -52,6 +53,8 @@ def import_export(store, path, raw_directory):
             if record.get('kind') not in IDENTITIES | CAPABILITIES[data_type]:
                 raise DataError('Record kind does not match export capability')
             kind, data = record['kind'], record['data']
+            if kind == 'profile_input' and data.get('subject_kind') != ('club' if data_type == 'club_statistics' else 'player'):
+                raise DataError('Statistic subject must match export capability')
             validate_personnel(store, kind, data)
             store.put(kind, data, provenance, first_known_at=record.get('first_known_at'),
                       event_at=data.get('effective_date') or data.get('effective_from'))
@@ -84,8 +87,10 @@ def validate_personnel(store, kind, data):
         canonical_json(metrics)
         if any(type(value) not in (int, float) or value < 0 for value in metrics.values()):
             raise DataError('Statistic values must be nonnegative finite numbers')
-        if data.get('subject_kind') != 'player':
-            raise DataError('Player-statistics export requires player subjects')
+        if data.get('subject_kind') not in ('player', 'club'):
+            raise DataError('Statistics require player or club subjects')
+        if data.get('subject_kind') == 'club' and data.get('subject_id') != data.get('club_id'):
+            raise DataError('Club statistic subject must match its club')
 
 
 def main():

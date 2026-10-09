@@ -192,3 +192,8 @@ Per-90 competition/era/position/definition peer percentiles require three subjec
 ## Step 84: Dated player styles
 
 Expose input and normalization revisions, heuristic confidence, recency and immutable content-addressed profile snapshots. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 85: Dated manager styles
+
+Attribute observed club statistics only within unambiguous eligible manager tenures; expose metric denominators and gaps. See docs/personnel-ratings.md. Relevant personnel tests pass.

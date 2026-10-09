@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import math
 
 from backend.canonical import stable_id
-from backend.historical import snapshots
+from backend.historical import snapshots, relations_as_of
 from backend.temporal import DataError, iso_date, utc_timestamp
 
 
@@ -140,3 +140,44 @@ def save_profile(store, profile):
               data_cutoff=profile['data_cutoff'], methodology_version=profile['methodology_version'],
               profile_json=profile), {'provider': 'derived', 'source': 'backend.profiles:' + METHODOLOGY})
     return identifier
+
+
+STYLE_METRICS = {'possession': 'possession_seconds', 'tempo': 'passes_completed',
+                 'pressing': 'pressures', 'defensive_line': 'high_regains',
+                 'transitions': 'transition_shots', 'width': 'wide_entries',
+                 'buildup': 'build_up_passes', 'set_pieces': 'set_piece_shots'}
+
+
+def observed_style(rows):
+    output = {}
+    for attribute, metric in STYLE_METRICS.items():
+        supported = [row['data'] for row in rows if metric in row['data']['metrics_json']]
+        if not supported:
+            continue
+        minutes = sum(row['minutes'] for row in supported)
+        count = sum(row['metrics_json'][metric] for row in supported)
+        divisor = minutes * 60 if attribute == 'possession' else minutes / 90
+        output[attribute] = dict(value=count / divisor, sample_size=len(supported), minutes=minutes,
+                                 basis='observed share' if attribute == 'possession' else 'observed count per 90')
+    return output
+
+
+def manager_profile(store, manager_id, effective_date, known_at, recorded_at=None):
+    day = iso_date(effective_date)
+    rows = eligible_inputs(store, day, known_at, recorded_at)
+    evidence, tenures = [], {}
+    for row in rows:
+        data = row['data']
+        if data['subject_kind'] != 'club':
+            continue
+        eligible = relations_as_of(store, 'manager_tenure', data['effective_date'], known_at, recorded_at,
+                                    club_id=data['club_id'], role='manager')
+        # Ambiguous simultaneous appointments cannot support attribution.
+        if len(eligible) == 1 and eligible[0]['data']['manager_id'] == manager_id:
+            evidence.append(row)
+            tenures[eligible[0]['entity_id']] = eligible[0]['version']
+    attributes = observed_style(evidence)
+    return dict(subject_kind='manager', subject_id=manager_id, effective_date=day,
+                data_cutoff=utc_timestamp(known_at), recorded_at=recorded_at, methodology_version=METHODOLOGY,
+                attributes=attributes, tenure_revisions=tenures,
+                flags=[] if attributes else ['manager_style_evidence_unavailable'], **evidence_summary(evidence, day))

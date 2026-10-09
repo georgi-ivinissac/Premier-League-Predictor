@@ -4,6 +4,7 @@ from backend.profiles import position_attributes
 from backend.profiles import tactical_roles
 from backend.profiles import fit_normalizer, normalized_attributes
 from backend.profiles import player_profile, save_profile
+from backend.profiles import manager_profile
 from tests import test_personnel as fixtures
 from backend.temporal import DataError
 
@@ -64,3 +65,20 @@ class DatedProfileTests(unittest.TestCase):
         self.known = '2023-03-01T00:00:00Z'
         self.put('profile_input', id='p2-0', metrics_json={'passes_completed': 10000})
         self.assertEqual(profile, player_profile(self.store, 'p2', '2023-02-01', '2023-02-01T00:00:00Z'))
+
+    def club_statistics(self):
+        self.put('manager_tenure', id='tenure', manager_id='manager', club_id='club',
+                 effective_from='2023-01-12')
+        for n in range(5):
+            self.put('profile_input', id=f'club-{n}', subject_kind='club', subject_id='club',
+                     club_id='club', competition_id='league', effective_date=f'2023-01-{10+n}',
+                     minutes=90, definition_version='v1', metrics_json=dict(pressures=90, possession_seconds=2700))
+
+    def test_manager_style_uses_only_supported_tenure_evidence(self):
+        self.club_statistics()
+        profile = manager_profile(self.store, 'manager', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(profile['sample_size'], 3)
+        self.assertEqual(profile['attributes']['possession']['value'], 0.5)
+        self.assertEqual(profile['attributes']['pressing']['value'], 90)
+        self.assertNotIn('width', profile['attributes'])
+        self.assertEqual(profile['tenure_revisions'], {'tenure': 1})
