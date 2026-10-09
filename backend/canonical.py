@@ -23,6 +23,8 @@ ENTITY_TABLES = {
     'rating': 'ratings', 'valuation': 'valuations', 'prediction': 'predictions',
     'event': 'events', 'fixture_schedule_change': 'fixture_schedule_changes',
     'alias': 'aliases', 'provider_mapping': 'provider_mappings',
+    'profile_input': 'profile_inputs', 'personnel_coverage': 'personnel_coverage',
+    'lineup': 'lineups', 'availability': 'availability', 'style_profile': 'style_profiles',
 }
 DATE_FIELDS = {'effective_from', 'effective_to', 'effective_date', 'birth_date',
                'founded_on', 'dissolved_on', 'scheduled_date', 'actual_date',

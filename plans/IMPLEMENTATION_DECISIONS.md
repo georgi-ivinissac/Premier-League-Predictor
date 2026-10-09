@@ -147,3 +147,58 @@ Two complete rolling evaluations and full metrics reproduce across five leagues:
 ## Step 75: Future-information leakage audit
 
 All five real-source evidence audits pass; five adversarial leakage tests enforce dates, UTC clocks, known/recorded revisions, and transform boundaries. Forecast saving requires audit, ineligible live targets are rejected, and revision links are queryable. Full suite passes 135 tests with pinned tzdata. README, plan, milestone checklist, contracts, canonical/feature docs, and measured verification report are updated. See [baseline contracts](../docs/results-baselines.md).
+
+
+## Step 76: Dated player-statistics imports
+
+Local rights-confirmed exports retain raw hashes, atomic revisions and scoped coverage. No real detailed feed is enabled. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 77: Dated squad imports
+
+Canonical registrations preserve exclusive end dates and explicit completeness. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 78: Dated lineups
+
+Validate eleven distinct known identities, fixture date and club participation; preserve likely and confirmed status. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 79: Dated injuries and suspensions
+
+Availability retains effective intervals and conservative publication cutoffs. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 80: Dated manager tenures
+
+Import exact tenure intervals with explicit scoped coverage; appointments do not imply style evidence. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 81: Position-aware attributes
+
+Version explicit position weights and count definitions; reject unknown positions. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 82: Tactical roles
+
+Role scores require every component and position support; label them inferred. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 83: Dated peer normalization
+
+Per-90 competition/era/position/definition peer percentiles require three subjects and dated opposition factors. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 84: Dated player styles
+
+Expose input and normalization revisions, heuristic confidence, recency and immutable content-addressed profile snapshots. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 85: Dated manager styles
+
+Attribute observed club statistics only within unambiguous eligible manager tenures; expose metric denominators and gaps. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 86: Evolving team styles
+
+Reset evidence by current tenure; retain dated squad and formation references; expose independently runnable profile CLI. See docs/personnel-ratings.md. Relevant personnel tests pass.

@@ -126,17 +126,17 @@ events preserve versions, snapshots, and original probabilities.
 
 **Status: pending; next step is 76.**
 
-76. [ ] Import available player statistics with dated coverage.
-77. [ ] Import available squad membership with dated coverage.
-78. [ ] Import available lineups with dated coverage.
-79. [ ] Import available injuries and suspensions with dated coverage.
-80. [ ] Import available manager tenures with dated coverage.
-81. [ ] Define position-aware player attributes.
-82. [ ] Define tactical roles.
-83. [ ] Normalize profile inputs for competition, era, minutes, and opposition strength.
-84. [ ] Build dated player style profiles with evidence, sample size, recency, and confidence.
-85. [ ] Build dated manager style profiles with evidence, sample size, recency, and confidence.
-86. [ ] Build evolving team style profiles with evidence, sample size, recency, and confidence.
+76. [x] Import available player statistics with dated coverage.
+77. [x] Import available squad membership with dated coverage.
+78. [x] Import available lineups with dated coverage.
+79. [x] Import available injuries and suspensions with dated coverage.
+80. [x] Import available manager tenures with dated coverage.
+81. [x] Define position-aware player attributes.
+82. [x] Define tactical roles.
+83. [x] Normalize profile inputs for competition, era, minutes, and opposition strength.
+84. [x] Build dated player style profiles with evidence, sample size, recency, and confidence.
+85. [x] Build dated manager style profiles with evidence, sample size, recency, and confidence.
+86. [x] Build evolving team style profiles with evidence, sample size, recency, and confidence.
 87. [ ] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
 88. [ ] Version player ratings by effective date and methodology.
 89. [ ] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
@@ -248,17 +248,17 @@ events preserve versions, snapshots, and original probabilities.
 173. [x] Build the player valuation view with dates and confidence.
 174. [x] Add competition-enablement settings with provider-coverage limits.
 175. [x] Add historical-range settings.
-176. [ ] Add refresh-preference settings.
-177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
-178. [ ] Display known kickoff times in the user's timezone.
-179. [ ] Flag date-only fixtures.
-180. [ ] Display sources, freshness, confidence, and missing coverage.
-181. [ ] Label forecasts, results, recommendations, and estimates distinctly.
-182. [ ] Implement loading states.
-183. [ ] Implement empty and sparse-data states.
-184. [ ] Implement failed-request states.
-185. [ ] Verify desktop workflows.
-186. [ ] Verify mobile workflows.
+176. [x] Add refresh-preference settings.
+177. [x] Add competition, season, club, manager-tenure, date-range, and condition filters.
+178. [x] Display known kickoff times in the user's timezone.
+179. [x] Flag date-only fixtures.
+180. [x] Display sources, freshness, confidence, and missing coverage.
+181. [x] Label forecasts, results, recommendations, and estimates distinctly.
+182. [x] Implement loading states.
+183. [x] Implement empty and sparse-data states.
+184. [x] Implement failed-request states.
+185. [x] Verify desktop workflows.
+186. [x] Verify mobile workflows.
 
 **Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.
 
