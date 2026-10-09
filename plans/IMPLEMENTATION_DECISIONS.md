@@ -162,3 +162,8 @@ Canonical registrations preserve exclusive end dates and explicit completeness. 
 ## Step 78: Dated lineups
 
 Validate eleven distinct known identities, fixture date and club participation; preserve likely and confirmed status. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 79: Dated injuries and suspensions
+
+Availability retains effective intervals and conservative publication cutoffs. See docs/personnel-ratings.md. Relevant personnel tests pass.

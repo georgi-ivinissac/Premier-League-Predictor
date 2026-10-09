@@ -7,6 +7,7 @@ from backend.canonical import CanonicalStore
 from backend.personnel_import import import_export
 from backend.personnel_import import validate_personnel
 from backend.temporal import DataError
+from backend.historical import relations_as_of
 
 
 PROVENANCE = {'provider': 'test', 'source': 'synthetic:milestone4'}
@@ -83,6 +84,16 @@ class PersonnelTests(unittest.TestCase):
             validate_personnel(self.store, 'lineup', dict(data, player_ids_json=['p1'] * 11))
         with self.assertRaises(DataError):
             validate_personnel(self.store, 'lineup', dict(data, club_id='other'))
+
+    def test_injury_and_suspension_dates_and_information_cutoff(self):
+        for reason, player in [('injury', 'p1'), ('suspension', 'p2')]:
+            self.export('availability', [dict(kind='availability', data=dict(id=reason,
+                        player_id=player, club_id='club', reason=reason,
+                        effective_from='2023-02-01', effective_to='2023-02-10'))])
+        self.assertEqual(len(relations_as_of(self.store, 'availability', '2023-02-09')), 2)
+        self.assertEqual(relations_as_of(self.store, 'availability', '2023-02-10'), [])
+        self.assertEqual(relations_as_of(self.store, 'availability', '2023-02-01',
+                         known_at='2023-01-31T00:00:00Z'), [])
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ from backend.temporal import DataError
 CAPABILITIES = {'player_statistics': {'profile_input'}}
 CAPABILITIES['squads'] = {'squad_membership'}
 CAPABILITIES['lineups'] = {'lineup'}
+CAPABILITIES['availability'] = {'availability'}
 IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
 PARSER_VERSION = 'personnel-export-v1'
 

@@ -129,7 +129,7 @@ events preserve versions, snapshots, and original probabilities.
 76. [x] Import available player statistics with dated coverage.
 77. [x] Import available squad membership with dated coverage.
 78. [x] Import available lineups with dated coverage.
-79. [ ] Import available injuries and suspensions with dated coverage.
+79. [x] Import available injuries and suspensions with dated coverage.
 80. [ ] Import available manager tenures with dated coverage.
 81. [ ] Define position-aware player attributes.
 82. [ ] Define tactical roles.
@@ -251,7 +251,7 @@ events preserve versions, snapshots, and original probabilities.
 176. [x] Add refresh-preference settings.
 177. [x] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [x] Display known kickoff times in the user's timezone.
-179. [ ] Flag date-only fixtures.
+179. [x] Flag date-only fixtures.
 180. [ ] Display sources, freshness, confidence, and missing coverage.
 181. [ ] Label forecasts, results, recommendations, and estimates distinctly.
 182. [ ] Implement loading states.

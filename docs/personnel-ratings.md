@@ -31,3 +31,6 @@ declarations must include absent members as well as observed players.
 `lineups` exports distinguish likely and confirmed starting XIs. Exactly eleven
 distinct known players and a participating club are required; the date must match
 the fixture. Announcement time belongs in `first_known_at`.
+
+`availability` exports contain injury, suspension or available intervals. An absent
+injury row does not establish fitness without complete club/date coverage.
