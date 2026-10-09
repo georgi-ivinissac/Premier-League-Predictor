@@ -90,3 +90,15 @@ class Registry:
                              dict(columns=sorted(columns),groups=GROUPS,
                                   source_sha256=hashlib.sha256(source).hexdigest(),
                                   missing_policy='null values plus explicit numeric indicators'))
+
+    def register_personnel_methods(self):
+        from backend import profiles, ratings
+        profile=self.register('profile','personnel-style',profiles.METHODOLOGY,
+                             dict(attributes=profiles.ATTRIBUTES,positions=profiles.POSITION_WEIGHTS,
+                                  style_metrics=profiles.STYLE_METRICS,
+                                  source_sha256=hashlib.sha256(Path(profiles.__file__).read_bytes()).hexdigest()))
+        rating=self.register('rating','sporting-ratings',ratings.METHODOLOGY,
+                            dict(min_minutes=ratings.MIN_MINUTES,min_samples=ratings.MIN_SAMPLES,
+                                 fallback='prior-180d-confidence-decay-v1',team_mean='unweighted arithmetic mean',
+                                 source_sha256=hashlib.sha256(Path(ratings.__file__).read_bytes()).hexdigest()))
+        return dict(profile=profile,rating=rating)

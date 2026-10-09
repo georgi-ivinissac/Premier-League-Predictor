@@ -72,3 +72,5 @@ The target is always the regular-time home/draw/away result.
 - Step 129: Model registry preserves immutable metadata and content-verified fitted artifacts. Validation: `test_registry.py` passes.
 
 - Step 130: Feature registry versions freeze columns groups missing semantics and source hashes. Validation: `test_registry.py` passes.
+
+- Step 131: Profile and rating registries freeze methodology weights evidence thresholds and fallback versions. Validation: `test_registry.py` passes.

@@ -202,7 +202,7 @@ contribution and absolute cross-league quality are not yet validated.
 128. [x] Confirm selected model performance on the reserved final test period.
 129. [x] Maintain a versioned model registry.
 130. [x] Maintain a versioned feature registry.
-131. [ ] Maintain a versioned profile and rating registry.
+131. [x] Maintain a versioned profile and rating registry.
 132. [ ] Maintain a versioned evaluation dataset registry.
 133. [ ] Preserve forecast feature snapshots.
 134. [ ] Verify prediction settlement history.

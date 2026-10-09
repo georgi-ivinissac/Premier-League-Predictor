@@ -6,6 +6,10 @@ from backend.temporal import DataError
 
 
 class RegistryTests(unittest.TestCase):
+    def test_personnel_registry_preserves_method_versions(self):
+        ids=self.registry.register_personnel_methods()
+        self.assertEqual(self.registry.get(ids['profile'])['kind'],'profile')
+        self.assertEqual(self.registry.get(ids['rating'])['payload']['team_mean'],'unweighted arithmetic mean')
     def test_feature_registry_freezes_schema_and_source(self):
         a=self.registry.register_features(['results.ppg','results.ppg.missing'])
         b=self.registry.register_features(['results.gf'])
