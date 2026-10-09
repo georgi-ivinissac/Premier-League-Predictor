@@ -1,16 +1,16 @@
 """Auditable pre-match forecasts over canonical results and feature snapshots."""
 
 import argparse
-from datetime import date, timedelta
 import json
 from pathlib import Path
 
 from backend.baselines import FrequencyBaseline, PoissonBaseline, result_rows, training_rows
-from backend.canonical import CanonicalStore, canonical_json, stable_id
+from backend.canonical import CanonicalStore, stable_id
 from backend.config import DEFAULT_SETTINGS, load_config
 from backend.evaluation import TrainingTransform
 from backend.features import build_fixture_features
 from backend.metrics import validate_probabilities
+from backend.leakage import audit_forecast
 from backend.temporal import DataError, utc_timestamp
 
 VERSION = 'forecast-tracking-v1'
@@ -27,6 +27,9 @@ def create_forecast(store, fixture_id, forecast_at, *, model='poisson', retrospe
                                       retrospective=retrospective, recorded_at=recorded_at)
     known = None if retrospective else features['forecast_at']
     fixture = store.get('fixture', fixture_id, known_at=known, recorded_at=recorded_at)['data']
+    if fixture['status'] in ('cancelled', 'abandoned', 'in_progress') or (
+            fixture['status'] == 'completed' and not retrospective):
+        raise DataError('Target is no longer an eligible pre-match fixture')
     rows = result_rows(store, features['competition_id'], known_at=known, recorded_at=recorded_at)
     train = training_rows(rows, features['forecast_at'], retrospective=retrospective)
     if len(train) < min_train:
@@ -49,6 +52,7 @@ def create_forecast(store, fixture_id, forecast_at, *, model='poisson', retrospe
 
 
 def save_forecast(store, forecast):
+    audit_forecast(store, forecast)
     prediction = forecast['prediction']
     p = prediction['probabilities']
     validate_probabilities(p)

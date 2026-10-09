@@ -1,6 +1,6 @@
 # Football Predictor - Milestones
 
-Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-56 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
+Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-75 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -92,9 +92,15 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 72. [x] Record forecast revisions, postponements, voids, and result corrections as separate events.
 73. [x] Verify reproducible baseline forecasts across all five leagues.
 74. [x] Verify reproducible chronological baseline evaluations.
-75. [ ] Audit baseline features for future-information leakage.
+75. [x] Audit baseline features for future-information leakage.
 
 **Complete when:** repeatable results-only predictions are evaluated chronologically and remain auditable after results arrive. Together, milestones 1-3 deliver the plan's first concrete milestone.
+
+Steps 61–75: [baseline and tracking contracts](../docs/results-baselines.md) and
+[five-league verification, chronological measurements, and leakage audit](../reports/baseline-verification.md).
+Historical measurements explicitly reconstruct currently retained sources; original
+historical source availability remains unproven. Forecast records and lifecycle
+events preserve versions, snapshots, and original probabilities.
 
 ## Milestone 4: Playing styles, player ratings, and team averages
 
@@ -217,7 +223,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 172. [x] Build the player club-history view.
 173. [x] Build the player valuation view with dates and confidence.
 174. [x] Add competition-enablement settings with provider-coverage limits.
-175. [ ] Add historical-range settings.
+175. [x] Add historical-range settings.
 176. [ ] Add refresh-preference settings.
 177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [ ] Display known kickoff times in the user's timezone.

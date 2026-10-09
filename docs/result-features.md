@@ -37,3 +37,10 @@ Recent-opposition averages weight each opponent by its appearances in the club's
 Coverage counts and ratios include opponents lacking independent history. If any encounter is uncovered, aggregate recent-opposition means remain null rather than silently dropping weaker-covered opponents. Missing target-opponent history and short opponent windows have explicit flags. Profiles stay in the target competition across seasons: promoted clubs with no observed history there are not assigned invented cross-division strength. This is an uncalibrated results proxy, not a player/team rating or fitted strength model; competition weighting and evaluation remain later milestones.
 
 See [verification evidence](../reports/results-feature-verification.md) for tests and retained-data samples across the five initial leagues.
+
+Steps 61–75 use these snapshots in [auditable baseline forecasts](results-baselines.md).
+The frequency and Poisson estimators fit league results directly, while retaining
+the form/venue/goals/opposition snapshots as evidence. The completed
+[baseline verification](../reports/baseline-verification.md) includes chronological
+evaluation and a revision-aware leakage audit; richer feature-driven models remain
+later work.

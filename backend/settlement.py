@@ -9,14 +9,16 @@ from backend.canonical import CanonicalStore, stable_id
 from backend.config import DEFAULT_SETTINGS, load_config
 from backend.historical import snapshots
 from backend.metrics import evaluate
-from backend.temporal import DataError, utc_timestamp
+from backend.temporal import utc_timestamp
 
 VERSION = 'forecast-settlement-v1'
 
 
 def forecast_history(store, forecast_id, known_at=None):
     return sorted([r for r in snapshots(store, 'event', known_at=known_at)
-                   if r['data']['details_json'].get('forecast_id') == forecast_id],
+                   if forecast_id in (r['data']['details_json'].get('forecast_id'),
+                                      r['data']['details_json'].get('original_forecast_id'),
+                                      r['data']['details_json'].get('revised_forecast_id'))],
                   key=lambda r: (r['data']['occurred_at'],
                                  {'forecast_result_correction': 0, 'forecast_postponement': 1,
                                   'forecast_settlement': 2, 'forecast_void': 3}.get(r['data']['event_type'], 0),
@@ -47,6 +49,9 @@ def settle_forecasts(store, settled_at):
                 continue
             fixture = store.get('fixture', p['fixture_id'], known_at=at)
             result = results.get(p['fixture_id'])
+            if not fixture or p['forecast_at'] >= at:
+                pending.append(p['id'])
+                continue
             history = forecast_history(store, p['id'], known_at=at)
             previous_settlements = [e for e in history if e['data']['event_type'] == 'forecast_settlement']
             previous = previous_settlements[-1] if previous_settlements else None

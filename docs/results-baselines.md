@@ -143,3 +143,34 @@ history range with revision queries at each forecast time; insufficient historic
 knowledge produces skipped targets and null scores. Scores appear separately
 for each model and validation/test partition. See the published verification
 report for retained-data measurements and limitations.
+
+## Step 75: Leakage audit and remaining limits
+
+`python -m backend.audit_baselines` audits source revisions for each retained
+verification target and writes `data/output/baseline-leakage-audit.json`.
+`audit_forecast` independently walks all training and nested feature evidence,
+checks target kickoff/date, source competition and club IDs, played result
+association, event-day and UTC cutoffs, information and recording eligibility,
+and transform fitting boundary/dataset references. Saving a forecast requires
+this audit to pass. Future UTC kickoffs are excluded even when the source local
+date is earlier. Cancelled, abandoned, in-progress and already-completed targets
+cannot receive contemporary forecasts.
+
+Adversarial tests add same-day/future results, extreme later-known corrections,
+future UTC timestamps, and tampered evidence/transform boundaries. Contemporary
+forecasts and backtest training fits retain their original eligible revisions.
+Audit reconstruction explicitly flags that historical availability is unproven.
+
+Both baselines use only played score/outcome training counts. The form, venue,
+goal and opposition feature snapshots are preserved for audit, but their richer
+derived rates are not fitted predictors in these simple baselines. Identity
+transformation is intentional. Missing personnel/tactical data is not fabricated;
+advanced models, fitted calibration, registries, scheduling and frontend remain
+later milestones. Predictions and tracking target regular time only.
+
+Evaluation labels use the retained result revisions at the selected recording
+cutoff. Retrospective fixture schedules, identities and scores may contain later
+corrections. The audit proves temporal selection against those retained revisions,
+not the provider's unobserved original historical publications. Pin `--recorded-at`
+for reproduction across future imports. Lifecycle history includes revision links
+for both parent and revised forecasts; settlement requires a then-known fixture.

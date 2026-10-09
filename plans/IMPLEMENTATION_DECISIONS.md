@@ -143,3 +143,7 @@ Both full baseline forecasts reproduce exactly for retained targets in all five 
 ## Step 74: Chronological evaluation reproducibility
 
 Two complete rolling evaluations and full metrics reproduce across five leagues: 1438 fixtures, 539 validation, 899 test, no skips. Contemporary history-range test passes; hashes and measured scores are published. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 75: Future-information leakage audit
+
+All five real-source evidence audits pass; five adversarial leakage tests enforce dates, UTC clocks, known/recorded revisions, and transform boundaries. Forecast saving requires audit, ineligible live targets are rejected, and revision links are queryable. Full suite passes 135 tests with pinned tzdata. README, plan, milestone checklist, contracts, canonical/feature docs, and measured verification report are updated. See [baseline contracts](../docs/results-baselines.md).

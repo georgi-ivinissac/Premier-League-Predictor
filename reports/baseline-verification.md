@@ -1,10 +1,10 @@
-# Results baseline verification: steps 61–74
+# Results baseline verification: steps 61–75
 
 Validated October 9, 2026 against retained canonical data. Contracts: [results baselines](../docs/results-baselines.md).
 
 ## Automated checks
 
-The existing suite plus steps 61–72 passes 127 tests in the project virtual environment with pinned tzdata 2026.5. The additional verification test checks complete forecast replay and missing-target failure.
+The full suite passes **135 tests** in the project virtual environment with pinned tzdata 2026.5. Baseline, split/transform, metrics, forecast tracking, reproducibility, and leakage tests cover hand-calculated probabilities/scores, sparse fallbacks, immutable originals/events, pending/completed settlement, postponements, cancellation, corrections, revision links, information/recording boundaries, future results, and future UTC kickoffs. Run `python -m unittest discover -s tests -v` after activating the documented environment.
 
 ## Five-league forecast replay
 
@@ -67,3 +67,19 @@ Evaluation SHA-256 hashes:
 - ita-serie-a: `14b2446f9c594df9c6048d4a14e5662d6a57d7b0c3b54d4f1f8154fa7bfe0f5a`; complete summary `4dd18025ecbf94bacb07f7550bc913fb8b4936a38f090120f93d10c04939f5e1`.
 
 Complete validation metrics, test goal RMSE, confusion matrices, reliability bin counts, and fit/dataset hashes are retained in ignored `data/derived/baselines/evaluation.json`. Sparse calibration groups remain explicit. Same-day results never enter training; source revision/availability limits still apply.
+
+## Future-information leakage audit
+
+Run `python -m backend.audit_baselines`. The audit independently resolves immutable fixture/result revisions from every training and nested feature reference, checking target/date/UTC boundaries, competition and club identities, result association, known/recorded timestamps where applicable, and training-transform boundaries. All five retained-data targets pass:
+
+| League | Unique evidence matches checked | Training matches | Passed |
+| --- | ---: | ---: | --- |
+| eng-premier-league | 8992 | 8992 | Yes |
+| ger-bundesliga | 4030 | 4030 | Yes |
+| esp-la-liga | 4254 | 4254 | Yes |
+| fra-ligue-one | 3375 | 3375 | Yes |
+| ita-serie-a | 3861 | 3861 | Yes |
+
+Adversarial contemporary tests show that same-day/future outcomes and extreme later-known score corrections do not change either baseline forecast; chronological training fits retain their original revisions. Injected future evidence and changed transform boundaries fail audit. A previous local match date cannot hide a kickoff after the UTC forecast cutoff. Forecast persistence runs the audit before saving.
+
+The real evidence has no verified actual UTC kickoffs, so timezone crossing behavior is established by synthetic tests; date-only real-data selection remains conservative. Retrospective audit success does not prove historical publication availability. Machine evidence is retained in ignored `data/output/baseline-leakage-audit.json`.
