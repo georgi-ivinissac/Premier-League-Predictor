@@ -96,3 +96,47 @@ def normalized_attributes(normalizer, subject_id, position):
         if estimates:
             output[attribute] = sum(estimates) / len(estimates)
     return output
+
+
+def evidence_summary(rows, day):
+    minutes = sum(row['data']['minutes'] for row in rows)
+    latest = max((row['data']['effective_date'] for row in rows), default=None)
+    age = (date.fromisoformat(day) - date.fromisoformat(latest)).days if latest else None
+    confidence = min(1, minutes / 900) * min(1, len(rows) / 5) * (math.exp(-age / 180) if age else 0)
+    return dict(sample_size=len(rows), minutes=minutes, latest_evidence_date=latest,
+                recency_days=age, confidence=confidence,
+                confidence_semantics='evidence-volume-and-recency heuristic; not a probability',
+                evidence=[dict(id=row['entity_id'], revision=row['version'], hash=row['content_hash']) for row in rows])
+
+
+def player_profile(store, player_id, effective_date, known_at, recorded_at=None):
+    day = iso_date(effective_date)
+    rows = eligible_inputs(store, day, known_at, recorded_at)
+    own = [row for row in rows if row['data']['subject_kind'] == 'player' and row['data']['subject_id'] == player_id]
+    player = store.get('player', player_id, known_at=known_at, recorded_at=recorded_at)
+    position = player['data']['position'] if player else None
+    normalizer = fit_normalizer([row for row in rows if row['data']['subject_kind'] == 'player'])
+    attributes = normalized_attributes(normalizer, player_id, position) if position in POSITION_WEIGHTS else {}
+    flags = []
+    if position not in POSITION_WEIGHTS:
+        flags.append('position_unavailable')
+    if not attributes:
+        flags.append('supported_peer_statistics_unavailable')
+    if any(row['data']['opposition_strength'] is None for row in own):
+        flags.append('opposition_unadjusted')
+    summary = evidence_summary(own, day)
+    summary['confidence'] *= len(attributes) / len(POSITION_WEIGHTS[position]) if position in POSITION_WEIGHTS else 0
+    return dict(subject_kind='player', subject_id=player_id, effective_date=day,
+                data_cutoff=utc_timestamp(known_at), recorded_at=recorded_at, methodology_version=METHODOLOGY,
+                position=position, attributes=attributes, roles=tactical_roles(attributes, position) if attributes else {},
+                attribute_basis='inferred peer percentiles from observed counts',
+                normalization=normalizer['id'], normalization_evidence=normalizer['evidence'], flags=flags, **summary)
+
+
+def save_profile(store, profile):
+    identifier = stable_id('profile', profile)
+    store.put('style_profile', dict(id=identifier, subject_kind=profile['subject_kind'],
+              subject_id=profile['subject_id'], effective_date=profile['effective_date'],
+              data_cutoff=profile['data_cutoff'], methodology_version=profile['methodology_version'],
+              profile_json=profile), {'provider': 'derived', 'source': 'backend.profiles:' + METHODOLOGY})
+    return identifier

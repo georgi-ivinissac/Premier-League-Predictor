@@ -3,6 +3,8 @@ import unittest
 from backend.profiles import position_attributes
 from backend.profiles import tactical_roles
 from backend.profiles import fit_normalizer, normalized_attributes
+from backend.profiles import player_profile, save_profile
+from tests import test_personnel as fixtures
 from backend.temporal import DataError
 
 
@@ -34,3 +36,31 @@ class ProfileDefinitionTests(unittest.TestCase):
                          row('c', 20, day='2013-01-01')]), 'b', 'CM'), {})
         adjusted = fit_normalizer([row('a', 10, strength=2), row('b', 20), row('c', 30)])
         self.assertAlmostEqual(normalized_attributes(adjusted, 'a', 'CM')['passing'], 100 / 3)
+
+
+class DatedProfileTests(unittest.TestCase):
+    setUp = fixtures.PersonnelTests.setUp
+    put = fixtures.PersonnelTests.put
+
+    def statistics(self):
+        for player, count in [('p1', 20), ('p2', 40), ('p3', 60)]:
+            for n in range(5):
+                self.put('profile_input', id=f'{player}-{n}', subject_kind='player', subject_id=player,
+                         club_id='club', competition_id='league', effective_date=f'2023-01-{10+n}',
+                         position='CM', minutes=90, definition_version='v1', opposition_strength=1,
+                         metrics_json=dict(passes_completed=count, chances_created=count / 10,
+                         progressive_actions=count / 5, pressures=count / 2))
+
+    def test_player_profile_evidence_dates_confidence_and_replay(self):
+        self.statistics()
+        profile = player_profile(self.store, 'p2', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(profile['sample_size'], 5)
+        self.assertEqual(profile['attributes']['passing'], 50)
+        self.assertGreater(profile['confidence'], 0)
+        self.assertEqual(save_profile(self.store, profile), save_profile(self.store, profile))
+        self.assertEqual(len(self.store.history('style_profile', save_profile(self.store, profile))), 1)
+        self.assertEqual(player_profile(self.store, 'p2', '2023-01-10',
+                         '2023-01-10T00:00:00Z')['sample_size'], 0)
+        self.known = '2023-03-01T00:00:00Z'
+        self.put('profile_input', id='p2-0', metrics_json={'passes_completed': 10000})
+        self.assertEqual(profile, player_profile(self.store, 'p2', '2023-02-01', '2023-02-01T00:00:00Z'))

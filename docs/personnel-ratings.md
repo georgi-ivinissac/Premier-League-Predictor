@@ -59,3 +59,10 @@ within their own peer groups; no unvalidated absolute league-strength ranking is
 claimed. Multi-cohort attributes average supported cohort percentiles equally.
 All normalization evidence and its hash are retained. Windows exclude the entire
 effective date, include only known/recorded revisions, and default to 365 days.
+
+`player_profile` requires an effective date and knowledge cutoff. It exposes input
+revisions/hashes, fitted peer evidence, position, roles, sample count, minutes,
+recency and missing-data flags. Confidence combines minutes/900, samples/5,
+exponential recency decay (180 days), and attribute coverage, each capped at 1.
+This is an evidence heuristic, not a probability. `save_profile` stores a content
+addressed dated snapshot; revised evidence produces a new ID and preserves originals.

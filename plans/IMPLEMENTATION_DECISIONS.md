@@ -187,3 +187,8 @@ Role scores require every component and position support; label them inferred. S
 ## Step 83: Dated peer normalization
 
 Per-90 competition/era/position/definition peer percentiles require three subjects and dated opposition factors. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 84: Dated player styles
+
+Expose input and normalization revisions, heuristic confidence, recency and immutable content-addressed profile snapshots. See docs/personnel-ratings.md. Relevant personnel tests pass.

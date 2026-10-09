@@ -134,7 +134,7 @@ events preserve versions, snapshots, and original probabilities.
 81. [x] Define position-aware player attributes.
 82. [x] Define tactical roles.
 83. [x] Normalize profile inputs for competition, era, minutes, and opposition strength.
-84. [ ] Build dated player style profiles with evidence, sample size, recency, and confidence.
+84. [x] Build dated player style profiles with evidence, sample size, recency, and confidence.
 85. [ ] Build dated manager style profiles with evidence, sample size, recency, and confidence.
 86. [ ] Build evolving team style profiles with evidence, sample size, recency, and confidence.
 87. [ ] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
@@ -256,7 +256,7 @@ events preserve versions, snapshots, and original probabilities.
 181. [x] Label forecasts, results, recommendations, and estimates distinctly.
 182. [x] Implement loading states.
 183. [x] Implement empty and sparse-data states.
-184. [ ] Implement failed-request states.
+184. [x] Implement failed-request states.
 185. [ ] Verify desktop workflows.
 186. [ ] Verify mobile workflows.
 
