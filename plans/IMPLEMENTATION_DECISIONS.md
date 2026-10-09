@@ -252,3 +252,8 @@ Adversarial transfer boundaries, later registration corrections, reserves and un
 ## Step 96: Rating reproducibility acceptance
 
 Complete payload replay, immutable snapshots, future isolation, five synthetic league cohorts and independent CLIs reproduce. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 97: Loan average acceptance
+
+Owner exclusion, borrower inclusion, exclusive loan return and later corrections preserve dated arithmetic means. See docs/personnel-ratings.md. Relevant personnel tests pass.

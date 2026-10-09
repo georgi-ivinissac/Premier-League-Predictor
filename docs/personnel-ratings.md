@@ -138,3 +138,7 @@ Reproducibility checks compare complete player/team payloads, snapshot replay,
 future-evidence isolation and five synthetic league cohorts. CLI checks exercise
 independent profile and rating stages against temporary SQLite databases. These
 prove implementation contracts; they do not establish real personnel coverage.
+
+Loan acceptance verifies owner exclusion, borrower inclusion, explicit first-team
+designation, arithmetic means on each side, exclusive return boundaries and later
+loan-record corrections without changing earlier queries.

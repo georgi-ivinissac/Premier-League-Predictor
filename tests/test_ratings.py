@@ -208,3 +208,28 @@ class RatingTests(unittest.TestCase):
         profiled = subprocess.run([sys.executable, '-m', 'backend.profiles', *common],
                                   capture_output=True, text=True, check=True)
         self.assertIn('team_style_evidence_unavailable', json.loads(profiled.stdout)['flags'])
+
+    def test_loan_inclusion_exclusion_return_and_later_correction_in_means(self):
+        self.registrations()
+        self.rating_records()
+        self.rating_records(day='2023-03-01')
+        self.store.register_loan('p1', 'club', 'borrower', '2023-02-01', '2023-03-01',
+                                fixtures.fixtures.PROVENANCE, first_known_at=self.known)
+        loan = stable_id('loan', 'p1', 'borrower', 'loan_in', '2023-02-01')
+        self.put('squad_membership', id=loan, first_team=True)
+        self.put('personnel_coverage', id='borrower-coverage', competition_id='league', club_id='borrower',
+                 data_type='squads', effective_from='2023-01-01', effective_to='2024-01-01',
+                 status='available', complete=1, fields_json=['first_team'])
+        cutoff = '2023-02-01T00:00:00Z'
+        owner = team_rating(self.store, 'club', '2023-02-01', cutoff)
+        borrower = team_rating(self.store, 'borrower', '2023-02-01', cutoff)
+        self.assertEqual(owner['full_squad']['value'], 65)
+        self.assertEqual(borrower['full_squad']['value'], 20)
+        self.assertEqual(borrower['squad']['player_ids'], ['p1'])
+        self.assertEqual(team_rating(self.store, 'club', '2023-03-01',
+                         '2023-03-01T00:00:00Z')['full_squad']['value'], 50)
+        self.assertIsNone(team_rating(self.store, 'borrower', '2023-03-01',
+                          '2023-03-01T00:00:00Z')['full_squad']['value'])
+        self.known = '2023-04-01T00:00:00Z'
+        self.put('squad_membership', id=loan, first_team=False)
+        self.assertEqual(borrower, team_rating(self.store, 'borrower', '2023-02-01', cutoff))
