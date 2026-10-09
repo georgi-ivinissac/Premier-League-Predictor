@@ -1,7 +1,7 @@
 """Dated sporting ratings and explicit arithmetic squad averages."""
 
 from backend.canonical import stable_id
-from backend.historical import snapshots
+from backend.historical import snapshots, relations_as_of
 from backend.profiles import player_profile, position_attributes, POSITION_WEIGHTS
 from backend.temporal import DataError, iso_date, utc_timestamp
 
@@ -45,3 +45,30 @@ def dated_rating(store, player_id, effective_date, known_at, recorded_at=None):
     if len(eligible) > 1:
         raise DataError('Ambiguous ratings for player/date/methodology')
     return eligible[0] if eligible else None
+
+
+def active_squad(store, club_id, effective_date, known_at, recorded_at=None):
+    day = iso_date(effective_date)
+    cutoff = utc_timestamp(known_at)
+    if cutoff[:10] > day:
+        raise DataError('Knowledge cutoff cannot follow squad date')
+    rows = relations_as_of(store, 'squad_membership', day, cutoff, recorded_at, club_id=club_id)
+    out = {row['data']['player_id'] for row in rows if row['data']['kind'] == 'loan_out'}
+    members = {}
+    flags = []
+    for row in rows:
+        data = row['data']
+        if data['kind'] == 'loan_out' or data['player_id'] in out:
+            continue
+        if data['first_team'] is None:
+            flags.append('first_team_designation_unknown')
+        if data['first_team'] == 1:
+            members.setdefault(data['player_id'], []).append(dict(id=row['entity_id'], revision=row['version']))
+    coverage = relations_as_of(store, 'personnel_coverage', day, cutoff, recorded_at,
+                               club_id=club_id, data_type='squads')
+    complete = bool(coverage) and all(row['data']['complete'] == 1 for row in coverage)
+    if not complete:
+        flags.append('squad_coverage_incomplete')
+    return dict(player_ids=sorted(members), registrations=members,
+                coverage=[dict(id=row['entity_id'], revision=row['version']) for row in coverage],
+                complete=complete and not flags, flags=sorted(set(flags)))

@@ -212,3 +212,8 @@ Weighted position percentiles require every component and minimum evidence; sepa
 ## Step 88: Versioned dated ratings
 
 Canonical revision history preserves player/date/method IDs; derived snapshots are observed when generated, never backdated. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 89: Active registered first teams
+
+Dated registrations deduplicate members, exclude loan-outs and require first-team designation plus scoped completeness. See docs/personnel-ratings.md. Relevant personnel tests pass.

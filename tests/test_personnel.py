@@ -29,8 +29,8 @@ class PersonnelTests(unittest.TestCase):
             self.put('player', id=player, name=player, position='CM')
         self.put('manager', id='manager', name='Manager')
 
-    def put(self, kind, **data):
-        return self.store.put(kind, data, PROVENANCE, first_known_at=self.known)
+    def put(self, entity_kind, **data):
+        return self.store.put(entity_kind, data, PROVENANCE, first_known_at=self.known)
 
     def export(self, data_type, records):
         value = dict(provider='test', source='synthetic:export', terms_reference='synthetic fixture',

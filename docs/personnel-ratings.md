@@ -95,3 +95,8 @@ none. New methods get distinct IDs. Derived outputs are observed when generated,
 never backdated to imply historical publication. Historical calculations can be
 recomputed from eligible source evidence; `dated_rating` selects only then-known
 outputs with an eligible input cutoff and exact effective date.
+
+`active_squad` resolves effective, then-known registrations; deduplicates players;
+includes explicitly first-team loan-ins; and removes loan-outs from the owner.
+Exclusive loan end dates restore owner membership. Unknown first-team designation
+or incomplete/missing scoped squad coverage prevents a complete full-squad claim.
