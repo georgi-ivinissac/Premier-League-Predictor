@@ -58,3 +58,18 @@ def manager_statistics(rows, *, manager_id, tenure_id=None, conditions=None):
     return dict(condition_statistics(attributed, club_id='subject', conditions=conditions),
                 manager_id=manager_id, tenure_id=tenure_id,
                 attribution='unique dated pre-match manager tenure only')
+
+
+def pooled_statistics(group, pool, prior_matches=20):
+    if type(prior_matches) is not int or prior_matches < 1:
+        raise DataError('Pooling prior must be a positive integer')
+    n = group['sample_size']
+    supported = pool['sample_size'] > 0
+    values = {}
+    for key in ('win_rate', 'points_per_game', 'goals_per_game'):
+        values[key] = ((n * (group[key] or 0) + prior_matches * pool[key]) / (n + prior_matches)
+                       if supported else group[key])
+    return dict(**values, sample_size=n, pool_sample_size=pool['sample_size'],
+                observed=group, pool=pool, prior_matches=prior_matches,
+                method='fixed pseudo-match shrinkage; intervals refer to observed samples',
+                flags=['pooled_sparse_group'] if n < prior_matches else [])

@@ -310,3 +310,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 117: Team condition statistics expose sample counts evidence and Wilson uncertainty. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 118: Manager statistics require explicit dated tenure attribution and club orientation. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. See `docs/tactical-analytics.md` for contracts and validation.

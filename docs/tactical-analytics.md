@@ -48,3 +48,5 @@ The target is always the regular-time home/draw/away result.
 - Step 117: Team condition statistics expose sample counts evidence and Wilson uncertainty. Validation: `test_conditions.py` passes.
 
 - Step 118: Manager statistics require explicit dated tenure attribution and club orientation. Validation: `test_conditions.py` passes.
+
+- Step 119: Sparse condition groups shrink toward supported history with explicit pooling evidence. Validation: `test_conditions.py` passes.

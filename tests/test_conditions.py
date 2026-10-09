@@ -1,9 +1,14 @@
 import unittest
-from backend.conditions import validate_context_weights, condition_statistics, manager_statistics
+from backend.conditions import validate_context_weights, condition_statistics, manager_statistics, pooled_statistics
 from backend.temporal import DataError
 
 
 class ConditionTests(unittest.TestCase):
+    def test_empty_group_pools_only_against_supported_history(self):
+        empty = condition_statistics([], club_id='a')
+        pool = condition_statistics(self.rows(), club_id='a')
+        self.assertEqual(pooled_statistics(empty, pool)['points_per_game'], pool['points_per_game'])
+        self.assertIsNone(pooled_statistics(empty, empty)['points_per_game'])
     def test_manager_statistics_are_oriented_and_tenure_bounded(self):
         rows = self.rows()
         rows[0]['managers'] = {'away':dict(manager_id='m', tenure_id='t')}
