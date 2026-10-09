@@ -93,3 +93,20 @@ class RatingTests(unittest.TestCase):
         result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')['full_squad']
         self.assertIsNone(result['value'])
         self.assertIn('squad_coverage_incomplete', result['flags'])
+
+    def test_starting_xi_has_explicit_membership_and_distinct_mean(self):
+        self.registrations()
+        self.rating_records()
+        data = fixtures.fixtures.PersonnelTests.lineup(self)
+        for player in data['player_ids_json']:
+            self.put('squad_membership', id='reg-' + player, player_id=player, club_id='club',
+                     kind='registration', first_team=True, effective_from='2023-01-01')
+            self.put('rating', id=stable_id('rating', player, '2023-02-01', METHODOLOGY), subject_kind='player',
+                     subject_id=player, effective_date='2023-02-01', value=90, confidence=0.8,
+                     methodology_version=METHODOLOGY, data_cutoff='2023-02-01T00:00:00Z')
+        self.put('lineup', **data)
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z', fixture_id='fixture')
+        self.assertEqual(result['starting_xi']['value'], 90)
+        self.assertEqual(result['starting_xi']['member_count'], 11)
+        self.assertEqual(result['starting_xi']['lineup_status'], 'confirmed')
+        self.assertAlmostEqual(result['full_squad']['value'], (150 + 990) / 14)

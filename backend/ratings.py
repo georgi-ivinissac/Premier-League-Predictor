@@ -127,10 +127,31 @@ def arithmetic_average(members, complete=True, flags=None):
                 aggregation='unweighted arithmetic mean')
 
 
-def team_rating(store, club_id, effective_date, known_at, recorded_at=None):
+def starting_xi_average(store, club_id, day, known_at, squad, fixture_id=None, recorded_at=None):
+    if fixture_id is None:
+        return arithmetic_average([], False, ['fixture_not_selected'])
+    lineups = [row for row in snapshots(store, 'lineup', known_at, recorded_at,
+               club_id=club_id, fixture_id=fixture_id) if row['data']['effective_date'] == day]
+    confirmed = [row for row in lineups if row['data']['status'] == 'confirmed']
+    chosen = confirmed or [row for row in lineups if row['data']['status'] == 'likely']
+    if len(chosen) != 1:
+        return arithmetic_average([], False, ['lineup_unavailable_or_ambiguous'])
+    lineup = chosen[0]
+    players = lineup['data']['player_ids_json']
+    valid = (isinstance(players, list) and len(players) == 11 and len(set(players)) == 11
+             and set(players) <= set(squad['player_ids']))
+    members = [resolve_rating(store, player, day, known_at, recorded_at) for player in sorted(set(players))]
+    result = arithmetic_average(members, valid, [] if valid else ['lineup_membership_invalid'])
+    result.update(lineup_id=lineup['entity_id'], revision=lineup['version'],
+                  lineup_status=lineup['data']['status'], fixture_id=fixture_id)
+    return result
+
+
+def team_rating(store, club_id, effective_date, known_at, recorded_at=None, fixture_id=None):
     day = iso_date(effective_date)
     squad = active_squad(store, club_id, day, known_at, recorded_at)
     members = [resolve_rating(store, player, day, known_at, recorded_at) for player in squad['player_ids']]
     return dict(club_id=club_id, effective_date=day, data_cutoff=utc_timestamp(known_at),
                 methodology_version=METHODOLOGY, squad=squad,
-                full_squad=arithmetic_average(members, squad['complete'], squad['flags']))
+                full_squad=arithmetic_average(members, squad['complete'], squad['flags']),
+                starting_xi=starting_xi_average(store, club_id, day, known_at, squad, fixture_id, recorded_at))

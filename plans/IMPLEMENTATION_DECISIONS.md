@@ -232,3 +232,8 @@ Carry eligible same-method priors up to 180 days with halved decaying confidence
 ## Step 92: Unavailable full averages
 
 Missing supported ratings retain all members and expose reasons; partial coverage never produces a primary full-squad average. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 93: Separate starting-XI mean
+
+Require explicit fixture and eligible eleven-player registered lineup; distinguish likely and confirmed without replacing primary mean. See docs/personnel-ratings.md. Relevant personnel tests pass.

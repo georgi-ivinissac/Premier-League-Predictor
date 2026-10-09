@@ -114,3 +114,9 @@ age and fallback version. No default positional or league average is invented.
 Unavailable means list every unrated player, preserve the full denominator/member
 list, and expose `unrated_players_without_supported_fallback`. Even fully rated
 observed players cannot establish a full mean when squad coverage is partial.
+
+Starting-XI means require an explicitly selected fixture and one eligible lineup
+on the rating date. Confirmed lineups take priority over likely ones, and status
+remains visible. Eleven distinct active registered first-team players are required;
+invalid or ambiguous membership is unavailable. The XI mean remains separate from
+the full-squad mean and exposes its own member list and lineup revision.
