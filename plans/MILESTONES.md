@@ -144,7 +144,7 @@ events preserve versions, snapshots, and original probabilities.
 91. [x] Define supported fallback estimates for unrated players with explicit confidence.
 92. [x] Mark the full-squad average unavailable when an unrated player has no supported fallback.
 93. [x] Calculate a separate starting-XI average with explicit membership.
-94. [ ] Calculate a separate available-squad average with explicit membership.
+94. [x] Calculate a separate available-squad average with explicit membership.
 95. [ ] Test historical squad membership used in ratings.
 96. [ ] Test reproducibility of player and team ratings.
 97. [ ] Test loan inclusion and exclusion in team averages.
@@ -271,7 +271,7 @@ events preserve versions, snapshots, and original probabilities.
 191. [x] Make the default workflow respect caches, refresh settings, and trained-model availability.
 192. [x] Centralize application configuration.
 193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
-194. [ ] Add structured logging.
+194. [x] Add structured logging.
 195. [ ] Add incremental imports.
 196. [ ] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.

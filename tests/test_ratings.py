@@ -110,3 +110,18 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(result['starting_xi']['member_count'], 11)
         self.assertEqual(result['starting_xi']['lineup_status'], 'confirmed')
         self.assertAlmostEqual(result['full_squad']['value'], (150 + 990) / 14)
+
+    def test_available_squad_requires_coverage_and_excludes_known_absences(self):
+        self.registrations()
+        self.rating_records()
+        self.put('availability', id='injury', player_id='p1', club_id='club', reason='injury',
+                 effective_from='2023-01-20', effective_to='2023-02-10')
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertIsNone(result['available_squad']['value'])
+        self.put('personnel_coverage', id='fitness', competition_id='league', club_id='club',
+                 data_type='availability', effective_from='2023-01-01', effective_to='2024-01-01',
+                 status='available', complete=1, fields_json=['injury', 'suspension'])
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(result['available_squad']['value'], 65)
+        self.assertEqual(result['available_squad']['excluded_player_ids'], ['p1'])
+        self.assertEqual(result['full_squad']['value'], 50)

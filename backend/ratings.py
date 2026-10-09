@@ -147,6 +147,26 @@ def starting_xi_average(store, club_id, day, known_at, squad, fixture_id=None, r
     return result
 
 
+def available_squad_average(store, club_id, day, known_at, squad, recorded_at=None):
+    coverage = relations_as_of(store, 'personnel_coverage', day, known_at, recorded_at,
+                               club_id=club_id, data_type='availability')
+    complete = squad['complete'] and bool(coverage) and all(row['data']['complete'] == 1 for row in coverage)
+    states = relations_as_of(store, 'availability', day, known_at, recorded_at, club_id=club_id)
+    excluded = {row['data']['player_id'] for row in states if row['data']['reason'] in ('injury', 'suspension')}
+    fit = {row['data']['player_id'] for row in states if row['data']['reason'] == 'available'}
+    flags = [] if complete else ['availability_or_squad_coverage_incomplete']
+    if fit & excluded:
+        complete = False
+        flags.append('availability_conflicting')
+    members = [resolve_rating(store, player, day, known_at, recorded_at)
+               for player in squad['player_ids'] if player not in excluded]
+    result = arithmetic_average(members, complete, flags)
+    result.update(excluded_player_ids=sorted(excluded & set(squad['player_ids'])),
+                  availability_revisions={row['entity_id']: row['version'] for row in states},
+                  coverage_revisions={row['entity_id']: row['version'] for row in coverage})
+    return result
+
+
 def team_rating(store, club_id, effective_date, known_at, recorded_at=None, fixture_id=None):
     day = iso_date(effective_date)
     squad = active_squad(store, club_id, day, known_at, recorded_at)
@@ -154,4 +174,43 @@ def team_rating(store, club_id, effective_date, known_at, recorded_at=None, fixt
     return dict(club_id=club_id, effective_date=day, data_cutoff=utc_timestamp(known_at),
                 methodology_version=METHODOLOGY, squad=squad,
                 full_squad=arithmetic_average(members, squad['complete'], squad['flags']),
-                starting_xi=starting_xi_average(store, club_id, day, known_at, squad, fixture_id, recorded_at))
+                starting_xi=starting_xi_average(store, club_id, day, known_at, squad, fixture_id, recorded_at),
+                available_squad=available_squad_average(store, club_id, day, known_at, squad, recorded_at))
+
+
+def save_team_rating(store, result):
+    identifier = stable_id('team-rating', result['club_id'], result['effective_date'], METHODOLOGY)
+    store.put('rating', dict(id=identifier, subject_kind='club', subject_id=result['club_id'],
+              effective_date=result['effective_date'], methodology_version=METHODOLOGY,
+              data_cutoff=result['data_cutoff'], value=result['full_squad']['value'],
+              confidence=result['full_squad']['confidence'], components_json=result),
+              {'provider': 'derived', 'source': 'backend.ratings:team:' + METHODOLOGY})
+    return identifier
+
+
+def main():
+    import argparse
+    import json
+    from backend.canonical import CanonicalStore
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    parser.add_argument('--kind', choices=['player', 'club'], required=True)
+    parser.add_argument('--subject', required=True)
+    parser.add_argument('--as-of', required=True)
+    parser.add_argument('--known-at', required=True)
+    parser.add_argument('--recorded-at')
+    parser.add_argument('--fixture')
+    parser.add_argument('--save', action='store_true')
+    args = parser.parse_args()
+    with CanonicalStore(args.database) as store:
+        if args.kind == 'player':
+            result = player_rating(store, args.subject, args.as_of, args.known_at, args.recorded_at)
+            identifier = save_rating(store, result) if args.save else None
+        else:
+            result = team_rating(store, args.subject, args.as_of, args.known_at, args.recorded_at, args.fixture)
+            identifier = save_team_rating(store, result) if args.save else None
+        print(json.dumps({'id': identifier, 'rating': result}, indent=2))
+
+
+if __name__ == '__main__':
+    main()

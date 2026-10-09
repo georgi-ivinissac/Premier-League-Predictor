@@ -237,3 +237,8 @@ Missing supported ratings retain all members and expose reasons; partial coverag
 ## Step 93: Separate starting-XI mean
 
 Require explicit fixture and eligible eleven-player registered lineup; distinguish likely and confirmed without replacing primary mean. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 94: Separate available-squad mean
+
+Require complete dated fitness coverage, exclude known injuries/suspensions, preserve primary mean; add rate CLI and team snapshots. See docs/personnel-ratings.md. Relevant personnel tests pass.

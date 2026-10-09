@@ -120,3 +120,12 @@ on the rating date. Confirmed lineups take priority over likely ones, and status
 remains visible. Eleven distinct active registered first-team players are required;
 invalid or ambiguous membership is unavailable. The XI mean remains separate from
 the full-squad mean and exposes its own member list and lineup revision.
+
+Available-squad means remove then-known injuries and suspensions and require
+complete scoped availability and squad coverage. Conflicting fit/unavailable
+states prevent a value. Output includes included/excluded IDs, state revisions,
+coverage revisions and a separate mean. The primary mean still includes absentees.
+Run `python -m backend.ratings --database DB --kind club --subject CLUB_ID --as-of
+YYYY-MM-DD --known-at OFFSET_TIMESTAMP --fixture FIXTURE_ID --save` (fixture and
+save are optional). `--kind player` calculates a player rating. Saved team rating
+components retain all separate means, members, coverage and source references.
