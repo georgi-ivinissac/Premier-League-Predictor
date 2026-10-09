@@ -157,3 +157,8 @@ Local rights-confirmed exports retain raw hashes, atomic revisions and scoped co
 ## Step 77: Dated squad imports
 
 Canonical registrations preserve exclusive end dates and explicit completeness. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 78: Dated lineups
+
+Validate eleven distinct known identities, fixture date and club participation; preserve likely and confirmed status. See docs/personnel-ratings.md. Relevant personnel tests pass.

@@ -27,3 +27,7 @@ remain missing, and unsupported definitions must not be treated as interchangeab
 `squads` exports use canonical `squad_membership` rows, with exact registration
 intervals, first-team status and registration/loan-in/loan-out kinds. Completeness
 declarations must include absent members as well as observed players.
+
+`lineups` exports distinguish likely and confirmed starting XIs. Exactly eleven
+distinct known players and a participating club are required; the date must match
+the fixture. Announcement time belongs in `first_known_at`.

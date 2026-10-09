@@ -5,6 +5,7 @@ from pathlib import Path
 
 from backend.canonical import CanonicalStore
 from backend.personnel_import import import_export
+from backend.personnel_import import validate_personnel
 from backend.temporal import DataError
 
 
@@ -63,6 +64,25 @@ class PersonnelTests(unittest.TestCase):
                     effective_from='2023-01-01', effective_to='2023-07-01'))])
         self.assertEqual(len(self.store.squad_at('club', '2023-06-30')), 1)
         self.assertEqual(self.store.squad_at('club', '2023-07-01'), [])
+
+    def lineup(self):
+        self.put('season', id='season', competition_id='league', start_year=2023, label='2023')
+        self.put('fixture', id='fixture', competition_id='league', season_id='season',
+                 home_club_id='club', away_club_id='borrower', status='scheduled', scheduled_date='2023-02-01')
+        players = [f'xi{i}' for i in range(11)]
+        for player in players:
+            self.put('player', id=player, name=player, position='CM')
+        return dict(id='xi', fixture_id='fixture', club_id='club', effective_date='2023-02-01',
+                    status='confirmed', formation='4-3-3', player_ids_json=players)
+
+    def test_lineup_import_and_consistency(self):
+        data = self.lineup()
+        self.export('lineups', [dict(kind='lineup', data=data)])
+        self.assertEqual(self.store.current('lineup', 'xi')['status'], 'confirmed')
+        with self.assertRaises(DataError):
+            validate_personnel(self.store, 'lineup', dict(data, player_ids_json=['p1'] * 11))
+        with self.assertRaises(DataError):
+            validate_personnel(self.store, 'lineup', dict(data, club_id='other'))
 
 
 if __name__ == '__main__':

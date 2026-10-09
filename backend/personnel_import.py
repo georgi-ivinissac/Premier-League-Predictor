@@ -11,6 +11,7 @@ from backend.temporal import DataError
 
 CAPABILITIES = {'player_statistics': {'profile_input'}}
 CAPABILITIES['squads'] = {'squad_membership'}
+CAPABILITIES['lineups'] = {'lineup'}
 IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
 PARSER_VERSION = 'personnel-export-v1'
 
@@ -63,6 +64,17 @@ def import_export(store, path, raw_directory):
 
 
 def validate_personnel(store, kind, data):
+    if kind == 'lineup':
+        players = data.get('player_ids_json')
+        if not isinstance(players, list) or len(players) != 11 or len(set(players)) != 11:
+            raise DataError('Starting lineups require eleven distinct player IDs')
+        if any(store.current('player', player) is None for player in players):
+            raise DataError('Lineup contains unknown players')
+        fixture = store.current('fixture', data.get('fixture_id'))
+        if not fixture or data.get('club_id') not in (fixture['home_club_id'], fixture['away_club_id']):
+            raise DataError('Lineup club must participate in the fixture')
+        if data.get('effective_date') != (fixture['actual_date'] or fixture['scheduled_date']):
+            raise DataError('Lineup date must match fixture date')
     if kind == 'profile_input':
         metrics = data.get('metrics_json')
         if not isinstance(metrics, dict) or not metrics:
