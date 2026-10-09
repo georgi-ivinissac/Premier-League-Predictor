@@ -109,3 +109,15 @@ actual outcome and metrics. Unknown, unplayed, awarded, future or incomplete
 fixtures remain pending. Stable event IDs make repeated settlement a no-op.
 Settlement never overwrites probabilities or snapshots. No scheduler is started;
 run this command after canonical imports publish new completed results.
+
+## Step 72: Lifecycle events
+
+Settlement also records then-known schedule revisions as `forecast_postponement`,
+cancelled/abandoned/awarded results as `forecast_void`, and new result revisions
+after settlement as `forecast_result_correction`, linking superseded settlement
+IDs. The corrected played result receives its own settlement. Withdrawn completed
+status voids previous settlement; later completion may settle again. These
+events and `forecast_revision` links are immutable, replay-safe canonical rows.
+`forecast_history` supports information cutoffs for inspecting prior states;
+the latest settlement or void defines current settlement state. Revisions remain
+separate predictions, and all saved predictions are tracked independently.

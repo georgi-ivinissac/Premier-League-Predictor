@@ -131,3 +131,7 @@ SQLite prohibits prediction updates/deletes; revisions save new IDs with parent 
 ## Step 71: Forecast settlement
 
 Then-known completed played results produce idempotent settlement events with regular-time metrics and source versions. Three forecast tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 72: Forecast lifecycle events
+
+Append immutable revision, postponement, void, correction, and settlement events without changing originals; historical state and replays are tested. Four forecast tests pass. See [baseline contracts](../docs/results-baselines.md).

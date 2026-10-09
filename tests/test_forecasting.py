@@ -2,7 +2,7 @@ import unittest
 
 from backend.forecasting import create_forecast, revise_forecast, save_forecast
 from backend.temporal import DataError, utc_timestamp
-from backend.settlement import settle_forecasts
+from backend.settlement import forecast_history, settle_forecasts
 import test_features
 
 
@@ -10,6 +10,32 @@ class ForecastTests(unittest.TestCase):
     setUp = test_features.FeatureTests.setUp
     put = test_features.FeatureTests.put
     game = test_features.FeatureTests.game
+
+    def test_postponement_void_and_result_corrections_are_separate_events(self):
+        self.game('past', '2023-09-01', 'a', 'b', 2, 1)
+        identifier = save_forecast(self.store, create_forecast(self.store, 'target',
+                                  '2023-09-15T10:00:00Z', min_train=1))
+        self.known = '2023-09-15T12:00:00Z'
+        self.put('fixture', id='target', status='postponed', scheduled_date='2023-09-16')
+        settle_forecasts(self.store, '2023-09-15T18:00:00Z')
+        self.known = '2023-09-16T18:00:00Z'
+        self.put('fixture', id='target', status='completed', actual_date='2023-09-16')
+        self.put('result', id='target:result', fixture_id='target', regular_home_goals=1, regular_away_goals=0)
+        settle_forecasts(self.store, '2023-09-16T19:00:00Z')
+        self.known = '2023-09-17T18:00:00Z'
+        self.put('result', id='target:result', regular_home_goals=0, regular_away_goals=2)
+        settle_forecasts(self.store, '2023-09-17T19:00:00Z')
+        self.known = '2023-09-18T18:00:00Z'
+        self.put('fixture', id='target', status='cancelled')
+        settle_forecasts(self.store, '2023-09-18T19:00:00Z')
+        history = forecast_history(self.store, identifier)
+        kinds = [e['data']['event_type'] for e in history]
+        self.assertEqual(kinds, ['forecast_postponement', 'forecast_settlement',
+                                'forecast_result_correction', 'forecast_settlement', 'forecast_void'])
+        self.assertEqual(len(forecast_history(self.store, identifier, '2023-09-16T20:00:00Z')), 2)
+        self.assertEqual(settle_forecasts(self.store, '2023-09-19T19:00:00Z')['created_events'], [])
+        with self.assertRaises(DataError):
+            self.put('event', id=history[0]['entity_id'], details_json={'changed': True})
 
     def test_completed_results_settle_once_and_never_mutate_forecasts(self):
         self.game('past', '2023-09-01', 'a', 'b', 2, 1)
