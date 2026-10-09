@@ -9,6 +9,56 @@ The target is always the regular-time home/draw/away result.
 
 ## Step contracts and validation
 
+## Limitations and interpretation
+
+No remote personnel, weather, pitch, or travel provider is enabled. Reviewed
+canonical observations are supported through `CanonicalStore.put`; missing real
+observations remain null. Travel records require origin/destination latitude and
+longitude, weather uses `weather-si-v1` (Celsius, metres/second, millimetres), and
+pitch uses `pitch-v1` (`quality_0_1`). All need first-known time, reviewed reliability,
+a validity interval covering the kickoff, and retained provenance. Unknown kickoff
+times cannot establish weather applicability precisely.
+
+Rest and congestion count imported completed commitments, so missing cups,
+friendlies, or continental fixtures can overstate rest and understate congestion.
+Competition weights remain one within each competition; cross-competition pooling
+and absolute cross-league strength assumptions are rejected. Cups, Europe,
+friendlies, and lower divisions are supported contexts with synthetic boundary
+tests; missing provider results prevent empirical accuracy claims for those groups.
+
+Profiles and sporting ratings are heuristic. Two supported tactical interactions
+are pressing versus buildup and transitions versus defensive line. Unsupported
+aerial comparisons remain unavailable. Style definitions must match. Real tactical
+and rating contributions cannot be established from the retained results-only data.
+
+Frozen train-only candidates are frequency, Poisson, logistic regression,
+histogram gradient boosting, and goal regressions with an inner chronological
+calibration holdout. These differ from the earlier daily-refit baseline experiment;
+compare candidates within the same experiment. Transform medians/scales and
+calibration parameters never fit on outer validation or test results. Hyperparameters
+are fixed in code. Model choice uses validation log loss, Brier, then stable name.
+Test results confirm that choice and never cause model retuning or replacement.
+Expected goals and calibrated outcome probabilities are separate outputs.
+
+Wilson win-rate intervals and paired loss standard errors are descriptive, with
+independence assumptions that do not capture match or club dependence. Sparse
+segments and calibration bins carry explicit warnings; drift is descriptive and
+does not establish causality. Unknown manager changes and division transitions
+remain their own segments. Missing rating dates break change chains; changes across
+methodologies are not compared. Historical standings inherit the audited rule
+scope and explicit gaps of the existing standings engine.
+
+Registry artifacts are local trusted Python objects. Only verified artifacts from
+the project registry are loaded; the JSON metadata and bytes retain content hashes.
+Persisted forecasts retain original probabilities, full context and numeric input
+snapshots, and registry references. Inclusive personnel information cutoffs are
+stored separately from the strict prior-day results boundary. Settlement and
+correction events retain exact immutable source revisions.
+
+Model APIs follow the official [linear model](https://scikit-learn.org/stable/modules/linear_model.html),
+[gradient boosting](https://scikit-learn.org/stable/modules/ensemble.html), and
+[calibration](https://scikit-learn.org/stable/modules/calibration.html) documentation.
+
 - Step 99: Comparable tactical style interactions preserve evidence and confidence. Validation: `test_contextual.py` passes.
 
 - Step 100: Dated individual ratings and distinct arithmetic squad means retain membership and uncertainty. Validation: `test_contextual.py` passes.
@@ -94,3 +144,5 @@ The target is always the regular-time home/draw/away result.
 - Step 140: Player and team rating reports compare eligible dated values within each methodology. Validation: `test_analytics.py` passes.
 
 - Step 141: Historical condition reports retain dated boundaries supported groups pooling and source limitations. Validation: `test_analytics.py` passes.
+
+- Step 142: Document model limitations unsupported coverage sparse estimates and chronological interpretation. Validation: `test_analytics.py` passes.

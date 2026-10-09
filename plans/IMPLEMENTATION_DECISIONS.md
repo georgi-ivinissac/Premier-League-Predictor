@@ -356,3 +356,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 140: Player and team rating reports compare eligible dated values within each methodology. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 141: Historical condition reports retain dated boundaries supported groups pooling and source limitations. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 142: Document model limitations unsupported coverage sparse estimates and chronological interpretation. See `docs/tactical-analytics.md` for contracts and validation.

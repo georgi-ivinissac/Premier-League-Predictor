@@ -213,7 +213,7 @@ contribution and absolute cross-league quality are not yet validated.
 139. [x] Report historical standings.
 140. [x] Report player and team rating changes.
 141. [x] Report statistics under supported historical conditions.
-142. [ ] Document model limitations and sparse samples.
+142. [x] Document model limitations and sparse samples.
 143. [ ] Document the measured contribution of each feature group.
 
 **Complete when:** reproducible reports explain model selection and performance, and every settled forecast can be traced to its original inputs and versions.
