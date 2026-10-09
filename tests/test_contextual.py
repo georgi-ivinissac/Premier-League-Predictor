@@ -1,7 +1,7 @@
 """Temporal boundaries and supported contextual evidence."""
 import unittest
 from tests import test_features
-from backend.contextual import build_context_features, tactical_matchup
+from backend.contextual import build_context_features, tactical_matchup, travel_distance
 
 
 class ContextTests(unittest.TestCase):
@@ -59,3 +59,15 @@ class ContextTests(unittest.TestCase):
         result = self.context()['clubs']['home']['congestion']
         self.assertEqual(result['7']['count'], 1)
         self.assertEqual(result['14']['count'], 2)
+
+    def test_travel_requires_reviewed_eligible_coordinates(self):
+        coords = dict(origin_lat=0, origin_lon=0, destination_lat=0, destination_lon=1)
+        self.assertAlmostEqual(travel_distance(coords), 111.195, places=3)
+        self.assertIsNone(travel_distance(dict(origin_lat=91)))
+        self.put('condition_observation', id='travel', fixture_id='target', club_id='a', category='travel',
+                 valid_from='2023-09-14T00:00:00Z', valid_until='2023-09-16T00:00:00Z',
+                 reliability='reviewed', metrics_json=coords, definition_version='coordinates-v1')
+        self.assertAlmostEqual(self.context()['clubs']['home']['travel']['distance_km'], 111.195, places=3)
+        self.known = '2023-09-15T11:00:00Z'
+        self.put('condition_observation', id='travel', metrics_json=dict(coords, destination_lon=100))
+        self.assertAlmostEqual(self.context()['clubs']['home']['travel']['distance_km'], 111.195, places=3)

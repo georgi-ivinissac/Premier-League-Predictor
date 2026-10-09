@@ -15,6 +15,7 @@ from backend.temporal import (DataError, event_timestamp, iso_date, normalize_ki
 
 SCHEMA_VERSION = 1
 ENTITY_TABLES = {
+    'condition_observation': 'condition_observations',
     'competition': 'competitions', 'season': 'seasons', 'club': 'clubs',
     'player': 'players', 'manager': 'managers', 'venue': 'venues',
     'fixture': 'fixtures', 'result': 'results', 'match_statistic': 'match_statistics',
@@ -30,7 +31,7 @@ DATE_FIELDS = {'effective_from', 'effective_to', 'effective_date', 'birth_date',
                'founded_on', 'dissolved_on', 'scheduled_date', 'actual_date',
                'occurred_date', 'old_date', 'new_date', 'exchange_rate_date'}
 TIMESTAMP_FIELDS = {'scheduled_utc', 'actual_utc', 'forecast_at', 'data_cutoff',
-                    'occurred_at', 'old_utc', 'new_utc'}
+                    'occurred_at', 'old_utc', 'new_utc', 'valid_from', 'valid_until'}
 BOOLEAN_FIELDS = {'neutral_site', 'first_team'}
 
 

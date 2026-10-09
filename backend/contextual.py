@@ -1,6 +1,7 @@
 """Revision-aware tactical and condition features at a pre-match cutoff."""
 
 from datetime import date, timedelta
+import math
 
 from backend.historical import matches_as_of, relations_as_of, snapshots
 from backend.profiles import team_profile
@@ -140,4 +141,30 @@ def congestion_features(store, result, fixture, competition, history, at, record
             coverage='observed imported fixtures') for window in (7, 14, 28)}
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features]
+def observation(store, fixture, category, at, recorded, club=None):
+    rows = [r for r in snapshots(store, 'condition_observation', at, recorded,
+                                fixture_id=fixture['id'], category=category, club_id=club)
+            if r['data']['reliability'] == 'reviewed' and
+            r['data']['valid_from'] <= (fixture['scheduled_utc'] or at) < r['data']['valid_until']]
+    return rows[0] if len(rows) == 1 else None
+
+
+def travel_distance(metrics):
+    coordinates = [metrics.get(k) for k in ('origin_lat', 'origin_lon', 'destination_lat', 'destination_lon')]
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in coordinates):
+        return None
+    if any(abs(v) > bound for v, bound in zip(coordinates, (90, 180, 90, 180))):
+        return None
+    lat1, lon1, lat2, lon2 = map(math.radians, coordinates)
+    a = math.sin((lat2-lat1)/2)**2 + math.cos(lat1)*math.cos(lat2)*math.sin((lon2-lon1)/2)**2
+    return 6371.0088 * 2 * math.asin(min(1, math.sqrt(a)))
+
+
+def travel_features(store, result, fixture, competition, history, at, recorded):
+    for block in result['clubs'].values():
+        row = observation(store, fixture, 'travel', at, recorded, block['club_id'])
+        block['travel'] = dict(distance_km=travel_distance(row['data']['metrics_json']) if row else None,
+                              evidence=row, basis='great-circle origin-to-venue estimate; not an itinerary')
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features]
