@@ -80,3 +80,8 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(self.context()['kickoff']['local_hour'], 16)
         self.put('fixture', id='target', scheduled_time=None)
         self.assertIsNone(self.context()['kickoff']['local_hour'])
+
+    def test_phase_does_not_infer_end_from_future_results(self):
+        self.assertIsNone(self.context()['season_phase']['fraction'])
+        self.put('season', id='league:2023', effective_from='2023-09-01', effective_to='2024-09-01', boundary_precision='exact')
+        self.assertAlmostEqual(self.context()['season_phase']['fraction'], 14 / 366)

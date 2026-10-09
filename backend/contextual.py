@@ -191,4 +191,16 @@ def kickoff_features(store, result, fixture, competition, history, at, recorded)
                             flags=[] if local else ['local_kickoff_unavailable'])
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features]
+def phase_features(store, result, fixture, competition, history, at, recorded):
+    season = store.get('season', fixture['season_id'], known_at=result['known_at'], recorded_at=recorded)
+    s = season['data'] if season else {}
+    phase = None
+    if s.get('boundary_precision') == 'exact' and s.get('effective_from') and s.get('effective_to'):
+        start, end, day = map(date.fromisoformat, (s['effective_from'], s['effective_to'], fixture['scheduled_date']))
+        if start <= day < end:
+            phase = (day-start).days / (end-start).days
+    result['season_phase'] = dict(fraction=phase, season=season,
+                                 flags=[] if phase is not None else ['exact_season_boundaries_unavailable'])
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features, travel_features, venue_features, kickoff_features, phase_features]

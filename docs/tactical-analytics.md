@@ -30,3 +30,5 @@ The target is always the regular-time home/draw/away result.
 - Step 108: Venue revisions and neutral-ground flags distinguish unknown from confirmed neutrality. Validation: `test_contextual.py` passes.
 
 - Step 109: Local kickoff uses a known UTC timestamp and venue timezone. Validation: `test_contextual.py` passes.
+
+- Step 110: Season phase requires exact season boundaries known at forecast time. Validation: `test_contextual.py` passes.

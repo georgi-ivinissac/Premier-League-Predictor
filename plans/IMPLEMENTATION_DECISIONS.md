@@ -292,3 +292,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 108: Venue revisions and neutral-ground flags distinguish unknown from confirmed neutrality. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 109: Local kickoff uses a known UTC timestamp and venue timezone. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 110: Season phase requires exact season boundaries known at forecast time. See `docs/tactical-analytics.md` for contracts and validation.
