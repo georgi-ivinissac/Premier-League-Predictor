@@ -29,3 +29,14 @@ class ContextTests(unittest.TestCase):
         availability = self.context()['clubs']['home']['availability']
         self.assertIsNone(availability['absence_count'])
         self.assertEqual(availability['known_absences'], 0)
+
+    def test_later_confirmed_lineup_cannot_replace_likely(self):
+        self.put('player', id='p', name='Player', position='ST')
+        self.put('lineup', id='xi', fixture_id='target', club_id='a', effective_date='2023-09-15',
+                 status='likely', player_ids_json=['p'])
+        early = self.context()['clubs']['home']['lineup']
+        self.known = '2023-09-15T14:00:00Z'
+        self.put('lineup', id='xi', status='confirmed')
+        self.assertEqual(self.context()['clubs']['home']['lineup'], early)
+        self.assertEqual(early['status'], 'likely')
+        self.assertFalse(early['valid'])

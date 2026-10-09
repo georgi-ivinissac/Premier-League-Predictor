@@ -276,3 +276,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 100: Dated individual ratings and distinct arithmetic squad means retain membership and uncertainty. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 101: Pre-forecast availability preserves dated absences and coverage gaps. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 102: Lineups distinguish likely and confirmed with first-known boundaries. See `docs/tactical-analytics.md` for contracts and validation.

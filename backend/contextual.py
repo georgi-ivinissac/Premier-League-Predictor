@@ -79,4 +79,17 @@ def availability_features(store, result, fixture, competition, history, at, reco
             states=states, flags=average['flags'])
 
 
-EXTRACTORS = [rating_features, availability_features]
+def lineup_features(store, result, fixture, competition, history, at, recorded):
+    for side, block in result['clubs'].items():
+        average = block['ratings']['starting_xi']
+        rows = [r for r in snapshots(store, 'lineup', at, recorded, club_id=block['club_id'], fixture_id=fixture['id'])
+                if r['data']['effective_date'] == at[:10]]
+        chosen = [r for r in rows if r['data']['status'] == 'confirmed'] or rows
+        block['lineup'] = dict(status=chosen[0]['data']['status'] if len(chosen) == 1 else 'unavailable',
+            player_ids=chosen[0]['data']['player_ids_json'] if len(chosen) == 1 else [],
+            evidence=chosen, average=average,
+            valid=len(chosen) == 1 and len(set(chosen[0]['data']['player_ids_json'])) == 11
+                  and set(chosen[0]['data']['player_ids_json']) <= set(block['ratings']['squad']['player_ids']))
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features]
