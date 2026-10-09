@@ -22,3 +22,5 @@ The target is always the regular-time home/draw/away result.
 - Step 104: Positional balance uses complete dated lineup identities and supported positions. Validation: `test_contextual.py` passes.
 
 - Step 105: Rest days include prior imported commitments across competitions. Validation: `test_contextual.py` passes.
+
+- Step 106: Congestion counts observed commitments over seven fourteen and twenty-eight days. Validation: `test_contextual.py` passes.

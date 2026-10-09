@@ -131,4 +131,13 @@ def rest_features(store, result, fixture, competition, history, at, recorded):
             coverage='observed imported fixtures; unimported commitments may reduce rest')
 
 
-EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features]
+def congestion_features(store, result, fixture, competition, history, at, recorded):
+    for block in result['clubs'].values():
+        games = [m['fixture'] for m in history if block['club_id'] in
+                 (m['fixture']['data']['home_club_id'], m['fixture']['data']['away_club_id'])]
+        block['congestion'] = {str(window): dict(count=sum(
+            0 < (date.fromisoformat(at[:10]) - date.fromisoformat(g['data']['actual_date'])).days <= window for g in games),
+            coverage='observed imported fixtures') for window in (7, 14, 28)}
+
+
+EXTRACTORS = [rating_features, availability_features, lineup_features, rotation_features, balance_features, rest_features, congestion_features]

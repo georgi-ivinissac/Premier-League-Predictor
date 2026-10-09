@@ -52,3 +52,10 @@ class ContextTests(unittest.TestCase):
         self.game('same', '2023-09-15', 'a', 'c', 9, 0)
         self.game('future', '2023-09-16', 'a', 'c', 9, 0)
         self.assertEqual(self.context()['clubs']['home']['rest']['calendar_days'], 5)
+
+    def test_congestion_window_boundaries(self):
+        self.game('inside', '2023-09-08', 'a', 'c', 1, 0)
+        self.game('outside', '2023-09-07', 'a', 'c', 1, 0)
+        result = self.context()['clubs']['home']['congestion']
+        self.assertEqual(result['7']['count'], 1)
+        self.assertEqual(result['14']['count'], 2)
