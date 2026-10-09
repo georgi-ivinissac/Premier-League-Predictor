@@ -114,10 +114,15 @@ def fallback_rating(store, player_id, effective_date, known_at, recorded_at=None
 def arithmetic_average(members, complete=True, flags=None):
     missing = [member['player_id'] for member in members if member['value'] is None]
     available = complete and bool(members) and not missing
+    flags = list(flags or [])
+    if missing:
+        flags.append('unrated_players_without_supported_fallback')
+    if not members:
+        flags.append('empty_membership')
     return dict(value=sum(member['value'] for member in members) / len(members) if available else None,
                 confidence=min(member['confidence'] or 0 for member in members) if available else 0,
                 status='available' if available else 'unavailable', member_count=len(members),
-                members=members, missing_player_ids=missing, flags=flags or [],
+                members=members, missing_player_ids=missing, flags=sorted(set(flags)),
                 estimated_player_ids=[member['player_id'] for member in members if member['estimate']],
                 aggregation='unweighted arithmetic mean')
 

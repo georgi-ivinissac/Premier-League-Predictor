@@ -142,7 +142,7 @@ events preserve versions, snapshots, and original probabilities.
 89. [x] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
 90. [x] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
 91. [x] Define supported fallback estimates for unrated players with explicit confidence.
-92. [ ] Mark the full-squad average unavailable when an unrated player has no supported fallback.
+92. [x] Mark the full-squad average unavailable when an unrated player has no supported fallback.
 93. [ ] Calculate a separate starting-XI average with explicit membership.
 94. [ ] Calculate a separate available-squad average with explicit membership.
 95. [ ] Test historical squad membership used in ratings.
@@ -269,7 +269,7 @@ events preserve versions, snapshots, and original probabilities.
 189. [x] Verify that each workflow stage can run independently.
 190. [x] Define the default workflow's execution order and dependency checks.
 191. [x] Make the default workflow respect caches, refresh settings, and trained-model availability.
-192. [ ] Centralize application configuration.
+192. [x] Centralize application configuration.
 193. [ ] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
 194. [ ] Add structured logging.
 195. [ ] Add incremental imports.

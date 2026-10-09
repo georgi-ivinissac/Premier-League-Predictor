@@ -110,3 +110,7 @@ Fallback v1 carries only a then-known rating from the same sporting methodology,
 at most 180 days old. Confidence is half the source confidence times exp(-age/180),
 and must remain at least 0.2. Every estimate exposes its source date, ID, revision,
 age and fallback version. No default positional or league average is invented.
+
+Unavailable means list every unrated player, preserve the full denominator/member
+list, and expose `unrated_players_without_supported_fallback`. Even fully rated
+observed players cannot establish a full mean when squad coverage is partial.

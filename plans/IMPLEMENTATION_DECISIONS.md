@@ -227,3 +227,8 @@ Every active first-team member has an explicit rating source; primary mean is un
 ## Step 91: Supported rating fallback
 
 Carry eligible same-method priors up to 180 days with halved decaying confidence and explicit estimate/source labels. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 92: Unavailable full averages
+
+Missing supported ratings retain all members and expose reasons; partial coverage never produces a primary full-squad average. See docs/personnel-ratings.md. Relevant personnel tests pass.

@@ -79,3 +79,17 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(result['estimated_player_ids'], ['p1', 'p2', 'p3'])
         self.assertLess(result['confidence'], 0.4)
         self.assertIsNone(fallback_rating(self.store, 'p1', '2024-02-01', '2024-02-01T00:00:00Z'))
+
+    def test_unrated_member_makes_full_mean_unavailable_without_omission(self):
+        self.registrations()
+        self.rating_records(values=(20, 50, None))
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')['full_squad']
+        self.assertIsNone(result['value'])
+        self.assertEqual(result['member_count'], 3)
+        self.assertEqual(result['missing_player_ids'], ['p3'])
+        self.assertIn('unrated_players_without_supported_fallback', result['flags'])
+        self.put('personnel_coverage', id='coverage', complete=0, status='partial')
+        self.rating_records()
+        result = team_rating(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')['full_squad']
+        self.assertIsNone(result['value'])
+        self.assertIn('squad_coverage_incomplete', result['flags'])
