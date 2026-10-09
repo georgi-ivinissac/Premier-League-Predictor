@@ -180,7 +180,7 @@ contribution and absolute cross-league quality are not yet validated.
 111. [x] Add reliable weather and pitch features where available before the forecast.
 112. [x] Enable domestic-cup prediction context.
 113. [x] Enable continental-competition prediction context.
-114. [ ] Enable friendly-match prediction context.
+114. [x] Enable friendly-match prediction context.
 115. [ ] Enable lower-division prediction context.
 116. [ ] Validate competition weighting and opposition-strength adjustments.
 117. [ ] Calculate condition-based team statistics with sample sizes and uncertainty.

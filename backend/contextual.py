@@ -10,7 +10,7 @@ from backend.ratings import team_rating
 from backend.temporal import DataError, utc_timestamp
 
 VERSION = 'context-features-v1'
-SUPPORTED_TYPES = {'league', 'domestic_cup', 'continental'}
+SUPPORTED_TYPES = {'league', 'domestic_cup', 'continental', 'friendly'}
 
 
 def tactical_matchup(home, away):
