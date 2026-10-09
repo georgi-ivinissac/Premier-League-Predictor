@@ -10,6 +10,15 @@ def forecasts(count=60):
 
 
 class AnalyticsTests(unittest.TestCase):
+    def test_historical_conditions_are_date_bounded_and_expose_pooling(self):
+        from backend.analytics import historical_conditions_report
+        rows=[dict(fixture_id='old',date='2023-01-01',home='a',away='b',home_goals=1,away_goals=0,conditions={'neutral':False}),
+              dict(fixture_id='future',date='2023-02-01',home='a',away='b',home_goals=0,away_goals=9,conditions={'neutral':False})]
+        data=dict(rows=rows,knowledge_mode='retrospective',dataset_id='dataset',flags=['retrospective_sources_not_contemporary_evidence'])
+        report=historical_conditions_report(data,'2023-01-02',club_id='a',conditions={'neutral':False})
+        self.assertEqual(report['estimate']['observed']['sample_size'],1)
+        self.assertEqual(report['estimate']['points_per_game'],3)
+        self.assertIn('pooled_sparse_group',report['estimate']['flags'])
     def test_rating_changes_do_not_bridge_missing_dates_or_methods(self):
         import tempfile
         from pathlib import Path

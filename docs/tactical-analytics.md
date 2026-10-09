@@ -92,3 +92,5 @@ The target is always the regular-time home/draw/away result.
 - Step 139: Historical standings analytics preserve existing dated rules knowledge cutoffs and gap flags. Validation: `test_standings.py` passes.
 
 - Step 140: Player and team rating reports compare eligible dated values within each methodology. Validation: `test_analytics.py` passes.
+
+- Step 141: Historical condition reports retain dated boundaries supported groups pooling and source limitations. Validation: `test_analytics.py` passes.

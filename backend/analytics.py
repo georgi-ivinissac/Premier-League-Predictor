@@ -95,3 +95,21 @@ def rating_changes(store,as_of,*,known_at=None,recorded_at=None):
     return dict(as_of=day,known_at=known_at,recorded_at=recorded_at,histories=histories,
                 flags=[] if histories else ['rating_history_unavailable'],
                 policy='same-methodology changes; unavailable dates break the change chain')
+
+
+def historical_conditions_report(data,through,*,club_id=None,manager_id=None,tenure_id=None,conditions=None):
+    from backend.conditions import condition_statistics,manager_statistics,pooled_statistics
+    from backend.temporal import iso_date
+    day=iso_date(through)
+    if (club_id is None)==(manager_id is None):
+        raise DataError('Select exactly one club or manager')
+    rows=[r for r in data['rows'] if r['date']<=day]
+    if club_id is not None:
+        group=condition_statistics(rows,club_id=club_id,conditions=conditions)
+        pool=condition_statistics(rows,club_id=club_id)
+    else:
+        group=manager_statistics(rows,manager_id=manager_id,tenure_id=tenure_id,conditions=conditions)
+        pool=manager_statistics(rows,manager_id=manager_id,tenure_id=tenure_id)
+    return dict(through=day,knowledge_mode=data['knowledge_mode'],dataset_id=data['dataset_id'],
+                estimate=pooled_statistics(group,pool),
+                flags=data.get('flags',[]),supported_conditions=sorted({k for r in rows for k,v in r.get('conditions',{}).items() if v is not None}))
