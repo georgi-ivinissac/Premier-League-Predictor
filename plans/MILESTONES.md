@@ -2,7 +2,22 @@
 
 Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, with one independently checkable action per step. Work through these milestones in order; mark a step complete only when its implementation and relevant validation are finished. Decisions for steps 1-75 are recorded in [IMPLEMENTATION_DECISIONS.md](IMPLEMENTATION_DECISIONS.md). Historical import evidence is published in [the verification report](../reports/verification.md), with [coverage](../reports/coverage.md) and [provider requirements](../docs/provider-audit.md). Steps 27-45 are documented in [canonical data contracts](../docs/canonical-data.md) and [canonical verification](../reports/canonical-verification.md). Steps 46-56 have [query and standings contracts](../docs/historical-standings.md) and [acceptance evidence](../reports/milestone2-verification.md).
 
+## Current progress
+
+Milestones 1-3 are complete (steps 1-75). The checklist currently marks
+**90 of 212 steps complete**, including the existing frontend entries 161-175.
+The merged results-only baseline work includes frequency and Poisson forecasts,
+chronological evaluation, immutable forecast tracking, settlement, and leakage
+audits. The full suite passes **135 tests**; five-league evaluations reproduce
+across **1,438 fixtures**. See [baseline verification](../reports/baseline-verification.md)
+for measured results and historical-source limitations.
+
+**Next: step 76**, importing available player statistics with dated coverage,
+begins milestone 4. Steps 76-160 and 176-212 remain pending.
+
 ## Milestone 1: Competition configuration and historical imports
+
+**Status: complete (steps 1-26).**
 
 1. [x] Decide whether to restore or replace the deleted dataset importer.
 2. [x] Decide whether to restore or replace the deleted standings script.
@@ -34,6 +49,8 @@ Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, 
 **Complete when:** all five initial leagues import successfully, a club's division changes are demonstrated, and coverage gaps are documented.
 
 ## Milestone 2: Canonical data, dated histories, and standings
+
+**Status: complete (steps 27-56).**
 
 27. [x] Define canonical competition and season schemas.
 28. [x] Define canonical club, player, manager, and venue schemas.
@@ -72,12 +89,15 @@ Implementation and rule scope: [historical standings](../docs/historical-standin
 
 ## Milestone 3: Results-only forecasts and initial tracking
 
+**Status: complete (steps 57-75).**
+
 57. [x] Build historical form features using only pre-match information.
 58. [x] Build home/away performance features.
 59. [x] Build historical goals features.
 60. [x] Build opposition-strength features.
 
 Steps 57–60: [results feature contracts](../docs/result-features.md) and [verification](../reports/results-feature-verification.md). Features enforce pre-match information/date cutoffs and expose sparse-history flags; historical source reconstruction requires explicit retrospective mode.
+
 61. [x] Implement the home/draw/away frequency baseline.
 62. [x] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
 63. [x] Define chronological train/validation/test splits.
@@ -103,6 +123,8 @@ historical source availability remains unproven. Forecast records and lifecycle
 events preserve versions, snapshots, and original probabilities.
 
 ## Milestone 4: Playing styles, player ratings, and team averages
+
+**Status: pending; next step is 76.**
 
 76. [ ] Import available player statistics with dated coverage.
 77. [ ] Import available squad membership with dated coverage.
@@ -205,6 +227,8 @@ events preserve versions, snapshots, and original probabilities.
 **Complete when:** club/manager views explain suitable players and feasible candidates, and player profiles show dated values or explicit evidence gaps.
 
 ## Milestone 8: API and responsive frontend
+
+**Status: partial; steps 161-175 are marked complete.**
 
 158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
 159. [ ] Implement the defined API endpoints.
