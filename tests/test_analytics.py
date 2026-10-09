@@ -1,5 +1,5 @@
 import unittest
-from backend.analytics import grouped_performance
+from backend.analytics import grouped_performance, rolling_performance
 
 
 def forecasts(count=60):
@@ -10,6 +10,12 @@ def forecasts(count=60):
 
 
 class AnalyticsTests(unittest.TestCase):
+    def test_rolling_metrics_use_complete_dates(self):
+        rows=forecasts(60)
+        report=rolling_performance(rows,5)
+        self.assertEqual(report['points'][-1]['through'],'2023-01-28')
+        self.assertGreaterEqual(report['points'][-1]['metrics']['sample_size'],5)
+        self.assertEqual(report['points'][0]['metrics']['sample_size'],3)
     def test_performance_segments_keep_unknown_and_sparse_groups(self):
         report=grouped_performance(forecasts(12))
         self.assertEqual(report['division_transition']['changed']['sample_size'],6)

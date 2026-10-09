@@ -82,3 +82,5 @@ The target is always the regular-time home/draw/away result.
 - Step 134: Settlement audits resolve immutable score revisions and independently reproduce metrics. Validation: `test_context_tracking.py` passes.
 
 - Step 135: Forecast and result revision audits preserve lineage original probabilities and settlement parents. Validation: `test_context_tracking.py` passes.
+
+- Step 136: Rolling model performance uses complete dates and exposes requested and actual sample sizes. Validation: `test_analytics.py` passes.

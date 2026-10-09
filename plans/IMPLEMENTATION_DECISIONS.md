@@ -344,3 +344,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 134: Settlement audits resolve immutable score revisions and independently reproduce metrics. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 135: Forecast and result revision audits preserve lineage original probabilities and settlement parents. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 136: Rolling model performance uses complete dates and exposes requested and actual sample sizes. See `docs/tactical-analytics.md` for contracts and validation.
