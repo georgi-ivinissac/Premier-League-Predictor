@@ -36,3 +36,5 @@ The target is always the regular-time home/draw/away result.
 - Step 111: Weather and pitch require reviewed timestamped observations valid at kickoff. Validation: `test_contextual.py` passes.
 
 - Step 112: Domestic cup context retains regular-time scores separately from extra periods. Validation: `test_contextual.py` passes.
+
+- Step 113: Continental competitions carry their own regular-time prediction context. Validation: `test_contextual.py` passes.

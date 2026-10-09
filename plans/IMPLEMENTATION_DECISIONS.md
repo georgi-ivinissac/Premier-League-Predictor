@@ -298,3 +298,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 111: Weather and pitch require reviewed timestamped observations valid at kickoff. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 112: Domestic cup context retains regular-time scores separately from extra periods. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 113: Continental competitions carry their own regular-time prediction context. See `docs/tactical-analytics.md` for contracts and validation.

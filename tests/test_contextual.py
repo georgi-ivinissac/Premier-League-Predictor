@@ -97,6 +97,10 @@ class ContextTests(unittest.TestCase):
         self.put('condition_observation', id='weather', metrics_json=dict(temperature_c=40))
         self.assertEqual(self.context()['environment']['weather'], early)
 
+    def test_continental_context_is_explicit(self):
+        self.put('competition', id='league', competition_type='continental', division=None)
+        self.assertEqual(self.context()['competition_context']['type'], 'continental')
+
     def test_domestic_cup_regular_time_context(self):
         self.put('competition', id='league', competition_type='domestic_cup', division=None)
         self.assertEqual(self.context()['competition_context']['type'], 'domestic_cup')
