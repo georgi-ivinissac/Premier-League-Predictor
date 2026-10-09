@@ -5,6 +5,7 @@ from backend.profiles import tactical_roles
 from backend.profiles import fit_normalizer, normalized_attributes
 from backend.profiles import player_profile, save_profile
 from backend.profiles import manager_profile
+from backend.profiles import team_profile
 from tests import test_personnel as fixtures
 from backend.temporal import DataError
 
@@ -82,3 +83,14 @@ class DatedProfileTests(unittest.TestCase):
         self.assertEqual(profile['attributes']['pressing']['value'], 90)
         self.assertNotIn('width', profile['attributes'])
         self.assertEqual(profile['tenure_revisions'], {'tenure': 1})
+
+    def test_team_style_evolves_at_manager_boundary(self):
+        self.club_statistics()
+        before = team_profile(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(before['sample_size'], 3)
+        self.put('manager_tenure', id='tenure', effective_to='2023-02-02')
+        self.put('manager', id='new', name='New')
+        self.put('manager_tenure', id='new-tenure', manager_id='new', club_id='club', effective_from='2023-02-02')
+        after = team_profile(self.store, 'club', '2023-02-03', '2023-02-03T00:00:00Z')
+        self.assertEqual(after['sample_size'], 0)
+        self.assertNotEqual(before['tenure_revisions'], after['tenure_revisions'])

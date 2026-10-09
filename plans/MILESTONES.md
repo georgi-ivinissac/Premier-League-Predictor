@@ -136,7 +136,7 @@ events preserve versions, snapshots, and original probabilities.
 83. [x] Normalize profile inputs for competition, era, minutes, and opposition strength.
 84. [x] Build dated player style profiles with evidence, sample size, recency, and confidence.
 85. [x] Build dated manager style profiles with evidence, sample size, recency, and confidence.
-86. [ ] Build evolving team style profiles with evidence, sample size, recency, and confidence.
+86. [x] Build evolving team style profiles with evidence, sample size, recency, and confidence.
 87. [ ] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
 88. [ ] Version player ratings by effective date and methodology.
 89. [ ] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
@@ -258,7 +258,7 @@ events preserve versions, snapshots, and original probabilities.
 183. [x] Implement empty and sparse-data states.
 184. [x] Implement failed-request states.
 185. [x] Verify desktop workflows.
-186. [ ] Verify mobile workflows.
+186. [x] Verify mobile workflows.
 
 **Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.
 

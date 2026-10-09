@@ -181,3 +181,56 @@ def manager_profile(store, manager_id, effective_date, known_at, recorded_at=Non
                 data_cutoff=utc_timestamp(known_at), recorded_at=recorded_at, methodology_version=METHODOLOGY,
                 attributes=attributes, tenure_revisions=tenures,
                 flags=[] if attributes else ['manager_style_evidence_unavailable'], **evidence_summary(evidence, day))
+
+
+def team_profile(store, club_id, effective_date, known_at, recorded_at=None):
+    day = iso_date(effective_date)
+    rows = eligible_inputs(store, day, known_at, recorded_at)
+    tenures = relations_as_of(store, 'manager_tenure', day, known_at, recorded_at, club_id=club_id, role='manager')
+    start = tenures[0]['data']['effective_from'] if len(tenures) == 1 else day
+    evidence = [row for row in rows if row['data']['subject_kind'] == 'club'
+                and row['data']['club_id'] == club_id and row['data']['effective_date'] >= start]
+    formations = defaultdict(int)
+    lineup_evidence = []
+    for row in snapshots(store, 'lineup', known_at, recorded_at, club_id=club_id, status='confirmed'):
+        if start <= row['data']['effective_date'] < day and row['data']['formation']:
+            formations[row['data']['formation']] += 1
+            lineup_evidence.append(dict(id=row['entity_id'], revision=row['version']))
+    roster = relations_as_of(store, 'squad_membership', day, known_at, recorded_at, club_id=club_id)
+    attributes = observed_style(evidence)
+    flags = [] if attributes else ['team_style_evidence_unavailable']
+    if len(tenures) != 1:
+        flags.append('manager_tenure_unavailable_or_ambiguous')
+    return dict(subject_kind='club', subject_id=club_id, effective_date=day,
+                data_cutoff=utc_timestamp(known_at), recorded_at=recorded_at, methodology_version=METHODOLOGY,
+                attributes=attributes, formations=dict(formations), lineup_evidence=lineup_evidence,
+                tenure_revisions={row['entity_id']: row['version'] for row in tenures},
+                roster_revisions={row['entity_id']: row['version'] for row in roster},
+                flags=flags, **evidence_summary(evidence, day))
+
+
+def main():
+    import argparse
+    import json
+    from backend.canonical import CanonicalStore
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    parser.add_argument('--kind', choices=['player', 'manager', 'club'], required=True)
+    parser.add_argument('--subject', required=True)
+    parser.add_argument('--as-of', required=True)
+    parser.add_argument('--known-at', required=True)
+    parser.add_argument('--recorded-at')
+    parser.add_argument('--save', action='store_true')
+    args = parser.parse_args()
+    with CanonicalStore(args.database) as store:
+        profile = {'player': player_profile, 'manager': manager_profile, 'club': team_profile}[args.kind](
+            store, args.subject, args.as_of, args.known_at, args.recorded_at)
+        if args.save:
+            profile_id = save_profile(store, profile)
+            print(json.dumps({'id': profile_id, 'profile': profile}, indent=2))
+        else:
+            print(json.dumps(profile, indent=2))
+
+
+if __name__ == '__main__':
+    main()

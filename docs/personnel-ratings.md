@@ -74,3 +74,10 @@ tempo, pressing, high-regain defensive-line proxy, transitions, width, buildup,
 and set pieces expose count-per-90 signals and per-attribute evidence denominators.
 They describe observed teams under a manager, not proven personal preferences.
 Absent metrics stay unavailable. Manager profiles include tenure revision references.
+
+Team profiles reset observed evidence at the current unambiguous manager tenure,
+retain dated registration references, and report confirmed historical formation
+counts. Unknown/ambiguous tenures leave team styles unavailable. Date windows and
+source revisions allow repeated dated snapshots to reflect new evidence and squad
+changes. Run `python -m backend.profiles --database DB --kind player --subject ID
+--as-of YYYY-MM-DD --known-at OFFSET_TIMESTAMP --save`; manager/club are also supported.
