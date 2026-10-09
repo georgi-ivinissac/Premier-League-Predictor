@@ -78,3 +78,5 @@ The target is always the regular-time home/draw/away result.
 - Step 132: Evaluation dataset registry preserves exact rows knowledge mode revision evidence and split boundaries. Validation: `test_registry.py` passes.
 
 - Step 133: Registered contextual forecasts preserve full canonical and numeric feature snapshots. Validation: `test_context_tracking.py` passes.
+
+- Step 134: Settlement audits resolve immutable score revisions and independently reproduce metrics. Validation: `test_context_tracking.py` passes.

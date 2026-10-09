@@ -340,3 +340,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 132: Evaluation dataset registry preserves exact rows knowledge mode revision evidence and split boundaries. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 133: Registered contextual forecasts preserve full canonical and numeric feature snapshots. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 134: Settlement audits resolve immutable score revisions and independently reproduce metrics. See `docs/tactical-analytics.md` for contracts and validation.
