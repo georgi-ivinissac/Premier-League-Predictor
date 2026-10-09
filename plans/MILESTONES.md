@@ -299,7 +299,7 @@ contribution and absolute cross-league quality are not yet validated.
 196. [ ] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.
 198. [ ] Provide actionable failure messages.
-199. [x] Estimate storage requirements before enabling extensive historical event-level imports.
+199. [ ] Estimate storage requirements before enabling extensive historical event-level imports.
 200. [ ] Estimate provider API costs before enabling extensive historical event-level imports.
 201. [ ] Update project-facing naming to Football Predictor.
 202. [ ] Document setup instructions in the README.
