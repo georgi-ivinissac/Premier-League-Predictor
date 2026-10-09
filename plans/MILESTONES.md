@@ -5,7 +5,7 @@ Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, 
 ## Current progress
 
 Milestones 1-6 are complete (steps 1-143), with the real-data limits below. The checklist marks
-**158 of 212 steps complete**, including the existing frontend entries 161-175.
+**143 of 212 steps complete**. Frontend steps 161-175 remain pending.
 The merged results-only baseline work includes frequency and Poisson forecasts,
 chronological evaluation, immutable forecast tracking, settlement, and leakage
 audits. The full suite passes **218 tests**; five-league baseline evaluations reproduce
@@ -27,7 +27,7 @@ claims. See [contracts](../docs/tactical-analytics.md) and
 [measured verification](../reports/milestones5-6-verification.md).
 
 **Next: step 144**, manager-player fit, begins milestone 7.
-Steps 144-160 and 176-212 remain pending.
+Steps 144-212 remain pending.
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -251,26 +251,26 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 8: API and responsive frontend
 
-**Status: partial; steps 161-175 are marked complete.**
+**Status: pending (steps 158-186).**
 
 158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
 159. [ ] Implement the defined API endpoints.
 160. [ ] Build league and season browsing.
-161. [x] Build the upcoming-predictions view.
-162. [x] Build the historical-results view.
-163. [x] Build club histories spanning top and lower divisions.
-164. [x] Build the club squad and average-rating view.
-165. [x] Build the club manager and style-history view.
-166. [x] Build the club condition-statistics view.
-167. [x] Build the club tactical-matchup view.
-168. [x] Build the club transfer-suggestions view.
-169. [x] Build the player role and style view.
-170. [x] Build the player rating-history view.
-171. [x] Build the player manager-suitability view.
-172. [x] Build the player club-history view.
-173. [x] Build the player valuation view with dates and confidence.
-174. [x] Add competition-enablement settings with provider-coverage limits.
-175. [x] Add historical-range settings.
+161. [ ] Build the upcoming-predictions view.
+162. [ ] Build the historical-results view.
+163. [ ] Build club histories spanning top and lower divisions.
+164. [ ] Build the club squad and average-rating view.
+165. [ ] Build the club manager and style-history view.
+166. [ ] Build the club condition-statistics view.
+167. [ ] Build the club tactical-matchup view.
+168. [ ] Build the club transfer-suggestions view.
+169. [ ] Build the player role and style view.
+170. [ ] Build the player rating-history view.
+171. [ ] Build the player manager-suitability view.
+172. [ ] Build the player club-history view.
+173. [ ] Build the player valuation view with dates and confidence.
+174. [ ] Add competition-enablement settings with provider-coverage limits.
+175. [ ] Add historical-range settings.
 176. [ ] Add refresh-preference settings.
 177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [ ] Display known kickoff times in the user's timezone.
