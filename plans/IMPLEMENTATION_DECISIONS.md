@@ -207,3 +207,8 @@ Reset evidence by current tenure; retain dated squad and formation references; e
 ## Step 87: Sporting rating methodology
 
 Weighted position percentiles require every component and minimum evidence; separate sporting heuristic from market value. See docs/personnel-ratings.md. Relevant personnel tests pass.
+
+
+## Step 88: Versioned dated ratings
+
+Canonical revision history preserves player/date/method IDs; derived snapshots are observed when generated, never backdated. See docs/personnel-ratings.md. Relevant personnel tests pass.

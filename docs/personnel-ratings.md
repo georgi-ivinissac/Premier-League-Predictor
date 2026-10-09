@@ -88,3 +88,10 @@ plus three peers for every required metric. No missing component is silently
 reweighted. Weights, full source profile, missing attributes and methodology are
 retained. This initial cohort-relative heuristic is separate from market value;
 it is not yet an empirically validated absolute cross-league quality scale.
+
+Stored ratings have stable player/date/methodology IDs and immutable canonical
+revision histories. Saving a changed calculation appends a revision; replay adds
+none. New methods get distinct IDs. Derived outputs are observed when generated,
+never backdated to imply historical publication. Historical calculations can be
+recomputed from eligible source evidence; `dated_rating` selects only then-known
+outputs with an eligible input cutoff and exact effective date.

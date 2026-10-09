@@ -138,7 +138,7 @@ events preserve versions, snapshots, and original probabilities.
 85. [x] Build dated manager style profiles with evidence, sample size, recency, and confidence.
 86. [x] Build evolving team style profiles with evidence, sample size, recency, and confidence.
 87. [x] Define the player-rating methodology on an initial 0-100 scale, separately from market value.
-88. [ ] Version player ratings by effective date and methodology.
+88. [x] Version player ratings by effective date and methodology.
 89. [ ] Resolve active registered first-team squads for each rating date, including loaned-in players and excluding loaned-out players.
 90. [ ] Calculate the primary team rating as the unweighted arithmetic mean of the dated full-squad player ratings.
 91. [ ] Define supported fallback estimates for unrated players with explicit confidence.
@@ -265,7 +265,7 @@ events preserve versions, snapshots, and original probabilities.
 ## Milestone 9: Unified application and release readiness
 
 187. [x] Add the top-level application entry point.
-188. [ ] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
+188. [x] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
 189. [ ] Verify that each workflow stage can run independently.
 190. [ ] Define the default workflow's execution order and dependency checks.
 191. [ ] Make the default workflow respect caches, refresh settings, and trained-model availability.
