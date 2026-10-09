@@ -16,6 +16,11 @@ def sample_rows():
 
 
 class ModelTests(unittest.TestCase):
+    def test_gradient_is_deterministic_on_the_same_chronological_rows(self):
+        a=compare_models(sample_rows(),'2023-02-01','2023-03-01',candidates=('gradient',))
+        b=compare_models(sample_rows(),'2023-02-01','2023-03-01',candidates=('gradient',))
+        self.assertEqual(a['report'],b['report'])
+        self.assertEqual(a['report']['validation']['gradient']['sample_size'],30)
     def test_training_transform_freezes_parameters_and_preserves_missing_column(self):
         train=sample_rows()[:30]
         transform=NumericTransform().fit(train,'2023-02-01',('results','rating'))

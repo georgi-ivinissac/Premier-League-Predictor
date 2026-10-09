@@ -56,3 +56,5 @@ The target is always the regular-time home/draw/away result.
 - Step 121: Every numeric input has a missing indicator and stable feature-group identity. Validation: `test_contextual.py` passes.
 
 - Step 122: Logistic regression compares against frozen baselines with train-only transformations. Validation: `test_models.py` passes.
+
+- Step 123: Deterministic gradient boosting compares on the same chronological validation fixtures. Validation: `test_models.py` passes.

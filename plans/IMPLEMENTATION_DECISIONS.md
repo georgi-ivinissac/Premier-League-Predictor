@@ -318,3 +318,5 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
 - Step 121: Every numeric input has a missing indicator and stable feature-group identity. See `docs/tactical-analytics.md` for contracts and validation.
 
 - Step 122: Logistic regression compares against frozen baselines with train-only transformations. See `docs/tactical-analytics.md` for contracts and validation.
+
+- Step 123: Deterministic gradient boosting compares on the same chronological validation fixtures. See `docs/tactical-analytics.md` for contracts and validation.

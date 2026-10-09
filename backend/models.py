@@ -3,6 +3,7 @@ import math
 import warnings
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.exceptions import ConvergenceWarning
 from threadpoolctl import threadpool_limits
 
@@ -72,8 +73,7 @@ class ContextModel:
             warnings.simplefilter('error', ConvergenceWarning)
             self.model.fit(self.transform.apply(rows), [outcome(r['home_goals'],r['away_goals']) for r in rows])
         self.version = VERSION + ':' + self.kind + ':' + '+'.join(groups)
-        self.id = stable_id('model', self.version, self.transform.snapshot(), self.model.get_params(),
-                            self.model.coef_.tolist(), self.model.intercept_.tolist())
+        self.id = stable_id('model', self.version, self.transform.snapshot(), self.model.get_params())
         return self
 
     def predict_many(self, rows):
@@ -87,4 +87,13 @@ class ContextModel:
                 for values in probabilities]
 
 
-MODEL_TYPES = {'logistic': ContextModel}
+class GradientModel(ContextModel):
+    kind = 'gradient'
+
+    def estimator(self):
+        # No random validation subset or early stopping across temporal boundaries.
+        return HistGradientBoostingClassifier(max_iter=100, max_leaf_nodes=7, l2_regularization=1,
+                                               learning_rate=.05, early_stopping=False, random_state=0)
+
+
+MODEL_TYPES = {'logistic': ContextModel, 'gradient': GradientModel}
