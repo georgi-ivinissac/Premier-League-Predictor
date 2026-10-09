@@ -1,11 +1,23 @@
 import unittest
 
-from backend.evaluation import chronological_split
+from backend.evaluation import TrainingTransform, chronological_split
 from backend.temporal import DataError
 from test_baselines import row
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_transform_is_frozen_on_training_only(self):
+        train = [{**row('2023-01-01'), 'features': {'x': 1}},
+                 {**row('2023-01-02'), 'features': {'x': 3}}]
+        transform = TrainingTransform().fit(train, '2023-02-01', ['x'])
+        holdout = [{**row('2023-03-01'), 'features': {'x': 100}}]
+        before = transform.snapshot()
+        self.assertEqual(transform.apply(holdout)[0]['features']['x'], 98)
+        self.assertEqual(transform.snapshot(), before)
+        self.assertEqual(TrainingTransform().fit(train, '2023-02-01').apply(train), train)
+        with self.assertRaises(DataError):
+            TrainingTransform().fit(holdout, '2023-02-01', ['x'])
+
     def setUp(self):
         self.rows = [row('2023-01-01'), row('2023-02-01'), row('2023-03-01')]
 

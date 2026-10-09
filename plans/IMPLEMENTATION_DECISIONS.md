@@ -99,3 +99,7 @@ Independent regular-time Poisson scores use training-only venue rates with fixed
 ## Step 63: Chronological splits
 
 Explicit half-open date partitions preserve same-day groups and reserve final test data. Split boundary and duplicate tests pass. See [baseline contracts](../docs/results-baselines.md).
+
+## Step 64: Training-only transformations
+
+Freeze identity baseline transforms and optional numeric scaling with training dataset hash and boundary. Two evaluation tests pass. See [baseline contracts](../docs/results-baselines.md).

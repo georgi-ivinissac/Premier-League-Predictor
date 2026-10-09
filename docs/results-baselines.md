@@ -32,3 +32,12 @@ an optional exclusive test end. Train is before validation; validation ends at
 test start. All matches on a date stay together. Empty partitions, duplicate
 fixture IDs, malformed dates, and non-increasing boundaries are rejected.
 Final test data stays separate from validation and model selection.
+
+## Step 64: Training-only transformations
+
+`TrainingTransform.fit` requires an explicit date boundary and rejects any
+training row on/after it. Baselines use an identity transform for regular goals:
+count/rate estimators need no imputation or scaling. The fitted snapshot freezes
+its training-data hash and version. Optional numeric feature standardization
+uses training means/population scales only, with unit scale for constants;
+`apply` never refits on validation/test data and rejects nonfinite values.

@@ -81,7 +81,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 61. [x] Implement the home/draw/away frequency baseline.
 62. [x] Implement a Poisson baseline for regular-time outcome probabilities and expected goals.
 63. [x] Define chronological train/validation/test splits.
-64. [ ] Fit feature transformations using training data only.
+64. [x] Fit feature transformations using training data only.
 65. [ ] Implement rolling chronological backtests.
 66. [ ] Calculate log loss and Brier score.
 67. [ ] Assess probability calibration.
@@ -206,7 +206,7 @@ Steps 57–60: [results feature contracts](../docs/result-features.md) and [veri
 161. [x] Build the upcoming-predictions view.
 162. [x] Build the historical-results view.
 163. [x] Build club histories spanning top and lower divisions.
-164. [ ] Build the club squad and average-rating view.
+164. [x] Build the club squad and average-rating view.
 165. [ ] Build the club manager and style-history view.
 166. [ ] Build the club condition-statistics view.
 167. [ ] Build the club tactical-matchup view.
