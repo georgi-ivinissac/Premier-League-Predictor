@@ -15,6 +15,7 @@ CAPABILITIES['lineups'] = {'lineup'}
 CAPABILITIES['availability'] = {'availability'}
 CAPABILITIES['manager_tenures'] = {'manager_tenure'}
 CAPABILITIES['club_statistics'] = {'profile_input'}
+CAPABILITIES['recruitment'] = {'recruitment_input', 'contract', 'transfer', 'valuation'}
 IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
 PARSER_VERSION = 'personnel-export-v1'
 
@@ -74,6 +75,9 @@ def import_export(store, path, raw_directory):
 
 
 def validate_personnel(store, kind, data):
+    if kind == 'recruitment_input':
+        from backend.recruitment import validate_input
+        validate_input(store, data)
     if kind == 'lineup':
         players = data.get('player_ids_json')
         if (not isinstance(players, list) or any(not isinstance(player, str) for player in players)

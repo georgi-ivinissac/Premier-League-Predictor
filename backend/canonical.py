@@ -15,6 +15,7 @@ from backend.temporal import (DataError, event_timestamp, iso_date, normalize_ki
 
 SCHEMA_VERSION = 1
 ENTITY_TABLES = {
+    'recruitment_input': 'recruitment_inputs',
     'condition_observation': 'condition_observations',
     'competition': 'competitions', 'season': 'seasons', 'club': 'clubs',
     'player': 'players', 'manager': 'managers', 'venue': 'venues',
