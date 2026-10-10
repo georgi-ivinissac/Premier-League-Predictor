@@ -237,7 +237,7 @@ contribution and absolute cross-league quality are not yet validated.
 146. [x] Rank suitable players by role with explanations of strengths, gaps, squad balance, and depth.
 147. [x] Rank plausible transfers using fit, contribution, age, availability, contract/loan status, fees, available wages, budget, and eligibility.
 148. [x] Label recommendations, sourced transfer reports, and completed transfers separately with timestamps and uncertainty.
-149. [ ] Estimate dated player market-value ranges from supported performance, age, position, contract, injury, and comparable-transfer evidence.
+149. [x] Estimate dated player market-value ranges from supported performance, age, position, contract, injury, and comparable-transfer evidence.
 150. [ ] Store published values, model-estimated market values, and expected transfer fees as separate fields.
 151. [ ] Record valuation currencies.
 152. [ ] Record exchange-rate dates for currency conversions.

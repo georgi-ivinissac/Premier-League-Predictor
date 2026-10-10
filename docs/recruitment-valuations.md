@@ -49,3 +49,14 @@ uncertainty accompany each category. Run rankings with:
 ```powershell
 python -m backend.recruitment --database data/canonical/football.sqlite --club CLUB --manager MANAGER --candidates PLAYER1 PLAYER2 --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --save
 ```
+
+Step 149: `estimate_market_value` selects up to ten distinct players' earlier
+completed permanent transfers from the preceding three years, same position and
+currency, with ages within five years. Similarity uses dated sporting rating, age,
+remaining contract duration and known injury status. Comparable features must have
+been available at the transfer date; later corrections do not enter them. At least
+three independent comparables and complete target features are required. The range
+is the observed fee span; the center is inverse-distance weighted. Neither the span
+nor confidence is a calibrated probability. This transparent heuristic does not
+establish absolute cross-league value or infer transfer fees from sporting ratings.
+`save_valuation` stores the full dated evidence and methodology in canonical history.
