@@ -1,6 +1,6 @@
 import unittest
 
-from backend.recruitment import player_fit, squad_fit, validate_input
+from backend.recruitment import player_fit, squad_fit, external_fit, validate_input
 from backend.temporal import DataError
 from tests import test_personnel as fixtures
 
@@ -51,3 +51,12 @@ class RecruitmentTests(unittest.TestCase):
                            details_json=dict(reviewed=True, roles={'invented': {}})))
         with self.assertRaises(DataError):
             player_fit(self.store, 'manager', 'p1', '2023-01-01', '2023-02-01T00:00:00Z')
+
+    def test_external_fit_filters_current_players_and_flags_unknown_profiles(self):
+        self.setup_fit()
+        self.put('player', id='external', name='External', position='ST')
+        result = external_fit(self.store, 'club', 'manager', ['p1', 'external', 'external', 'unknown'],
+                              '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual([row['player_id'] for row in result['players']], ['external', 'unknown'])
+        self.assertIsNone(result['players'][0]['roles']['creator']['score'])
+        self.assertIn('position_unavailable', result['players'][1]['player_profile']['flags'])

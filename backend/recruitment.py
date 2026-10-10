@@ -98,3 +98,12 @@ def squad_fit(store, club_id, manager_id, day, known_at, recorded_at=None):
     return dict(club_id=club_id, squad=squad,
                 players=[player_fit(store, manager_id, player, day, cutoff, recorded_at)
                          for player in squad['player_ids']])
+
+
+def external_fit(store, club_id, manager_id, player_ids, day, known_at, recorded_at=None):
+    day, cutoff = bounds(day, known_at)
+    squad = active_squad(store, club_id, day, cutoff, recorded_at)
+    players = sorted(set(player_ids) - set(squad['player_ids']))
+    return dict(club_id=club_id, squad=squad,
+                players=[player_fit(store, manager_id, player, day, cutoff, recorded_at) for player in players],
+                flags=['candidate_pool_is_supplied_not_exhaustive'])

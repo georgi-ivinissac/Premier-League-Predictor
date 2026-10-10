@@ -233,7 +233,7 @@ contribution and absolute cross-league quality are not yet validated.
 ## Milestone 7: Manager fit, transfer candidates, and valuations
 
 144. [x] Score current squad members against each manager's preferred roles and system.
-145. [ ] Score external candidates against each manager's preferred roles and system.
+145. [x] Score external candidates against each manager's preferred roles and system.
 146. [ ] Rank suitable players by role with explanations of strengths, gaps, squad balance, and depth.
 147. [ ] Rank plausible transfers using fit, contribution, age, availability, contract/loan status, fees, available wages, budget, and eligibility.
 148. [ ] Label recommendations, sourced transfer reports, and completed transfers separately with timestamps and uncertainty.

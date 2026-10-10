@@ -17,3 +17,8 @@ source hashes, publication timestamps and dated coverage. `recruitment_input`
 supports `manager_requirements`, `candidate` and `club_constraints`, with canonical
 subject IDs, effective intervals, definition versions and reviewed `details_json`.
 Analyses enforce effective and knowledge dates and optional recording cutoffs.
+
+Step 145: `external_fit` scores a supplied, deduplicated pool through the same
+dated manager requirements and excludes active first-team squad members.
+Unknown identities, incompatible positions and unsupported profiles have no score.
+The candidate pool is explicitly incomplete; inclusion does not imply interest.
