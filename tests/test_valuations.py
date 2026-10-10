@@ -1,7 +1,7 @@
 import unittest
 
 from backend.ratings import METHODOLOGY as RATING_METHOD
-from backend.valuations import estimate_market_value, save_valuation
+from backend.valuations import estimate_market_value, save_valuation, player_values
 from tests import test_personnel as fixtures
 
 
@@ -48,3 +48,14 @@ class ValuationTests(unittest.TestCase):
         self.put('rating', id='rating-c3', value=100)
         self.assertEqual(estimate_market_value(self.store, 'p1', '2023-02-01',
                          '2023-02-01T00:00:00Z')['status'], 'available')  # eligible old revision
+
+    def test_published_market_estimate_and_expected_fee_are_separate(self):
+        self.setup_values()
+        for kind, amount in [('published', 10), ('estimated_market', 20), ('expected_fee', 30)]:
+            self.put('valuation', id=kind, player_id='p1', effective_date='2023-01-01',
+                     kind=kind, status='available', low_amount=amount, high_amount=amount, currency='EUR')
+        result = player_values(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual([result[kind]['data']['low_amount'] for kind in
+                          ['published', 'estimated_market', 'expected_fee']], [10, 20, 30])
+        self.assertEqual(player_values(self.store, 'p2', '2023-02-01',
+                         '2023-02-01T00:00:00Z')['expected_fee']['data']['status'], 'unavailable')

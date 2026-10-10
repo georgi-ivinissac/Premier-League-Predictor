@@ -5,7 +5,7 @@ from datetime import date
 from backend.canonical import stable_id
 from backend.historical import snapshots, relations_as_of
 from backend.ratings import METHODOLOGY as RATING_METHOD
-from backend.recruitment import bounds, evidence
+from backend.recruitment import bounds, evidence, dated_value
 from backend.temporal import utc_timestamp
 
 METHODOLOGY = 'comparable-market-value-v1'
@@ -115,3 +115,14 @@ def save_valuation(store, result):
     store.put('valuation', dict(id=identifier, **result),
               dict(provider='derived', source='backend.valuations:' + METHODOLOGY))
     return identifier
+
+
+def player_values(store, player_id, day, known_at, recorded_at=None):
+    day, cutoff = bounds(day, known_at)
+    result = dict(player_id=player_id, effective_date=day, data_cutoff=cutoff)
+    for kind in ('published', 'estimated_market', 'expected_fee'):
+        row = dated_value(store, player_id, kind, day, cutoff, recorded_at)
+        result[kind] = dict(data=row['data'], evidence=evidence(row)) if row else dict(
+            data=dict(kind=kind, status='unavailable', low_amount=None, high_amount=None),
+            flags=['value_unavailable_or_ambiguous'])
+    return result

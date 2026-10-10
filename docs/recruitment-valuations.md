@@ -60,3 +60,9 @@ is the observed fee span; the center is inverse-distance weighted. Neither the s
 nor confidence is a calibrated probability. This transparent heuristic does not
 establish absolute cross-league value or infer transfer fees from sporting ratings.
 `save_valuation` stores the full dated evidence and methodology in canonical history.
+
+Step 150: `player_values` exposes `published`, `estimated_market` and `expected_fee`
+independently, selecting the latest eligible effective date for each. Ambiguous
+same-date sources stay unavailable. A market estimate never substitutes for an
+expected asking/transfer fee. Published values and expected fees arrive as separate
+canonical valuation records through reviewed local exports, with source provenance.
