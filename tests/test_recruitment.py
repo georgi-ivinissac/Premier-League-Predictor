@@ -2,7 +2,7 @@ import unittest
 
 from backend.recruitment import player_fit, squad_fit, external_fit, rank_roles, validate_input
 from backend.temporal import DataError
-from backend.recruitment import rank_transfers
+from backend.recruitment import rank_transfers, save_recommendation, transfer_activity
 from tests import test_personnel as fixtures
 
 
@@ -117,3 +117,20 @@ class RecruitmentTests(unittest.TestCase):
                                 '2023-03-02T00:00:00Z')['candidates'][0]
         self.assertEqual(result['feasibility'], 'infeasible')
         self.assertIn('eligibility_unknown', result['unknown'])
+
+    def test_activity_separates_recommendations_reports_and_completed_transfers(self):
+        self.setup_transfer()
+        result = rank_transfers(self.store, 'club', 'manager', ['p3'], '2023-02-01', '2023-02-01T00:00:00Z')
+        saved = save_recommendation(self.store, result)
+        self.assertEqual(saved, save_recommendation(self.store, result))
+        self.put('transfer', id='report', player_id='p3', from_club_id='borrower', to_club_id='club',
+                 effective_date='2023-07-01', status='reported', move_type='permanent')
+        self.put('transfer', id='completed', player_id='p1', from_club_id='borrower', to_club_id='club',
+                 effective_date='2023-01-01', status='completed', move_type='permanent')
+        activity = transfer_activity(self.store, 'club', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(activity['recommendations'], [])  # generated in 2026, never backdated
+        self.assertEqual({row['label'] for row in activity['transfers']}, {'sourced_report', 'completed_transfer'})
+        current = transfer_activity(self.store, 'club', '2026-10-10', '2026-10-10T00:00:00Z')
+        self.assertEqual(current['recommendations'][0]['label'], 'recommendation')
+        with self.assertRaises(DataError):
+            self.put('event', id=saved, details_json={'changed': True})

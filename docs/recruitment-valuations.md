@@ -39,3 +39,13 @@ require conversion before affordability comparisons. Depth needs require complet
 membership. This is a candidate ranking, not a spending plan or a causal contribution
 model; eligibility is reviewed evidence rather than an implementation of every
 jurisdiction's registration law. Age is an explicit club policy, not a learned bonus.
+
+Step 148: `transfer_activity` keeps timestamped suggestions, sourced reports,
+cancelled reports and completed transfers distinct. `save_recommendation` retains
+an immutable, content-addressed input/output snapshot as an event, known only when
+generated; historical reconstruction never backdates its publication. Sources and
+uncertainty accompany each category. Run rankings with:
+
+```powershell
+python -m backend.recruitment --database data/canonical/football.sqlite --club CLUB --manager MANAGER --candidates PLAYER1 PLAYER2 --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --save
+```

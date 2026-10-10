@@ -241,3 +241,64 @@ def rank_transfers(store, club_id, manager_id, player_ids, day, known_at, record
                 recorded_at=recorded_at, methodology_version='transfer-ranking-v1', candidates=candidates,
                 role_view=role_view, flags=pool['flags'],
                 budget_semantics='individual candidate affordability; not an aggregate transfer portfolio')
+
+
+def save_recommendation(store, result):
+    identifier = stable_id('recruitment', result)
+    created_at = utc_timestamp(store.clock())
+    store.put('event', dict(id=identifier, club_id=result['club_id'],
+              event_type='recruitment_recommendation', occurred_at=created_at,
+              occurred_date=created_at[:10], timestamp_precision='instant', details_json=result),
+              dict(provider='derived', source='backend.recruitment:transfer-ranking-v1'),
+              first_known_at=created_at)
+    return identifier
+
+
+def transfer_activity(store, club_id, day, known_at, recorded_at=None):
+    day, cutoff = bounds(day, known_at)
+    recommendations = [dict(label='recommendation', timestamp=row['data']['occurred_at'],
+                            uncertainty='model suggestion; not confirmed interest', evidence=evidence(row),
+                            data=row['data']['details_json'])
+                       for row in snapshots(store, 'event', cutoff, recorded_at, club_id=club_id,
+                                            event_type='recruitment_recommendation')
+                       if row['data']['details_json']['effective_date'] <= day]
+    transfers = []
+    for row in snapshots(store, 'transfer', cutoff, recorded_at):
+        data = row['data']
+        if club_id not in (data['from_club_id'], data['to_club_id']):
+            continue
+        if data['status'] == 'completed' and data['effective_date'] > day:
+            continue
+        label = {'reported': 'sourced_report', 'completed': 'completed_transfer',
+                 'cancelled': 'cancelled_report'}[data['status']]
+        transfers.append(dict(label=label, timestamp=row['first_known_at'] or row['observed_at'],
+                              uncertainty='source claim; not completion' if data['status'] != 'completed'
+                              else 'completed per cited source; fee may be undisclosed',
+                              evidence=evidence(row), data=data))
+    return dict(recommendations=recommendations, transfers=transfers)
+
+
+def main():
+    import argparse
+    import json
+    from backend.canonical import CanonicalStore
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    parser.add_argument('--club', required=True)
+    parser.add_argument('--manager', required=True)
+    parser.add_argument('--candidates', nargs='*', default=[])
+    parser.add_argument('--as-of', required=True)
+    parser.add_argument('--known-at', required=True)
+    parser.add_argument('--recorded-at')
+    parser.add_argument('--save', action='store_true')
+    args = parser.parse_args()
+    with CanonicalStore(args.database) as store:
+        result = rank_transfers(store, args.club, args.manager, args.candidates,
+                                args.as_of, args.known_at, args.recorded_at)
+        if args.save:
+            result = dict(id=save_recommendation(store, result), recommendation=result)
+        print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()
