@@ -22,3 +22,8 @@ Step 145: `external_fit` scores a supplied, deduplicated pool through the same
 dated manager requirements and excludes active first-team squad members.
 Unknown identities, incompatible positions and unsupported profiles have no score.
 The candidate pool is explicitly incomplete; inclusion does not imply interest.
+
+Step 146: `rank_roles` orders current players and alternatives by fit, breaking
+ties by canonical ID. Strengths and gaps accompany every entry. Required depth is
+compared with players meeting every target; depth gaps require complete squad
+coverage. Role counts overlap and do not assert a feasible starting formation.

@@ -1,6 +1,6 @@
 import unittest
 
-from backend.recruitment import player_fit, squad_fit, external_fit, validate_input
+from backend.recruitment import player_fit, squad_fit, external_fit, rank_roles, validate_input
 from backend.temporal import DataError
 from tests import test_personnel as fixtures
 
@@ -60,3 +60,16 @@ class RecruitmentTests(unittest.TestCase):
         self.assertEqual([row['player_id'] for row in result['players']], ['external', 'unknown'])
         self.assertIsNone(result['players'][0]['roles']['creator']['score'])
         self.assertIn('position_unavailable', result['players'][1]['player_profile']['flags'])
+
+    def test_role_ranking_exposes_depth_uncertainty_and_stable_order(self):
+        self.setup_fit()
+        result = rank_roles(self.store, 'club', 'manager', [], '2023-02-01', '2023-02-01T00:00:00Z')
+        role = result['roles']['creator']
+        self.assertEqual([row['player_id'] for row in role['players']], ['p3', 'p2', 'p1'])
+        self.assertEqual(role['observed_suitable_depth'], 1)
+        self.assertIsNone(role['depth_gap'])
+        self.put('personnel_coverage', id='coverage', competition_id='league', club_id='club',
+                 data_type='squads', effective_from='2023-01-01', effective_to='2024-01-01',
+                 status='available', complete=1, fields_json=['first_team'])
+        self.assertEqual(rank_roles(self.store, 'club', 'manager', [], '2023-02-01',
+                         '2023-02-01T00:00:00Z')['roles']['creator']['depth_gap'], 1)

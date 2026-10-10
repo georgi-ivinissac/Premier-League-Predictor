@@ -107,3 +107,25 @@ def external_fit(store, club_id, manager_id, player_ids, day, known_at, recorded
     return dict(club_id=club_id, squad=squad,
                 players=[player_fit(store, manager_id, player, day, cutoff, recorded_at) for player in players],
                 flags=['candidate_pool_is_supplied_not_exhaustive'])
+
+
+def rank_roles(store, club_id, manager_id, player_ids, day, known_at, recorded_at=None):
+    day, cutoff = bounds(day, known_at)
+    squad = squad_fit(store, club_id, manager_id, day, cutoff, recorded_at)
+    external = external_fit(store, club_id, manager_id, player_ids, day, cutoff, recorded_at)
+    requirements = input_as_of(store, 'manager_requirements', manager_id, day, cutoff, recorded_at)
+    roles = {}
+    if requirements:
+        for role, spec in requirements['data']['details_json']['roles'].items():
+            current = [row for row in squad['players'] if row['roles'][role]['score'] is not None]
+            suitable = sum(not row['roles'][role]['gaps'] for row in current)
+            entries = [dict(player_id=row['player_id'], current_squad=is_current, **row['roles'][role])
+                       for is_current, rows in [(True, squad['players']), (False, external['players'])]
+                       for row in rows]
+            entries.sort(key=lambda row: (row['score'] is None, -(row['score'] or 0), row['player_id']))
+            roles[role] = dict(required_depth=spec['depth'], observed_suitable_depth=suitable,
+                               depth_gap=max(0, spec['depth'] - suitable) if squad['squad']['complete'] else None,
+                               balance_basis='independent role counts; players may cover multiple roles',
+                               squad_coverage_complete=squad['squad']['complete'], players=entries)
+    return dict(club_id=club_id, manager_id=manager_id, effective_date=day, data_cutoff=cutoff,
+                roles=roles, squad=squad['squad'], methodology_version=METHODOLOGY)
