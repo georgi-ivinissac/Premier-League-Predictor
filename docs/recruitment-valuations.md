@@ -27,3 +27,15 @@ Step 146: `rank_roles` orders current players and alternatives by fit, breaking
 ties by canonical ID. Strengths and gaps accompany every entry. Required depth is
 compared with players meeting every target; depth gaps require complete squad
 coverage. Role counts overlap and do not assert a feasible starting formation.
+
+Step 147: `rank_transfers` sorts feasibility, role depth need, then a transparent
+70% fit / 30% sporting-rating contribution proxy. Reviewed club constraints declare
+currency, individual fee budget, annual wage budget and age range. Candidate inputs
+declare transfer availability, per-club eligibility, optional annual wage/currency
+and loan release permission. Dated contracts, registrations, availability and
+expected-fee ranges supply further evidence. Unknown facts stay unknown; explicit
+failures are blockers. The fee upper bound must fit the budget. Different currencies
+require conversion before affordability comparisons. Depth needs require complete
+membership. This is a candidate ranking, not a spending plan or a causal contribution
+model; eligibility is reviewed evidence rather than an implementation of every
+jurisdiction's registration law. Age is an explicit club policy, not a learned bonus.

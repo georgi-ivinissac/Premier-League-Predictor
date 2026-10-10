@@ -2,6 +2,7 @@ import unittest
 
 from backend.recruitment import player_fit, squad_fit, external_fit, rank_roles, validate_input
 from backend.temporal import DataError
+from backend.recruitment import rank_transfers
 from tests import test_personnel as fixtures
 
 
@@ -73,3 +74,46 @@ class RecruitmentTests(unittest.TestCase):
                  status='available', complete=1, fields_json=['first_team'])
         self.assertEqual(rank_roles(self.store, 'club', 'manager', [], '2023-02-01',
                          '2023-02-01T00:00:00Z')['roles']['creator']['depth_gap'], 1)
+
+    def setup_transfer(self):
+        self.setup_fit()
+        self.put('squad_membership', id='reg-p3', club_id='borrower')
+        self.put('player', id='p3', birth_date='2000-01-01')
+        self.put('personnel_coverage', id='coverage', competition_id='league', club_id='club',
+                 data_type='squads', effective_from='2023-01-01', effective_to='2024-01-01',
+                 status='available', complete=1, fields_json=['first_team'])
+        self.put('recruitment_input', id='budget', kind='club_constraints', subject_id='club',
+                 effective_from='2023-01-01', definition_version='v1', details_json=dict(reviewed=True,
+                 currency='EUR', budget=20_000_000, annual_wage_budget=2_000_000, age_range=[18, 30]))
+        self.put('recruitment_input', id='candidate', kind='candidate', subject_id='p3',
+                 effective_from='2023-01-01', definition_version='v1', details_json=dict(reviewed=True,
+                 available=True, eligibility={'club': True}, annual_wage=1_000_000, currency='EUR'))
+        self.put('availability', id='available', player_id='p3', club_id='borrower', reason='available',
+                 effective_from='2023-01-01')
+        self.put('contract', id='contract', player_id='p3', club_id='borrower', effective_from='2022-01-01',
+                 effective_to='2025-01-01')
+        self.put('valuation', id='fee', player_id='p3', effective_date='2023-01-01', kind='expected_fee',
+                 status='available', low_amount=5_000_000, high_amount=10_000_000, currency='EUR')
+
+    def test_transfer_budget_eligibility_and_loan_feasibility(self):
+        self.setup_transfer()
+        args = (self.store, 'club', 'manager', ['p3'], '2023-02-01', '2023-02-01T00:00:00Z')
+        candidate = rank_transfers(*args)['candidates'][0]
+        self.assertEqual(candidate['feasibility'], 'feasible')
+        self.put('valuation', id='fee', high_amount=30_000_000)
+        self.assertIn('fee_above_budget', rank_transfers(*args)['candidates'][0]['blockers'])
+        self.put('squad_membership', id='loan', player_id='p3', club_id='borrower', kind='loan_in',
+                 effective_from='2023-01-01')
+        self.assertIn('loan_release_unconfirmed', rank_transfers(*args)['candidates'][0]['unknown'])
+
+    def test_transfer_missing_evidence_is_unknown_and_late_changes_do_not_leak(self):
+        self.setup_transfer()
+        args = (self.store, 'club', 'manager', ['p3'], '2023-02-01', '2023-02-01T00:00:00Z')
+        original = rank_transfers(*args)
+        self.known = '2023-03-01T00:00:00Z'
+        self.put('recruitment_input', id='candidate', details_json=dict(reviewed=True, available=False))
+        self.assertEqual(original, rank_transfers(*args))
+        result = rank_transfers(self.store, 'club', 'manager', ['p3'], '2023-03-02',
+                                '2023-03-02T00:00:00Z')['candidates'][0]
+        self.assertEqual(result['feasibility'], 'infeasible')
+        self.assertIn('eligibility_unknown', result['unknown'])

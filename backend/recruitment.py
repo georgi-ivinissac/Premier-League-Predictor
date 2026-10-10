@@ -1,9 +1,11 @@
 """Dated, explainable manager fit and recruitment heuristics (not transfer news)."""
 
 from backend.canonical import canonical_json, stable_id
-from backend.historical import relations_as_of
+from backend.historical import relations_as_of, snapshots
 from backend.profiles import ATTRIBUTES, ROLES, POSITION_WEIGHTS, player_profile, manager_profile
-from backend.ratings import active_squad
+from backend.ratings import active_squad, resolve_rating
+from datetime import date
+import math
 from backend.temporal import DataError, iso_date, utc_timestamp
 
 METHODOLOGY = 'manager-fit-v1'
@@ -26,6 +28,21 @@ def validate_input(store, data):
                     'club_constraints': 'club'}.get(kind)
     if subject_kind is None or store.current(subject_kind, data.get('subject_id')) is None:
         raise DataError('Recruitment input requires a canonical subject')
+    for key in ('budget', 'annual_wage_budget', 'annual_wage'):
+        if key in details and (type(details[key]) not in (int, float)
+                               or not math.isfinite(details[key]) or details[key] < 0):
+            raise DataError('Money inputs must be finite and nonnegative')
+    for key in ('available', 'loan_release_allowed'):
+        if key in details and type(details[key]) is not bool:
+            raise DataError('Availability and loan permission must be explicit booleans')
+    if 'eligibility' in details and (not isinstance(details['eligibility'], dict)
+            or any(type(value) is not bool for value in details['eligibility'].values())):
+        raise DataError('Eligibility must be reviewed per destination club')
+    if 'age_range' in details and (not isinstance(details['age_range'], list)
+            or len(details['age_range']) != 2
+            or any(type(value) is not int or value < 0 for value in details['age_range'])
+            or details['age_range'][0] > details['age_range'][1]):
+        raise DataError('Age range must have ordered nonnegative integer bounds')
     if kind == 'manager_requirements':
         roles = details.get('roles')
         if not isinstance(roles, dict) or not roles:
@@ -129,3 +146,98 @@ def rank_roles(store, club_id, manager_id, player_ids, day, known_at, recorded_a
                                squad_coverage_complete=squad['squad']['complete'], players=entries)
     return dict(club_id=club_id, manager_id=manager_id, effective_date=day, data_cutoff=cutoff,
                 roles=roles, squad=squad['squad'], methodology_version=METHODOLOGY)
+
+
+def dated_value(store, player_id, kind, day, cutoff, recorded_at=None):
+    rows = [row for row in snapshots(store, 'valuation', cutoff, recorded_at, player_id=player_id)
+            if row['data']['kind'] == kind and row['data']['effective_date'] <= day
+            and row['data']['drivers_json'].get('data_cutoff', cutoff) <= cutoff]
+    if not rows:
+        return None
+    latest = max(row['data']['effective_date'] for row in rows)
+    rows = [row for row in rows if row['data']['effective_date'] == latest]
+    return rows[0] if len(rows) == 1 else None
+
+
+def rank_transfers(store, club_id, manager_id, player_ids, day, known_at, recorded_at=None):
+    day, cutoff = bounds(day, known_at)
+    role_view = rank_roles(store, club_id, manager_id, player_ids, day, cutoff, recorded_at)
+    constraint = input_as_of(store, 'club_constraints', club_id, day, cutoff, recorded_at)
+    policy = constraint['data']['details_json'] if constraint else {}
+    pool = external_fit(store, club_id, manager_id, player_ids, day, cutoff, recorded_at)
+    candidates = []
+    for fit in pool['players']:
+        player_id = fit['player_id']
+        facts_row = input_as_of(store, 'candidate', player_id, day, cutoff, recorded_at)
+        facts = facts_row['data']['details_json'] if facts_row else {}
+        player = store.get('player', player_id, known_at=cutoff, recorded_at=recorded_at)
+        birth = player['data']['birth_date'] if player else None
+        age = ((date.fromisoformat(day) - date.fromisoformat(birth)).days / 365.2425) if birth and birth <= day else None
+        contracts = relations_as_of(store, 'contract', day, cutoff, recorded_at, player_id=player_id)
+        registrations = relations_as_of(store, 'squad_membership', day, cutoff, recorded_at, player_id=player_id)
+        loans = [row for row in registrations if row['data']['kind'] in ('loan_in', 'loan_out')]
+        availability = relations_as_of(store, 'availability', day, cutoff, recorded_at, player_id=player_id)
+        fee = dated_value(store, player_id, 'expected_fee', day, cutoff, recorded_at)
+        rating = resolve_rating(store, player_id, day, cutoff, recorded_at)
+        supported = [(role, item) for role, item in fit['roles'].items() if item['score'] is not None]
+        best = max(supported, key=lambda item: (item[1]['score'], item[0])) if supported else None
+        unknown, blocked = [], []
+        if not best:
+            unknown.append('fit_unavailable')
+        if rating['value'] is None:
+            unknown.append('contribution_unavailable')
+        if age is None or 'age_range' not in policy:
+            unknown.append('age_or_development_policy_unavailable')
+        elif not policy['age_range'][0] <= age <= policy['age_range'][1]:
+            blocked.append('outside_age_policy')
+        for key, label in [('available', 'transfer_availability'), ('eligibility', 'eligibility')]:
+            value = facts.get(key) if key == 'available' else facts.get(key, {}).get(club_id)
+            if value is None:
+                unknown.append(label + '_unknown')
+            elif not value:
+                blocked.append(label + '_blocked')
+        if not availability:
+            unknown.append('physical_availability_unknown')
+        elif any(row['data']['reason'] != 'available' for row in availability):
+            blocked.append('injury_or_suspension')
+        if len(contracts) != 1:
+            unknown.append('contract_unavailable_or_ambiguous')
+        if loans and facts.get('loan_release_allowed') is not True:
+            (blocked if facts.get('loan_release_allowed') is False else unknown).append('loan_release_unconfirmed')
+        fee_data = fee['data'] if fee and fee['data']['status'] == 'available' else {}
+        if not fee_data or 'budget' not in policy:
+            unknown.append('fee_or_budget_unavailable')
+        elif fee_data['currency'] != policy.get('currency'):
+            unknown.append('fee_currency_mismatch')
+        elif fee_data['high_amount'] > policy['budget']:
+            blocked.append('fee_above_budget')
+        wage = facts.get('annual_wage')
+        wage_currency = facts.get('currency')
+        if wage is None and len(contracts) == 1 and contracts[0]['data']['wage_period'] == 'year':
+            wage = contracts[0]['data']['wage_amount']
+            wage_currency = contracts[0]['data']['currency']
+        if wage is None or 'annual_wage_budget' not in policy:
+            unknown.append('wage_or_wage_budget_unavailable')
+        elif wage_currency != policy.get('currency'):
+            unknown.append('wage_currency_mismatch')
+        elif wage > policy['annual_wage_budget']:
+            blocked.append('wage_above_budget')
+        depth = role_view['roles'][best[0]]['depth_gap'] if best else None
+        if depth is None:
+            unknown.append('squad_need_unknown')
+        # Contribution is sporting quality, not predicted causal improvement.
+        score = 0.7 * best[1]['score'] + 0.3 * rating['value'] if best and rating['value'] is not None else None
+        status = 'infeasible' if blocked else 'unknown' if unknown else 'feasible'
+        candidates.append(dict(player_id=player_id, role=best[0] if best else None, score=score,
+                               feasibility=status, unknown=unknown, blockers=blocked,
+                               age=age, depth_gap=depth, fit=fit, contribution=rating,
+                               expected_fee=fee_data or None, annual_wage=wage, wage_currency=wage_currency,
+                               evidence=[evidence(row) for row in [facts_row, constraint, fee, player, *contracts,
+                                         *registrations, *availability] if row]))
+    order = {'feasible': 0, 'unknown': 1, 'infeasible': 2}
+    candidates.sort(key=lambda row: (order[row['feasibility']], row['score'] is None,
+                                    -(row['depth_gap'] or 0), -(row['score'] or 0), row['player_id']))
+    return dict(club_id=club_id, manager_id=manager_id, effective_date=day, data_cutoff=cutoff,
+                recorded_at=recorded_at, methodology_version='transfer-ranking-v1', candidates=candidates,
+                role_view=role_view, flags=pool['flags'],
+                budget_semantics='individual candidate affordability; not an aggregate transfer portfolio')
