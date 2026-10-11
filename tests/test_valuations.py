@@ -3,6 +3,7 @@ import unittest
 from backend.ratings import METHODOLOGY as RATING_METHOD
 from backend.valuations import estimate_market_value, save_valuation, player_values
 from tests import test_personnel as fixtures
+from backend.temporal import DataError
 
 
 class ValuationTests(unittest.TestCase):
@@ -59,3 +60,14 @@ class ValuationTests(unittest.TestCase):
                           ['published', 'estimated_market', 'expected_fee']], [10, 20, 30])
         self.assertEqual(player_values(self.store, 'p2', '2023-02-01',
                          '2023-02-01T00:00:00Z')['expected_fee']['data']['status'], 'unavailable')
+
+    def test_currency_is_explicit_and_different_currencies_are_not_pooled(self):
+        self.setup_values()
+        with self.assertRaises(DataError):
+            estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z', 'eur')
+        with self.assertRaises(DataError):
+            self.put('transfer', id='move-1', currency='Euro')
+        self.put('transfer', id='move-1', currency='GBP')
+        result = estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(result['status'], 'unavailable')
+        self.assertIn('currency_mismatch', [row['reason'] for row in result['drivers_json']['exclusions']])

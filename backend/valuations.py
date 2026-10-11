@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from backend.canonical import stable_id
+from backend.canonical import stable_id, currency_code
 from backend.historical import snapshots, relations_as_of
 from backend.ratings import METHODOLOGY as RATING_METHOD
 from backend.recruitment import bounds, evidence, dated_value
@@ -55,6 +55,7 @@ def valuation_features(store, player_id, day, cutoff, recorded_at=None):
 
 def estimate_market_value(store, player_id, day, known_at, currency='EUR', recorded_at=None):
     day, cutoff = bounds(day, known_at)
+    currency_code(currency)
     target = valuation_features(store, player_id, day, cutoff, recorded_at)
     flags = list(target['flags'])
     comparables, exclusions = [], []

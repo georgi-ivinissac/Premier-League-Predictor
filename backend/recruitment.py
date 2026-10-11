@@ -1,6 +1,6 @@
 """Dated, explainable manager fit and recruitment heuristics (not transfer news)."""
 
-from backend.canonical import canonical_json, stable_id
+from backend.canonical import canonical_json, stable_id, currency_code
 from backend.historical import relations_as_of, snapshots
 from backend.profiles import ATTRIBUTES, ROLES, POSITION_WEIGHTS, player_profile, manager_profile
 from backend.ratings import active_squad, resolve_rating
@@ -32,6 +32,8 @@ def validate_input(store, data):
         if key in details and (type(details[key]) not in (int, float)
                                or not math.isfinite(details[key]) or details[key] < 0):
             raise DataError('Money inputs must be finite and nonnegative')
+    if 'currency' in details or any(key in details for key in ('budget', 'annual_wage_budget', 'annual_wage')):
+        currency_code(details.get('currency'))
     for key in ('available', 'loan_release_allowed'):
         if key in details and type(details[key]) is not bool:
             raise DataError('Availability and loan permission must be explicit booleans')

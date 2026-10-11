@@ -66,3 +66,8 @@ independently, selecting the latest eligible effective date for each. Ambiguous
 same-date sources stay unavailable. A market estimate never substitutes for an
 expected asking/transfer fee. Published values and expected fees arrive as separate
 canonical valuation records through reviewed local exports, with source provenance.
+
+Step 151: every available value, disclosed fee and known wage records its currency.
+Currency fields and reviewed monetary constraints require explicit uppercase
+three-letter codes; syntax validation does not certify a currency's legal status.
+Comparable fees from different currencies are excluded rather than silently pooled.

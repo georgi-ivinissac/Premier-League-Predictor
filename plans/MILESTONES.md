@@ -239,7 +239,7 @@ contribution and absolute cross-league quality are not yet validated.
 148. [x] Label recommendations, sourced transfer reports, and completed transfers separately with timestamps and uncertainty.
 149. [x] Estimate dated player market-value ranges from supported performance, age, position, contract, injury, and comparable-transfer evidence.
 150. [x] Store published values, model-estimated market values, and expected transfer fees as separate fields.
-151. [ ] Record valuation currencies.
+151. [x] Record valuation currencies.
 152. [ ] Record exchange-rate dates for currency conversions.
 153. [ ] Mark values unavailable when evidence is insufficient.
 154. [ ] Evaluate manager-player fit against later role and performance observations.
