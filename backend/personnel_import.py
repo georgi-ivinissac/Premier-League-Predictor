@@ -16,6 +16,9 @@ CAPABILITIES['availability'] = {'availability'}
 CAPABILITIES['manager_tenures'] = {'manager_tenure'}
 CAPABILITIES['club_statistics'] = {'profile_input'}
 CAPABILITIES['recruitment'] = {'recruitment_input', 'contract', 'transfer', 'valuation', 'exchange_rate', 'event'}
+CAPABILITIES['transfers'] = {'transfer'}
+CAPABILITIES['contracts'] = {'contract'}
+CAPABILITIES['valuations'] = {'valuation', 'exchange_rate'}
 IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
 PARSER_VERSION = 'personnel-export-v1'
 

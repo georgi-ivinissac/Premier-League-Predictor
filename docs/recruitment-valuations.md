@@ -99,3 +99,12 @@ and its definition version. Outputs include role adoption and pairwise performan
 concordance, grouped by metric definition; absent observations remain unavailable.
 Same-day/prior outcomes and other managers are excluded. Retrospective snapshots
 are identified; observed associations do not establish causal benefit.
+
+Step 155: `evaluate_transfers` compares saved ranking order with sporting-rating,
+lowest-fee and canonical-ID baselines on the identical supplied pool. Precision and
+recall at k and reciprocal rank use later completed permanent/loan moves within
+180 days. Mature horizons and complete destination-club transfer coverage are
+required before non-moves become negatives. Outside-pool moves are reported.
+Mixed currencies disable the fee baseline. Completion is a choice proxy, not
+sporting success. Use `transfers`, `contracts` and `valuations` local export
+capabilities to declare their coverage independently of recruitment assumptions.

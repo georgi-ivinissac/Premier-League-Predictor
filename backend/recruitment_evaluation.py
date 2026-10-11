@@ -1,7 +1,7 @@
 """Chronological acceptance measurements over retained recruitment snapshots."""
 
 import math
-from datetime import date
+from datetime import date, timedelta
 
 from backend.historical import snapshots
 from backend.recruitment import evidence
@@ -79,3 +79,58 @@ def evaluate_fit(store, evaluated_at, recorded_at=None, horizon_days=180):
                 flags=['no_later_observations'] if not rows else [],
                 limitations=['observational association, not causal fit benefit',
                              'retrospective reconstructions explicitly identified'])
+
+
+def ranking_metrics(order, actual, k):
+    top = order[:k]
+    first = next((n for n, player in enumerate(order, 1) if player in actual), None)
+    return dict(precision_at_k=sum(player in actual for player in top) / len(top) if top else None,
+                recall_at_k=sum(player in actual for player in top) / len(actual) if actual else None,
+                reciprocal_rank=1 / first if first else 0)
+
+
+def evaluate_transfers(store, evaluated_at, recorded_at=None, horizon_days=180, k=5):
+    cutoff = utc_timestamp(evaluated_at)
+    if type(horizon_days) is not int or horizon_days <= 0 or type(k) is not int or k <= 0:
+        raise DataError('Horizon and ranking k must be positive integers')
+    moves = list(snapshots(store, 'transfer', cutoff, recorded_at, status='completed'))
+    coverage = list(snapshots(store, 'personnel_coverage', cutoff, recorded_at, data_type='transfers'))
+    rows, excluded = [], []
+    for saved in snapshots(store, 'event', cutoff, recorded_at, event_type='recruitment_recommendation'):
+        result = saved['data']['details_json']
+        day = result['effective_date']
+        end = (date.fromisoformat(day) + timedelta(days=horizon_days)).isoformat()
+        covered = [row for row in coverage if row['data']['club_id'] == result['club_id']
+                   and row['data']['complete'] == 1 and row['data']['effective_from'] <= day
+                   and row['data']['effective_to'] > end]
+        if end > cutoff[:10] or not covered or not result['candidates']:
+            excluded.append(dict(id=saved['entity_id'], reason='immature_horizon_or_incomplete_transfer_coverage'))
+            continue
+        candidates = result['candidates']
+        pool = {row['player_id'] for row in candidates}
+        observed = [row for row in moves if row['data']['to_club_id'] == result['club_id']
+                    and row['data']['move_type'] in ('permanent', 'loan')
+                    and day < row['data']['effective_date'] <= end]
+        actual = {row['data']['player_id'] for row in observed} & pool
+        rating_order = sorted(candidates, key=lambda row: (row['contribution']['value'] is None,
+                              -(row['contribution']['value'] or 0), row['player_id']))
+        fee_order = sorted(candidates, key=lambda row: (not row['expected_fee'],
+                           row['expected_fee']['high_amount'] if row['expected_fee'] else 0, row['player_id']))
+        currencies = {row['expected_fee']['currency'] for row in candidates if row['expected_fee']}
+        orders = dict(model=[row['player_id'] for row in candidates],
+                      rating_only=[row['player_id'] for row in rating_order],
+                      canonical_id=sorted(pool))
+        if len(currencies) <= 1:
+            orders['lowest_fee'] = [row['player_id'] for row in fee_order]
+        rows.append(dict(prediction=evidence(saved), completed_moves=[evidence(row) for row in observed],
+                         coverage=[evidence(row) for row in covered], club_id=result['club_id'],
+                         candidate_count=len(pool), observed_in_pool=sorted(actual),
+                         observed_outside_pool=sorted({row['data']['player_id'] for row in observed} - pool),
+                         metrics={name: ranking_metrics(order, actual, k) for name, order in orders.items()},
+                         retrospective=saved['data']['occurred_date'] > day))
+    return dict(evaluated_at=cutoff, horizon_days=horizon_days, k=k, sample_size=len(rows), rows=rows,
+                exclusions=excluded, flags=[] if rows else ['ranking_evaluation_unavailable'],
+                target='later completed moves within supplied pool; not transfer success',
+                limitations=['club choices reflect budgets, scouting and private information',
+                             'coverage declarations are required to label non-moves',
+                             'candidate pool selection affects measured ranking'])
