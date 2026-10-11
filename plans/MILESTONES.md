@@ -244,7 +244,7 @@ contribution and absolute cross-league quality are not yet validated.
 153. [x] Mark values unavailable when evidence is insufficient.
 154. [x] Evaluate manager-player fit against later role and performance observations.
 155. [x] Evaluate transfer rankings against simple baselines.
-156. [ ] Evaluate valuations against later observed fees.
+156. [x] Evaluate valuations against later observed fees.
 157. [ ] Document undisclosed fees and selection bias in valuation evaluation.
 
 **Complete when:** club/manager views explain suitable players and feasible candidates, and player profiles show dated values or explicit evidence gaps.

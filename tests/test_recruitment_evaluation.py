@@ -1,7 +1,9 @@
 import unittest
 
 from backend.recruitment import player_fit, save_fit, rank_transfers, save_recommendation
-from backend.recruitment_evaluation import evaluate_fit, evaluate_transfers
+from backend.recruitment_evaluation import evaluate_fit, evaluate_transfers, evaluate_valuations
+from backend.valuations import estimate_market_value, save_valuation
+from tests import test_valuations as value_fixtures
 from tests import test_recruitment as fixtures
 
 
@@ -10,6 +12,7 @@ class RecruitmentEvaluationTests(unittest.TestCase):
     put = fixtures.RecruitmentTests.put
     setup_fit = fixtures.RecruitmentTests.setup_fit
     setup_transfer = fixtures.RecruitmentTests.setup_transfer
+    setup_values = value_fixtures.ValuationTests.setup_values
 
     def test_fit_evaluation_uses_later_observations_and_reports_retrospection(self):
         self.setup_fit()
@@ -54,3 +57,30 @@ class RecruitmentEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics['rating_only']['precision_at_k'], 1)
         self.assertEqual(metrics['canonical_id']['precision_at_k'], 0)
         self.assertEqual(metrics['lowest_fee']['reciprocal_rank'], 1)
+
+    def test_valuation_evaluation_matches_later_disclosed_fees_by_currency(self):
+        self.setup_values()
+        estimate = estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        save_valuation(self.store, estimate)
+        self.put('transfer', id='target', player_id='p1', from_club_id='club', to_club_id='borrower',
+                 effective_date='2023-03-01', status='completed', move_type='permanent',
+                 fee_amount=2_500_000, currency='EUR')
+        result = evaluate_valuations(self.store, '2026-10-10T00:00:00Z')
+        self.assertEqual(result['sample_size'], 1)
+        self.assertAlmostEqual(result['metrics']['estimated_market:EUR']['mean_absolute_error'], 500_000)
+        self.assertEqual(result['metrics']['estimated_market:EUR']['range_coverage'], 1)
+        self.assertTrue(result['rows'][0]['retrospective'])
+        self.put('transfer', id='target', currency='GBP')
+        result = evaluate_valuations(self.store, '2026-10-10T00:00:00Z')
+        self.assertEqual(result['sample_size'], 0)
+        self.assertEqual(result['exclusions'][0]['reason'], 'currency_mismatch')
+
+    def test_undisclosed_fee_is_excluded_and_zero_fee_is_observed(self):
+        self.setup_values()
+        save_valuation(self.store, estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z'))
+        self.put('transfer', id='target', player_id='p1', from_club_id='club', to_club_id='borrower',
+                 effective_date='2023-03-01', status='completed', move_type='permanent')
+        result = evaluate_valuations(self.store, '2026-10-10T00:00:00Z')
+        self.assertEqual(result['exclusions'][0]['reason'], 'undisclosed_fee')
+        self.put('transfer', id='target', fee_amount=0, currency='EUR')
+        self.assertEqual(evaluate_valuations(self.store, '2026-10-10T00:00:00Z')['sample_size'], 1)

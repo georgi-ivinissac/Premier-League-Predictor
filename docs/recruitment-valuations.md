@@ -108,3 +108,10 @@ required before non-moves become negatives. Outside-pool moves are reported.
 Mixed currencies disable the fee baseline. Completion is a choice proxy, not
 sporting success. Use `transfers`, `contracts` and `valuations` local export
 capabilities to declare their coverage independently of recruitment assumptions.
+
+Step 156: `evaluate_valuations` pairs the latest eligible value of each kind and
+currency with its first later completed permanent transfer within 180 days. It
+reports absolute/signed error and empirical range coverage separately by kind and
+currency, with snapshot/source revisions. Undisclosed fees are excluded, disclosed
+zero fees remain observations and currency mismatches are excluded. Retrospective
+estimates are identified. No later fee trains the earlier comparable estimate.

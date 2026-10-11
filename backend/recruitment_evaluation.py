@@ -134,3 +134,67 @@ def evaluate_transfers(store, evaluated_at, recorded_at=None, horizon_days=180, 
                 limitations=['club choices reflect budgets, scouting and private information',
                              'coverage declarations are required to label non-moves',
                              'candidate pool selection affects measured ranking'])
+
+
+def evaluate_valuations(store, evaluated_at, recorded_at=None, horizon_days=180):
+    cutoff = utc_timestamp(evaluated_at)
+    if type(horizon_days) is not int or horizon_days <= 0:
+        raise DataError('Valuation evaluation horizon must be positive')
+    moves = list(snapshots(store, 'transfer', cutoff, recorded_at, status='completed', move_type='permanent'))
+    paired, excluded = {}, []
+    for value in snapshots(store, 'valuation', cutoff, recorded_at):
+        data = value['data']
+        if data['effective_date'] > cutoff[:10]:
+            continue
+        if data['status'] != 'available':
+            excluded.append(dict(id=value['entity_id'], reason='valuation_unavailable'))
+            continue
+        driver_cutoff = data['drivers_json'].get('data_cutoff')
+        if driver_cutoff and utc_timestamp(driver_cutoff)[:10] > data['effective_date']:
+            raise DataError('Valuation input cutoff follows its effective date')
+        later = [move for move in moves if move['data']['player_id'] == data['player_id']
+                 and 0 < (date.fromisoformat(move['data']['effective_date'])
+                          - date.fromisoformat(data['effective_date'])).days <= horizon_days
+                 and move['data']['effective_date'] <= cutoff[:10]]
+        later.sort(key=lambda move: (move['data']['effective_date'], move['entity_id']))
+        if not later:
+            excluded.append(dict(id=value['entity_id'], reason='later_completed_fee_unavailable'))
+            continue
+        move = later[0]
+        key = (move['entity_id'], data['kind'], data['currency'])
+        # One most recent estimate per observed move/kind/currency, not repeated snapshots.
+        previous = paired.get(key)
+        if previous is None or (data['effective_date'], value['entity_id']) > (
+                previous[0]['data']['effective_date'], previous[0]['entity_id']):
+            paired[key] = (value, move)
+    rows = []
+    for value, move in paired.values():
+        data, transfer = value['data'], move['data']
+        if transfer['fee_amount'] is None:
+            excluded.append(dict(id=value['entity_id'], transfer=evidence(move), reason='undisclosed_fee'))
+            continue
+        if transfer['currency'] != data['currency']:
+            excluded.append(dict(id=value['entity_id'], transfer=evidence(move), reason='currency_mismatch'))
+            continue
+        low, high = data['low_amount'], data['high_amount']
+        center = data['drivers_json'].get('central_estimate')
+        center = (low + high) / 2 if center is None else center
+        if type(center) not in (int, float) or not math.isfinite(center) or center < 0:
+            raise DataError('Valuation central estimate must be finite and nonnegative')
+        observed = transfer['fee_amount']
+        rows.append(dict(valuation=evidence(value), transfer=evidence(move), player_id=data['player_id'],
+                         kind=data['kind'], currency=data['currency'], observed_fee=observed,
+                         low_amount=low, high_amount=high, estimate=center, absolute_error=abs(center - observed),
+                         signed_error=center - observed, within_range=int(low <= observed <= high),
+                         retrospective=(value['first_known_at'] or value['observed_at'])[:10] > data['effective_date']))
+    groups = {}
+    for kind, currency in sorted({(row['kind'], row['currency']) for row in rows}):
+        group = [row for row in rows if (row['kind'], row['currency']) == (kind, currency)]
+        groups[kind + ':' + currency] = dict(sample_size=len(group),
+            mean_absolute_error=sum(row['absolute_error'] for row in group) / len(group),
+            mean_signed_error=sum(row['signed_error'] for row in group) / len(group),
+            range_coverage=sum(row['within_range'] for row in group) / len(group))
+    return dict(evaluated_at=cutoff, horizon_days=horizon_days, sample_size=len(rows), rows=rows,
+                metrics=groups, exclusions=excluded, flags=[] if rows else ['valuation_evaluation_unavailable'],
+                limitations=['observed fees are conditional on completed and disclosed moves',
+                             'market values and negotiated fees measure different concepts'])
