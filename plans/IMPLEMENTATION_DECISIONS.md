@@ -364,3 +364,37 @@ docs/personnel-ratings.md and reports/milestone4-verification.md.
   logistic loss and worsen it in the other four samples; real tactical/rating coverage
   is absent, so their benefit remains unproven. Registry artifacts replay all 899
   selected test forecasts; 218 tests pass. Final test outcomes do not revise model choice.
+
+## Milestone 7 (steps 144-157)
+
+- Step 144: Reviewed dated manager requirements define system-specific role targets;
+  current-squad fit uses canonical profiles and loan-aware first-team membership.
+- Step 145: Supplied external pools use the same evidence and scoring, with current
+  squad members excluded and unknown profiles unavailable.
+- Step 146: Roles rank target attainment with strengths/gaps; definite depth gaps
+  require complete membership, and overlapping roles are not formation assignments.
+- Step 147: Feasibility checks reviewed eligibility, availability, age policy,
+  contracts/loans, fees, annual wages and individual budgets. Unknown facts remain
+  unknown. Sporting ratings are a contribution proxy, not learned causal impact.
+- Step 148: Immutable content-addressed recommendations remain separate from
+  sourced reports and completed moves; publication is never backdated.
+- Step 149: Market ranges require three independent earlier comparable transfers
+  with pre-move performance, age, position, contract and injury evidence.
+- Step 150: Published, estimated-market and expected-fee records remain separate;
+  market value never fills a missing expected transfer fee.
+- Step 151: Monetary values require explicit currency codes; mixed currencies
+  are not pooled without documented conversion.
+- Step 152: Direct exchange-rate conversion retains original value, dated rate,
+  knowledge cutoff and revision; future/ambiguous/missing rates are rejected.
+- Step 153: Missing or low-confidence evidence gives null amounts and explicit
+  flags. The valuation CLI covers one or all dated tracked players.
+- Step 154: Later reviewed role/performance observations evaluate saved fit;
+  retrospective reconstructions and missing follow-up remain explicit.
+- Step 155: Same-pool rating, fee and canonical-ID baselines compare later moves;
+  mature horizons and complete transfer coverage are required to label non-moves.
+- Step 156: Later disclosed fees evaluate each value kind/currency separately;
+  undisclosed fees are excluded and genuine zero fees retained.
+- Step 157: Publish selection/disclosure limitations and reproducible five-league
+  synthetic acceptance. No real manager-fit, ranking or valuation benefit is
+  claimed. See `reports/milestone7-verification.md` for validation and the existing
+  scikit-learn DLL environment block affecting full-suite discovery.

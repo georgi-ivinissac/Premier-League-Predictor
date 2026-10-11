@@ -194,7 +194,37 @@ def evaluate_valuations(store, evaluated_at, recorded_at=None, horizon_days=180)
             mean_absolute_error=sum(row['absolute_error'] for row in group) / len(group),
             mean_signed_error=sum(row['signed_error'] for row in group) / len(group),
             range_coverage=sum(row['within_range'] for row in group) / len(group))
+    exclusion_counts = {}
+    for row in excluded:
+        exclusion_counts[row['reason']] = exclusion_counts.get(row['reason'], 0) + 1
     return dict(evaluated_at=cutoff, horizon_days=horizon_days, sample_size=len(rows), rows=rows,
                 metrics=groups, exclusions=excluded, flags=[] if rows else ['valuation_evaluation_unavailable'],
+                selection_audit=dict(paired_moves=len(paired), scored_moves=len(rows),
+                                     exclusion_counts=exclusion_counts,
+                                     fee_disclosure_rate=sum(move['data']['fee_amount'] is not None for _, move in paired.values()) / len(paired) if paired else None),
                 limitations=['observed fees are conditional on completed and disclosed moves',
-                             'market values and negotiated fees measure different concepts'])
+                             'market values and negotiated fees measure different concepts',
+                             'undisclosed fees are missing, never zero or inferred observations',
+                             'non-transferred players and private negotiations are absent',
+                             'published estimates may be influenced by transfer reporting',
+                             'add-ons, loan obligations, taxes and wage costs may differ by source'])
+
+
+def main():
+    import argparse
+    import json
+    from backend.canonical import CanonicalStore
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    parser.add_argument('--evaluated-at', required=True)
+    parser.add_argument('--recorded-at')
+    args = parser.parse_args()
+    with CanonicalStore(args.database) as store:
+        result = dict(fit=evaluate_fit(store, args.evaluated_at, args.recorded_at),
+                      transfers=evaluate_transfers(store, args.evaluated_at, args.recorded_at),
+                      valuations=evaluate_valuations(store, args.evaluated_at, args.recorded_at))
+        print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()

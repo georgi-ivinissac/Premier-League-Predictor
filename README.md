@@ -151,3 +151,19 @@ The enabled public text and optional local providers require no credentials. `cr
 `provider.credentials()` resolves the environment on demand and rejects absent or blank required values. Its returned object hides values in its representation; `.values` is for an adapter that implements the provider's documented authentication protocol. Current public HTTP adapters reject configured credentials as unsupported authentication rather than guessing a scheme. The configuration CLI never prints secret values.
 
 Environment files and local overrides are ignored by Git. Environment files are not automatically loaded. Keep secrets out of JSON and URLs.
+
+## Recruitment and valuations
+
+Milestone 7 adds dated manager/squad suitability, role alternatives and depth,
+transfer feasibility, comparable-transfer market ranges and later-outcome evaluation.
+Published values, estimated market values and expected fees remain separate.
+Missing preferences, eligibility, budgets, wages or comparable evidence are explicit.
+Reviewed local exports are required; real recruitment and valuation benefit remains
+unmeasured. See [contracts and runnable commands](docs/recruitment-valuations.md)
+and [five-league synthetic acceptance](reports/milestone7-verification.md).
+
+```powershell
+python -m backend.recruitment --database data/canonical/football.sqlite --club CLUB --manager MANAGER --candidates PLAYER1 PLAYER2 --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --save
+python -m backend.valuations --database data/canonical/football.sqlite --all --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --currency EUR --save
+python -m backend.recruitment_evaluation --database data/canonical/football.sqlite --evaluated-at 2026-10-10T00:00:00Z
+```

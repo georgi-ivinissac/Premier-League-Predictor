@@ -4,11 +4,11 @@ Based on [PLAN.md](PLAN.md). Steps are numbered continuously across milestones, 
 
 ## Current progress
 
-Milestones 1-6 are complete (steps 1-143), with the real-data limits below. The checklist marks
-**143 of 212 steps complete**. Frontend steps 161-175 remain pending.
+Milestones 1-7 are implemented (steps 1-157), with the real-data limits below. The checklist marks
+**157 of 212 steps complete**. Frontend steps 161-175 remain pending.
 The merged results-only baseline work includes frequency and Poisson forecasts,
 chronological evaluation, immutable forecast tracking, settlement, and leakage
-audits. The full suite passes **218 tests**; five-league baseline evaluations reproduce
+audits. The milestone 6 verification recorded **218 passing tests**; five-league baseline evaluations reproduce
 across **1,438 fixtures**. See [baseline verification](../reports/baseline-verification.md)
 for measured results and historical-source limitations.
 
@@ -26,8 +26,16 @@ personnel and environmental coverage prevents measured tactical/rating benefit
 claims. See [contracts](../docs/tactical-analytics.md) and
 [measured verification](../reports/milestones5-6-verification.md).
 
-**Next: step 144**, manager-player fit, begins milestone 7.
-Steps 144-212 remain pending.
+Milestone 7 adds dated manager fit, role/depth rankings, transfer feasibility,
+separate value/fee fields, comparable-transfer ranges, currency conversions and
+chronological evaluation with explicit selection bias. **26 focused tests pass**
+and the five-league synthetic acceptance reproduces; real recruitment/valuation
+benefit remains unmeasured. Full-suite validation currently encounters a Windows
+Application Control block on an existing scikit-learn DLL. See
+[contracts](../docs/recruitment-valuations.md) and [verification](../reports/milestone7-verification.md).
+
+**Next: step 158**, the API contract, begins milestone 8.
+Steps 158-212 remain pending.
 
 ## Milestone 1: Competition configuration and historical imports
 
@@ -232,6 +240,8 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 7: Manager fit, transfer candidates, and valuations
 
+**Status: implemented (steps 144-157), with real personnel/transfer evidence unavailable.**
+
 144. [x] Score current squad members against each manager's preferred roles and system.
 145. [x] Score external candidates against each manager's preferred roles and system.
 146. [x] Rank suitable players by role with explanations of strengths, gaps, squad balance, and depth.
@@ -245,7 +255,7 @@ contribution and absolute cross-league quality are not yet validated.
 154. [x] Evaluate manager-player fit against later role and performance observations.
 155. [x] Evaluate transfer rankings against simple baselines.
 156. [x] Evaluate valuations against later observed fees.
-157. [ ] Document undisclosed fees and selection bias in valuation evaluation.
+157. [x] Document undisclosed fees and selection bias in valuation evaluation.
 
 **Complete when:** club/manager views explain suitable players and feasible candidates, and player profiles show dated values or explicit evidence gaps.
 

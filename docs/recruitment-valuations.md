@@ -115,3 +115,48 @@ reports absolute/signed error and empirical range coverage separately by kind an
 currency, with snapshot/source revisions. Undisclosed fees are excluded, disclosed
 zero fees remain observations and currency mismatches are excluded. Retrospective
 estimates are identified. No later fee trains the earlier comparable estimate.
+
+Step 157: valuation evaluations expose disclosure rate, paired/scored counts and
+exclusion reasons. Undisclosed fees remain null, distinct from disclosed free moves.
+The evaluated population excludes non-transferred players and private negotiations;
+disclosure and candidate-pool selection can bias results. Add-ons, taxes, wages and
+loan obligations can make sourced fees incomparable. These metrics describe the
+observed sample, not general valuation accuracy or causal recruitment benefit.
+No real benefit is measured until reviewed personnel and transfer evidence arrives.
+See [five-league acceptance](../reports/milestone7-verification.md).
+
+```powershell
+python -m backend.recruitment_evaluation --database data/canonical/football.sqlite --evaluated-at 2026-10-10T00:00:00Z
+python -m backend.verify_recruitment --report reports/milestone7-verification.md
+python -m unittest tests.test_recruitment tests.test_valuations tests.test_recruitment_evaluation
+```
+
+Recruitment and value outputs keep effective dates, knowledge/recording cutoffs,
+methodology versions and exact source revisions. Saved derived outputs become
+known when generated. Currency-converted expected fees are selected in the club's
+budget currency. Candidate availability and fee budgets are individual constraints;
+a returned list does not authorize or forecast any transfer.
+
+Example reviewed manager input (inside the local export's canonical data object):
+
+```json
+{
+  "id": "manager-requirements-2026",
+  "kind": "manager_requirements",
+  "subject_id": "MANAGER",
+  "effective_from": "2026-07-01",
+  "effective_to": "2027-07-01",
+  "definition_version": "reviewed-requirements-v1",
+  "details_json": {
+    "reviewed": true,
+    "system": "4-3-3 possession",
+    "roles": {
+      "creator": {"positions": ["CM"], "targets": {"passing": 60, "creation": 60}, "depth": 2}
+    }
+  }
+}
+```
+
+The surrounding export must cite the source/terms, confirm rights, retain retrieval
+time and declare coverage. A reviewer supplies requirements and eligibility; the
+system does not invent manager preferences or legal permission from missing data.

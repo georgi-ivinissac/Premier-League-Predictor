@@ -1,4 +1,8 @@
 import unittest
+import io
+import json
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 from backend.recruitment import player_fit, save_fit, rank_transfers, save_recommendation
 from backend.recruitment_evaluation import evaluate_fit, evaluate_transfers, evaluate_valuations
@@ -82,5 +86,25 @@ class RecruitmentEvaluationTests(unittest.TestCase):
                  effective_date='2023-03-01', status='completed', move_type='permanent')
         result = evaluate_valuations(self.store, '2026-10-10T00:00:00Z')
         self.assertEqual(result['exclusions'][0]['reason'], 'undisclosed_fee')
+        self.assertEqual(result['selection_audit']['fee_disclosure_rate'], 0)
+        self.assertEqual(result['selection_audit']['exclusion_counts']['undisclosed_fee'], 1)
         self.put('transfer', id='target', fee_amount=0, currency='EUR')
         self.assertEqual(evaluate_valuations(self.store, '2026-10-10T00:00:00Z')['sample_size'], 1)
+
+    def test_recruitment_valuation_and_evaluation_cli_output_contracts(self):
+        from backend import recruitment, valuations, recruitment_evaluation
+        self.setup_transfer()
+        commands = [
+            (recruitment.main, ['--club', 'club', '--manager', 'manager', '--candidates', 'p3',
+             '--as-of', '2023-02-01', '--known-at', '2023-02-01T00:00:00Z']),
+            (valuations.main, ['--all', '--as-of', '2023-02-01', '--known-at', '2023-02-01T00:00:00Z']),
+            (recruitment_evaluation.main, ['--evaluated-at', '2026-10-10T00:00:00Z'])]
+        results = []
+        for command, args in commands:
+            output = io.StringIO()
+            with patch('sys.argv', ['command', '--database', str(self.store.path), *args]), redirect_stdout(output):
+                command()
+            results.append(json.loads(output.getvalue()))
+        self.assertEqual(results[0]['candidates'][0]['player_id'], 'p3')
+        self.assertEqual(len(results[1]), 3)
+        self.assertEqual(set(results[2]), {'fit', 'transfers', 'valuations'})

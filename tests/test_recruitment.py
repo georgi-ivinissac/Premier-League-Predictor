@@ -2,13 +2,15 @@ import unittest
 
 from backend.recruitment import player_fit, squad_fit, external_fit, rank_roles, validate_input
 from backend.temporal import DataError
-from backend.recruitment import rank_transfers, save_recommendation, transfer_activity
+from backend.recruitment import rank_transfers, save_recommendation, transfer_activity, save_fit
+from backend.valuations import convert_value, save_valuation
 from tests import test_personnel as fixtures
 
 
 class RecruitmentTests(unittest.TestCase):
     setUp = fixtures.PersonnelTests.setUp
     put = fixtures.PersonnelTests.put
+    export = fixtures.PersonnelTests.export
 
     def setup_fit(self):
         self.put('recruitment_input', id='requirements', kind='manager_requirements', subject_id='manager',
@@ -134,3 +136,51 @@ class RecruitmentTests(unittest.TestCase):
         self.assertEqual(current['recommendations'][0]['label'], 'recommendation')
         with self.assertRaises(DataError):
             self.put('event', id=saved, details_json={'changed': True})
+
+    def test_recommendation_replay_with_later_clock_preserves_creation_timestamp(self):
+        self.setup_transfer()
+        result = rank_transfers(self.store, 'club', 'manager', ['p3'], '2023-02-01', '2023-02-01T00:00:00Z')
+        saved = save_recommendation(self.store, result)
+        original = self.store.current('event', saved)
+        self.store.clock = lambda: '2026-10-10T12:00:00Z'
+        self.assertEqual(saved, save_recommendation(self.store, result))
+        self.assertEqual(original, self.store.current('event', saved))
+
+    def test_converted_fee_is_selected_in_club_budget_currency(self):
+        self.setup_transfer()
+        self.put('valuation', id='fee', currency='GBP')
+        self.put('exchange_rate', id='fx', base_currency='GBP', quote_currency='EUR',
+                 effective_date='2023-01-01', rate=1.1, definition_version='v1')
+        value = self.store.current('valuation', 'fee')
+        value.pop('id')
+        converted = convert_value(self.store, value, 'EUR', '2023-02-01T00:00:00Z')
+        save_valuation(self.store, converted)
+        self.store.clock = lambda: '2026-10-10T12:00:00Z'
+        # Saved converted value is known when generated, so inspect a current view.
+        candidate = rank_transfers(self.store, 'club', 'manager', ['p3'], '2026-10-11',
+                                   '2026-10-11T00:00:00Z')['candidates'][0]
+        self.assertEqual(candidate['expected_fee']['currency'], 'EUR')
+        self.assertEqual(candidate['expected_fee']['high_amount'], 11_000_000)
+
+    def test_fit_snapshot_is_immutable_and_replay_preserves_original_timestamp(self):
+        self.setup_fit()
+        fit = player_fit(self.store, 'manager', 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        identifier = save_fit(self.store, fit)
+        original = self.store.current('event', identifier)
+        self.store.clock = lambda: '2026-10-10T12:00:00Z'
+        self.assertEqual(identifier, save_fit(self.store, fit))
+        self.assertEqual(original, self.store.current('event', identifier))
+        with self.assertRaises(DataError):
+            self.put('event', id=identifier, details_json={'changed': True})
+
+    def test_reviewed_export_retains_raw_input_and_rejects_invalid_role_atomically(self):
+        data = dict(id='imported', kind='manager_requirements', subject_id='manager',
+                    effective_from='2023-01-01', definition_version='v1', details_json=dict(reviewed=True,
+                    system='4-3-3', roles={'creator': dict(positions=['CM'], targets={'passing': 60}, depth=2)}))
+        result = self.export('recruitment', [dict(kind='recruitment_input', data=data)])
+        self.assertIn('content_hash', self.store.get('recruitment_input', 'imported')['provenance'])
+        self.assertEqual(result['rows']['recruitment_input'], 1)
+        data['details_json']['roles'] = {'unsupported': {}}
+        with self.assertRaises(DataError):
+            self.export('recruitment', [dict(kind='recruitment_input', data=data)])
+        self.assertEqual(len(self.store.history('recruitment_input', 'imported')), 1)

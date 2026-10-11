@@ -150,10 +150,11 @@ def rank_roles(store, club_id, manager_id, player_ids, day, known_at, recorded_a
                 roles=roles, squad=squad['squad'], methodology_version=METHODOLOGY)
 
 
-def dated_value(store, player_id, kind, day, cutoff, recorded_at=None):
+def dated_value(store, player_id, kind, day, cutoff, recorded_at=None, currency=None):
     rows = [row for row in snapshots(store, 'valuation', cutoff, recorded_at, player_id=player_id)
             if row['data']['kind'] == kind and row['data']['effective_date'] <= day
-            and row['data']['drivers_json'].get('data_cutoff', cutoff) <= cutoff]
+            and utc_timestamp(row['data']['drivers_json'].get('data_cutoff', cutoff)) <= cutoff
+            and (currency is None or row['data']['currency'] == currency)]
     if not rows:
         return None
     latest = max(row['data']['effective_date'] for row in rows)
@@ -179,7 +180,7 @@ def rank_transfers(store, club_id, manager_id, player_ids, day, known_at, record
         registrations = relations_as_of(store, 'squad_membership', day, cutoff, recorded_at, player_id=player_id)
         loans = [row for row in registrations if row['data']['kind'] in ('loan_in', 'loan_out')]
         availability = relations_as_of(store, 'availability', day, cutoff, recorded_at, player_id=player_id)
-        fee = dated_value(store, player_id, 'expected_fee', day, cutoff, recorded_at)
+        fee = dated_value(store, player_id, 'expected_fee', day, cutoff, recorded_at, policy.get('currency'))
         rating = resolve_rating(store, player_id, day, cutoff, recorded_at)
         supported = [(role, item) for role, item in fit['roles'].items() if item['score'] is not None]
         best = max(supported, key=lambda item: (item[1]['score'], item[0])) if supported else None
@@ -247,6 +248,8 @@ def rank_transfers(store, club_id, manager_id, player_ids, day, known_at, record
 
 def save_recommendation(store, result):
     identifier = stable_id('recruitment', result)
+    if store.current('event', identifier):
+        return identifier
     created_at = utc_timestamp(store.clock())
     store.put('event', dict(id=identifier, club_id=result['club_id'],
               event_type='recruitment_recommendation', occurred_at=created_at,
@@ -258,6 +261,8 @@ def save_recommendation(store, result):
 
 def save_fit(store, result):
     identifier = stable_id('manager-fit', result)
+    if store.current('event', identifier):
+        return identifier
     created_at = utc_timestamp(store.clock())
     store.put('event', dict(id=identifier, player_id=result['player_id'],
               event_type='recruitment_fit', occurred_at=created_at, occurred_date=created_at[:10],
