@@ -262,10 +262,10 @@ CREATE TABLE IF NOT EXISTS observations (
 CREATE TRIGGER IF NOT EXISTS revisions_no_update BEFORE UPDATE ON revisions
 BEGIN SELECT RAISE(ABORT, 'Revision history is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS recruitment_events_no_update BEFORE UPDATE ON events
-WHEN OLD.event_type = 'recruitment_recommendation'
+WHEN OLD.event_type IN ('recruitment_recommendation','recruitment_fit')
 BEGIN SELECT RAISE(ABORT, 'Recruitment snapshots are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS recruitment_events_no_delete BEFORE DELETE ON events
-WHEN OLD.event_type = 'recruitment_recommendation'
+WHEN OLD.event_type IN ('recruitment_recommendation','recruitment_fit')
 BEGIN SELECT RAISE(ABORT, 'Recruitment snapshots are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS revisions_no_delete BEFORE DELETE ON revisions
 BEGIN SELECT RAISE(ABORT, 'Revision history is append-only'); END;

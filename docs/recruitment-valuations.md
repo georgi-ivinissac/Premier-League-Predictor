@@ -91,3 +91,11 @@ dated tracked player (including unavailable outputs):
 ```powershell
 python -m backend.valuations --database data/canonical/football.sqlite --all --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --currency EUR --save
 ```
+
+Step 154: `save_fit` retains immutable fit snapshots. `evaluate_fit` pairs each
+with the first later reviewed `recruitment_fit_observation` within 180 days for the
+same player and manager. Imports declare role, minutes, a 0-100 performance index
+and its definition version. Outputs include role adoption and pairwise performance
+concordance, grouped by metric definition; absent observations remain unavailable.
+Same-day/prior outcomes and other managers are excluded. Retrospective snapshots
+are identified; observed associations do not establish causal benefit.

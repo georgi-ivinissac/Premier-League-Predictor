@@ -256,6 +256,16 @@ def save_recommendation(store, result):
     return identifier
 
 
+def save_fit(store, result):
+    identifier = stable_id('manager-fit', result)
+    created_at = utc_timestamp(store.clock())
+    store.put('event', dict(id=identifier, player_id=result['player_id'],
+              event_type='recruitment_fit', occurred_at=created_at, occurred_date=created_at[:10],
+              timestamp_precision='instant', details_json=result),
+              dict(provider='derived', source='backend.recruitment:' + METHODOLOGY), first_known_at=created_at)
+    return identifier
+
+
 def transfer_activity(store, club_id, day, known_at, recorded_at=None):
     day, cutoff = bounds(day, known_at)
     recommendations = [dict(label='recommendation', timestamp=row['data']['occurred_at'],

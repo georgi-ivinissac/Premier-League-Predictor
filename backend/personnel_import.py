@@ -15,7 +15,7 @@ CAPABILITIES['lineups'] = {'lineup'}
 CAPABILITIES['availability'] = {'availability'}
 CAPABILITIES['manager_tenures'] = {'manager_tenure'}
 CAPABILITIES['club_statistics'] = {'profile_input'}
-CAPABILITIES['recruitment'] = {'recruitment_input', 'contract', 'transfer', 'valuation', 'exchange_rate'}
+CAPABILITIES['recruitment'] = {'recruitment_input', 'contract', 'transfer', 'valuation', 'exchange_rate', 'event'}
 IDENTITIES = {'competition', 'season', 'club', 'player', 'manager', 'fixture', 'provider_mapping'}
 PARSER_VERSION = 'personnel-export-v1'
 
@@ -75,6 +75,9 @@ def import_export(store, path, raw_directory):
 
 
 def validate_personnel(store, kind, data):
+    if kind == 'event':
+        from backend.recruitment_evaluation import validate_observation
+        validate_observation(data)
     if kind == 'recruitment_input':
         from backend.recruitment import validate_input
         validate_input(store, data)
