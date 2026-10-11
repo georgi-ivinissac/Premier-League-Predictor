@@ -16,6 +16,7 @@ from backend.temporal import (DataError, event_timestamp, iso_date, normalize_ki
 
 SCHEMA_VERSION = 1
 ENTITY_TABLES = {
+    'exchange_rate': 'exchange_rates',
     'recruitment_input': 'recruitment_inputs',
     'condition_observation': 'condition_observations',
     'competition': 'competitions', 'season': 'seasons', 'club': 'clubs',
@@ -192,7 +193,7 @@ class CanonicalStore:
             else:
                 if not isinstance(value, str) or not value.strip():
                     raise DataError('Text fields require nonempty strings or explicit null')
-                prepared[key] = (currency_code(value) if key == 'currency' else
+                prepared[key] = (currency_code(value) if key in ('currency', 'base_currency', 'quote_currency') else
                                  iso_date(value) if key in DATE_FIELDS else
                                  utc_timestamp(value) if key in TIMESTAMP_FIELDS else value)
         return prepared

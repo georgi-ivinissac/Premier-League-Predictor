@@ -1,7 +1,7 @@
 import unittest
 
 from backend.ratings import METHODOLOGY as RATING_METHOD
-from backend.valuations import estimate_market_value, save_valuation, player_values
+from backend.valuations import estimate_market_value, save_valuation, player_values, convert_value
 from tests import test_personnel as fixtures
 from backend.temporal import DataError
 
@@ -71,3 +71,31 @@ class ValuationTests(unittest.TestCase):
         result = estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
         self.assertEqual(result['status'], 'unavailable')
         self.assertIn('currency_mismatch', [row['reason'] for row in result['drivers_json']['exclusions']])
+
+    def test_conversion_retains_rate_date_original_amounts_and_historical_revision(self):
+        self.setup_values()
+        value = estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.put('exchange_rate', id='fx', base_currency='EUR', quote_currency='GBP',
+                 effective_date='2023-01-31', rate=0.8, definition_version='synthetic-v1')
+        converted = convert_value(self.store, value, 'GBP', '2023-02-01T00:00:00Z')
+        self.assertEqual(converted['low_amount'], 800_000)
+        self.assertEqual(converted['exchange_rate_date'], '2023-01-31')
+        self.assertEqual(converted['drivers_json']['original_value'], value)
+        self.known = '2023-03-01T00:00:00Z'
+        self.put('exchange_rate', id='fx', rate=0.9)
+        self.assertEqual(converted, convert_value(self.store, value, 'GBP', '2023-02-01T00:00:00Z'))
+        with self.assertRaises(DataError):
+            convert_value(self.store, value, 'USD', '2023-02-01T00:00:00Z')
+
+    def test_future_or_ambiguous_exchange_rates_are_rejected(self):
+        self.setup_values()
+        value = estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.put('exchange_rate', id='fx', base_currency='EUR', quote_currency='GBP',
+                 effective_date='2023-02-02', rate=0.8, definition_version='v1')
+        with self.assertRaises(DataError):
+            convert_value(self.store, value, 'GBP', '2023-02-01T00:00:00Z')
+        self.put('exchange_rate', id='fx', effective_date='2023-01-31')
+        self.put('exchange_rate', id='other', base_currency='EUR', quote_currency='GBP',
+                 effective_date='2023-01-31', rate=0.7, definition_version='v1')
+        with self.assertRaises(DataError):
+            convert_value(self.store, value, 'GBP', '2023-02-01T00:00:00Z')

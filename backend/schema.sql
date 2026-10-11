@@ -1,6 +1,13 @@
 -- Canonical schema v1. Date intervals use [effective_from, effective_to).
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE IF NOT EXISTS exchange_rates (
+    id TEXT PRIMARY KEY, base_currency TEXT NOT NULL, quote_currency TEXT NOT NULL,
+    effective_date TEXT NOT NULL, rate REAL NOT NULL CHECK (rate > 0),
+    definition_version TEXT NOT NULL,
+    CHECK (base_currency != quote_currency)
+);
+
 -- Reviewed recruitment assumptions; revisions preserve the original knowledge date.
 CREATE TABLE IF NOT EXISTS recruitment_inputs (
     id TEXT PRIMARY KEY,

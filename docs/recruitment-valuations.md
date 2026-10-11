@@ -71,3 +71,13 @@ Step 151: every available value, disclosed fee and known wage records its curren
 Currency fields and reviewed monetary constraints require explicit uppercase
 three-letter codes; syntax validation does not certify a currency's legal status.
 Comparable fees from different currencies are excluded rather than silently pooled.
+
+Step 152: reviewed local `exchange_rate` records declare base currency, quote
+currency, effective date, positive direct rate and definition version. `convert_value`
+selects the latest unique rate available by both the value date and knowledge cutoff.
+The converted record retains original amounts, rate/source revision and
+`exchange_rate_date`. Missing, ambiguous and future rates are rejected. No live rate
+is fetched, inversion assumed, or missing rate invented. Historical rates may be
+old; their dates remain visible. Save a converted value explicitly if it should
+be used for a club's fee comparison; ambiguous same-date value records need source
+resolution rather than automatic precedence.

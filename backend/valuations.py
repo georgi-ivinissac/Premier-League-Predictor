@@ -6,7 +6,7 @@ from backend.canonical import stable_id, currency_code
 from backend.historical import snapshots, relations_as_of
 from backend.ratings import METHODOLOGY as RATING_METHOD
 from backend.recruitment import bounds, evidence, dated_value
-from backend.temporal import utc_timestamp
+from backend.temporal import DataError, iso_date, utc_timestamp
 
 METHODOLOGY = 'comparable-market-value-v1'
 
@@ -127,3 +127,32 @@ def player_values(store, player_id, day, known_at, recorded_at=None):
             data=dict(kind=kind, status='unavailable', low_amount=None, high_amount=None),
             flags=['value_unavailable_or_ambiguous'])
     return result
+
+
+def convert_value(store, value, to_currency, known_at, recorded_at=None):
+    """Explicit direct-pair conversion; retains original evidence and rate date."""
+    currency_code(to_currency)
+    currency_code(value['currency'])
+    cutoff = utc_timestamp(known_at)
+    day = iso_date(value['effective_date'])
+    if value['currency'] == to_currency:
+        return dict(value)
+    if value['status'] != 'available':
+        raise DataError('Cannot convert an unavailable value')
+    rows = [row for row in snapshots(store, 'exchange_rate', cutoff, recorded_at,
+            base_currency=value['currency'], quote_currency=to_currency)
+            if row['data']['effective_date'] <= min(day, cutoff[:10])]
+    latest = max((row['data']['effective_date'] for row in rows), default=None)
+    rows = [row for row in rows if row['data']['effective_date'] == latest]
+    if len(rows) != 1:
+        raise DataError('Dated direct exchange rate unavailable or ambiguous')
+    rate = rows[0]
+    drivers = dict(value['drivers_json'])
+    drivers.update(original_value=value, conversion=dict(rate=rate['data']['rate'],
+                    base_currency=value['currency'], quote_currency=to_currency,
+                    evidence=evidence(rate), exchange_rate_date=latest, conversion_known_at=cutoff))
+    if drivers.get('central_estimate') is not None:
+        drivers['central_estimate'] *= rate['data']['rate']
+    return dict(value, low_amount=value['low_amount'] * rate['data']['rate'],
+                high_amount=value['high_amount'] * rate['data']['rate'], currency=to_currency,
+                exchange_rate_date=latest, drivers_json=drivers)
