@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import re
 import sqlite3
 import unicodedata
 from contextlib import contextmanager
@@ -15,6 +16,8 @@ from backend.temporal import (DataError, event_timestamp, iso_date, normalize_ki
 
 SCHEMA_VERSION = 1
 ENTITY_TABLES = {
+    'exchange_rate': 'exchange_rates',
+    'recruitment_input': 'recruitment_inputs',
     'condition_observation': 'condition_observations',
     'competition': 'competitions', 'season': 'seasons', 'club': 'clubs',
     'player': 'players', 'manager': 'managers', 'venue': 'venues',
@@ -45,6 +48,12 @@ def canonical_json(value):
 
 def stable_id(prefix, *parts):
     return prefix + '-' + hashlib.sha256(canonical_json(parts).encode('utf-8')).hexdigest()[:24]
+
+
+def currency_code(value):
+    if not isinstance(value, str) or re.fullmatch(r'[A-Z]{3}', value) is None:
+        raise DataError('Currency requires an explicit uppercase three-letter code')
+    return value
 
 
 def normalized_name(name):
@@ -184,7 +193,8 @@ class CanonicalStore:
             else:
                 if not isinstance(value, str) or not value.strip():
                     raise DataError('Text fields require nonempty strings or explicit null')
-                prepared[key] = (iso_date(value) if key in DATE_FIELDS else
+                prepared[key] = (currency_code(value) if key in ('currency', 'base_currency', 'quote_currency') else
+                                 iso_date(value) if key in DATE_FIELDS else
                                  utc_timestamp(value) if key in TIMESTAMP_FIELDS else value)
         return prepared
 

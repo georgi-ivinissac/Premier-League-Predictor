@@ -1,6 +1,22 @@
 -- Canonical schema v1. Date intervals use [effective_from, effective_to).
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE IF NOT EXISTS exchange_rates (
+    id TEXT PRIMARY KEY, base_currency TEXT NOT NULL, quote_currency TEXT NOT NULL,
+    effective_date TEXT NOT NULL, rate REAL NOT NULL CHECK (rate > 0),
+    definition_version TEXT NOT NULL,
+    CHECK (base_currency != quote_currency)
+);
+
+-- Reviewed recruitment assumptions; revisions preserve the original knowledge date.
+CREATE TABLE IF NOT EXISTS recruitment_inputs (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('manager_requirements','candidate','club_constraints')),
+    subject_id TEXT NOT NULL, effective_from TEXT NOT NULL, effective_to TEXT,
+    definition_version TEXT NOT NULL, details_json TEXT NOT NULL,
+    CHECK (effective_to IS NULL OR effective_to > effective_from)
+);
+
 -- Pre-forecast observations are revisioned through the canonical store.
 CREATE TABLE IF NOT EXISTS condition_observations (
     id TEXT PRIMARY KEY, fixture_id TEXT NOT NULL REFERENCES fixtures(id),
@@ -245,6 +261,18 @@ CREATE TABLE IF NOT EXISTS observations (
 );
 CREATE TRIGGER IF NOT EXISTS revisions_no_update BEFORE UPDATE ON revisions
 BEGIN SELECT RAISE(ABORT, 'Revision history is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS recruitment_events_no_update BEFORE UPDATE ON events
+WHEN OLD.event_type IN ('recruitment_recommendation','recruitment_fit')
+BEGIN SELECT RAISE(ABORT, 'Recruitment snapshots are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS recruitment_events_no_delete BEFORE DELETE ON events
+WHEN OLD.event_type IN ('recruitment_recommendation','recruitment_fit')
+BEGIN SELECT RAISE(ABORT, 'Recruitment snapshots are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS fit_events_no_update BEFORE UPDATE ON events
+WHEN OLD.event_type = 'recruitment_fit'
+BEGIN SELECT RAISE(ABORT, 'Fit snapshots are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS fit_events_no_delete BEFORE DELETE ON events
+WHEN OLD.event_type = 'recruitment_fit'
+BEGIN SELECT RAISE(ABORT, 'Fit snapshots are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS revisions_no_delete BEFORE DELETE ON revisions
 BEGIN SELECT RAISE(ABORT, 'Revision history is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS observations_no_update BEFORE UPDATE ON observations
