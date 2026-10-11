@@ -5,6 +5,7 @@ from datetime import date
 from backend.canonical import stable_id, currency_code
 from backend.historical import snapshots, relations_as_of
 from backend.ratings import METHODOLOGY as RATING_METHOD
+from backend.profiles import POSITION_WEIGHTS
 from backend.recruitment import bounds, evidence, dated_value
 from backend.temporal import DataError, iso_date, utc_timestamp
 
@@ -22,7 +23,7 @@ def valuation_features(store, player_id, day, cutoff, recorded_at=None):
     if age is None:
         flags.append('age_unavailable')
     position = data.get('position')
-    if not position:
+    if position not in POSITION_WEIGHTS:
         flags.append('position_unavailable')
     ratings = [row for row in snapshots(store, 'rating', cutoff, recorded_at,
                subject_kind='player', subject_id=player_id, methodology_version=RATING_METHOD)
@@ -34,6 +35,8 @@ def valuation_features(store, player_id, day, cutoff, recorded_at=None):
     rating = ratings[0] if len(ratings) == 1 else None
     if rating:
         refs.append(evidence(rating))
+        if (rating['data']['confidence'] or 0) < 0.2:
+            flags.append('performance_evidence_low_confidence')
     else:
         flags.append('performance_rating_unavailable_or_ambiguous')
     contracts = relations_as_of(store, 'contract', day, cutoff, recorded_at, player_id=player_id)
@@ -156,3 +159,31 @@ def convert_value(store, value, to_currency, known_at, recorded_at=None):
     return dict(value, low_amount=value['low_amount'] * rate['data']['rate'],
                 high_amount=value['high_amount'] * rate['data']['rate'], currency=to_currency,
                 exchange_rate_date=latest, drivers_json=drivers)
+
+
+def main():
+    import argparse
+    import json
+    from backend.canonical import CanonicalStore
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--database', required=True)
+    subjects = parser.add_mutually_exclusive_group(required=True)
+    subjects.add_argument('--player')
+    subjects.add_argument('--all', action='store_true')
+    parser.add_argument('--as-of', required=True)
+    parser.add_argument('--known-at', required=True)
+    parser.add_argument('--recorded-at')
+    parser.add_argument('--currency', default='EUR')
+    parser.add_argument('--save', action='store_true')
+    args = parser.parse_args()
+    with CanonicalStore(args.database) as store:
+        players = [row['entity_id'] for row in snapshots(store, 'player', args.known_at, args.recorded_at)] if args.all else [args.player]
+        results = [estimate_market_value(store, player, args.as_of, args.known_at,
+                   args.currency, args.recorded_at) for player in players]
+        if args.save:
+            results = [dict(id=save_valuation(store, result), **result) for result in results]
+        print(json.dumps(results, indent=2, allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()

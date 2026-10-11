@@ -81,3 +81,13 @@ is fetched, inversion assumed, or missing rate invented. Historical rates may be
 old; their dates remain visible. Save a converted value explicitly if it should
 be used for a club's fee comparison; ambiguous same-date value records need source
 resolution rather than automatic precedence.
+
+Step 153: unsupported positions, unknown ages, missing or ambiguous contract
+duration, unavailable injury status, stale/missing ratings, rating confidence below
+0.2 and fewer than three independent comparables produce `unavailable`, null amounts
+and explicit flags. No zero or invented price fills a gap. Run one player or every
+dated tracked player (including unavailable outputs):
+
+```powershell
+python -m backend.valuations --database data/canonical/football.sqlite --all --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --currency EUR --save
+```

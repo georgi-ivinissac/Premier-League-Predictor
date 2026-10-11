@@ -241,7 +241,7 @@ contribution and absolute cross-league quality are not yet validated.
 150. [x] Store published values, model-estimated market values, and expected transfer fees as separate fields.
 151. [x] Record valuation currencies.
 152. [x] Record exchange-rate dates for currency conversions.
-153. [ ] Mark values unavailable when evidence is insufficient.
+153. [x] Mark values unavailable when evidence is insufficient.
 154. [ ] Evaluate manager-player fit against later role and performance observations.
 155. [ ] Evaluate transfer rankings against simple baselines.
 156. [ ] Evaluate valuations against later observed fees.

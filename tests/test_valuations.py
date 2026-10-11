@@ -94,7 +94,28 @@ class ValuationTests(unittest.TestCase):
                  effective_date='2023-02-02', rate=0.8, definition_version='v1')
         with self.assertRaises(DataError):
             convert_value(self.store, value, 'GBP', '2023-02-01T00:00:00Z')
-        self.put('exchange_rate', id='fx', effective_date='2023-01-31')
+
+    def test_missing_features_low_confidence_and_sparse_comparables_are_unavailable(self):
+        self.setup_values()
+        args = (self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.put('rating', id='rating-p1', confidence=0.1)
+        result = estimate_market_value(*args)
+        self.assertEqual(result['status'], 'unavailable')
+        self.assertIsNone(result['low_amount'])
+        self.assertIn('performance_evidence_low_confidence', result['drivers_json']['flags'])
+        self.put('rating', id='rating-p1', confidence=0.8)
+        self.put('contract', id='contract-p1', effective_to=None)
+        self.assertIn('contract_duration_unavailable_or_ambiguous', estimate_market_value(*args)['drivers_json']['flags'])
+        unknown = estimate_market_value(self.store, 'unknown', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.assertEqual(unknown['status'], 'unavailable')
+        with self.assertRaises(DataError):
+            save_valuation(self.store, unknown)  # unknown canonical identity cannot be persisted
+
+    def test_ambiguous_exchange_rate_is_rejected(self):
+        self.setup_values()
+        value = estimate_market_value(self.store, 'p1', '2023-02-01', '2023-02-01T00:00:00Z')
+        self.put('exchange_rate', id='fx', base_currency='EUR', quote_currency='GBP',
+                 effective_date='2023-01-31', rate=0.8, definition_version='v1')
         self.put('exchange_rate', id='other', base_currency='EUR', quote_currency='GBP',
                  effective_date='2023-01-31', rate=0.7, definition_version='v1')
         with self.assertRaises(DataError):
