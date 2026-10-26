@@ -30,6 +30,7 @@ coverage and evidence flags from the underlying domain calculations.
 | Route | Query parameters | Result |
 |---|---|---|
 | `/api/competitions` | `known_at`, `recorded_at` | Registered competitions |
+| `/api/competition-coverage` | `known_at`, `recorded_at` | Observed canonical season/fixture ranges and personnel coverage by competition |
 | `/api/seasons` | `competition_id`, `known_at`, `recorded_at` | Registered seasons |
 | `/api/clubs`, `/api/players`, `/api/managers` | `known_at`, `recorded_at` | Canonical identity pick-lists |
 | `/api/fixtures` | `competition_id`, `season_id`, `club_id`, `status`, `from`, `to`, `known_at`, `recorded_at`, `limit` | Fixture details, result and latest saved forecast |
@@ -59,6 +60,10 @@ Conditions and style comparisons only use observations present in the canonical
 store. Transfer suggestions use the supplied candidate pool or reviewed
 candidate inputs, not an exhaustive market search. Saved forecasts are never
 recalculated or modified by this read-only service.
+
+The browser's competition enablement is a local preference only. Its displayed
+season and fixture ranges come from imported canonical data; it does not enable
+a provider, request data, or claim coverage beyond those observed records.
 
 The browser at `/` provides competition/season browsing, upcoming forecasts,
 historical results, club history, squad ratings, manager/style history,

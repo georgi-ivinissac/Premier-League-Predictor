@@ -72,6 +72,38 @@ class FootballApi:
                         params.get('recorded_at'))
         return [row['data'] for row in records]
 
+    def competition_coverage(self, params):
+        competitions = self.competitions(params)
+        seasons = _rows(self.store, 'season', params.get('known_at'), params.get('recorded_at'))
+        fixtures = _rows(self.store, 'fixture', params.get('known_at'), params.get('recorded_at'))
+        personnel = _rows(self.store, 'personnel_coverage', params.get('known_at'),
+                          params.get('recorded_at'))
+        season_by_id = {row['data']['id']: row['data'] for row in seasons}
+        output = []
+        for competition in competitions:
+            records = [row['data'] for row in fixtures
+                       if row['data']['competition_id'] == competition['id']]
+            years = sorted(season_by_id[row['season_id']]['start_year'] for row in records
+                           if row['season_id'] in season_by_id)
+            covered_personnel = [row['data'] for row in personnel
+                                 if row['data']['competition_id'] == competition['id']]
+            output.append({
+                'competition_id': competition['id'],
+                'season_count': len(set(years)),
+                'first_season_start': min(years) if years else None,
+                'last_season_start': max(years) if years else None,
+                'fixture_count': len(records),
+                'first_fixture_date': min(
+                    (row.get('actual_date') or row.get('scheduled_date') for row in records
+                     if row.get('actual_date') or row.get('scheduled_date')), default=None),
+                'last_fixture_date': max(
+                    (row.get('actual_date') or row.get('scheduled_date') for row in records
+                     if row.get('actual_date') or row.get('scheduled_date')), default=None),
+                'personnel_coverage': covered_personnel,
+                'coverage_limit_semantics': 'Observed canonical data only; configured provider capability is not inferred.',
+            })
+        return output
+
     def seasons(self, params):
         filters = {}
         if params.get('competition_id'):
@@ -440,6 +472,8 @@ class FootballApi:
     def get(self, path, params):
         if path == '/api/competitions':
             return self.competitions(params)
+        if path == '/api/competition-coverage':
+            return self.competition_coverage(params)
         if path == '/api/seasons':
             return self.seasons(params)
         if path == '/api/clubs':

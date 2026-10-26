@@ -33,6 +33,38 @@ body {
 
 .brand { color: white; font-size: 1.15rem; font-weight: 750; text-decoration: none; }
 .header-note { color: #d5eadf; font-size: .9rem; }
+.settings-button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid #8cb29f;
+  border-radius: 7px;
+  color: white;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.settings-button:hover { background: #1d694b; }
+dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: min(80vh, 760px);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(10 28 19 / 55%); }
+.dialog-heading, .dialog-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-heading h2 { margin: 0; }
+.dialog-close { border: 0; color: var(--muted); background: transparent; font-size: 1.5rem; cursor: pointer; }
+.dialog-actions { justify-content: end; margin-top: 18px; }
+.dialog-actions button { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 7px; color: white; background: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+.dialog-actions .secondary-button { border: 1px solid var(--line); color: var(--ink); background: white; }
+.muted { color: var(--muted); font-size: .9rem; }
+.settings-list { display: grid; gap: 6px; max-height: 45vh; overflow: auto; }
+.setting-row { display: flex; align-items: start; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.setting-row input { margin-top: 4px; }
+.setting-description { display: grid; gap: 2px; }
+.setting-description small { color: var(--muted); }
 .layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); min-height: calc(100vh - 114px); }
 .navigation { padding: 28px 16px; background: #e8f0eb; border-right: 1px solid var(--line); }
 .navigation button {

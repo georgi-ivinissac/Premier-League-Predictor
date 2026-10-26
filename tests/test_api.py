@@ -60,6 +60,13 @@ class ApiTests(unittest.TestCase):
             'known_at': '2023-12-20T00:00:00Z'})
         self.assertEqual(valuations['values']['published']['data']['status'], 'unavailable')
 
+    def test_competition_coverage_reports_only_observed_fixture_limits(self):
+        coverage = FootballApi(self.store).get('/api/competition-coverage', {})
+        self.assertEqual(coverage[0]['competition_id'], 'league')
+        self.assertEqual(coverage[0]['fixture_count'], 1)
+        self.assertEqual(coverage[0]['first_fixture_date'], '2023-12-20')
+        self.assertIn('not inferred', coverage[0]['coverage_limit_semantics'])
+
     def test_invalid_query_and_unknown_route_are_explicit(self):
         api = FootballApi(self.store)
         with self.assertRaises(DataError):

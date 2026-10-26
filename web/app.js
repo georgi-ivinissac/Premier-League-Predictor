@@ -16,11 +16,15 @@ const pages = [
 ];
 
 const today = new Date().toISOString().slice(0, 10);
-const state = { page: pages[0], competitions: [], seasons: [], clubs: [], players: [], managers: [] };
+const state = {
+  page: pages[0], competitions: [], competitionCoverage: [], enabledCompetitions: null,
+  seasons: [], clubs: [], players: [], managers: [],
+};
 const nav = document.querySelector("#navigation");
 const form = document.querySelector("#filters");
 const notice = document.querySelector("#notice");
 const results = document.querySelector("#results");
+const settingsDialog = document.querySelector("#settings-dialog");
 
 function queryString(values) {
   const params = new URLSearchParams();
@@ -40,6 +44,38 @@ async function request(path) {
 
 function optionList(items, valueKey = "id") {
   return items.map((item) => ({ value: item[valueKey], label: item.name || item.label || item[valueKey] }));
+}
+
+function enabledCompetitionList() {
+  return state.competitions.filter((item) => !state.enabledCompetitions
+    || state.enabledCompetitions.includes(item.id));
+}
+
+function renderCompetitionSettings() {
+  const container = document.querySelector("#competition-settings");
+  container.replaceChildren();
+  state.competitions.forEach((competition) => {
+    const coverage = state.competitionCoverage.find((row) => row.competition_id === competition.id);
+    const label = document.createElement("label");
+    label.className = "setting-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "enabled_competition";
+    checkbox.value = competition.id;
+    checkbox.checked = !state.enabledCompetitions
+      || state.enabledCompetitions.includes(competition.id);
+    const description = document.createElement("span");
+    description.className = "setting-description";
+    const name = document.createElement("strong");
+    name.textContent = competition.name;
+    const limits = document.createElement("small");
+    limits.textContent = coverage?.first_season_start != null
+      ? `Observed seasons ${coverage.first_season_start}–${coverage.last_season_start}; ${coverage.fixture_count} fixtures`
+      : "No fixture coverage is currently recorded";
+    description.append(name, limits);
+    label.append(checkbox, description);
+    container.append(label);
+  });
 }
 
 function addField(key, label, options = null, placeholder = "") {
@@ -73,7 +109,7 @@ function renderForm() {
   const page = state.page;
   const selectors = {
     competition: () => {
-      const input = addField("competition_id", "Competition", optionList(state.competitions));
+      const input = addField("competition_id", "Competition", optionList(enabledCompetitionList()));
       input.addEventListener("change", async () => {
         try {
           state.seasons = await request(query("/api/seasons", { competition_id: input.value }));
@@ -254,18 +290,46 @@ function showError(error) {
 
 async function initialize() {
   try {
-    const [competitions, clubs, players, managers] = await Promise.all([
-      request("/api/competitions"), request("/api/clubs"), request("/api/players"), request("/api/managers"),
+    const [competitions, competitionCoverage, clubs, players, managers] = await Promise.all([
+      request("/api/competitions"), request("/api/competition-coverage"), request("/api/clubs"),
+      request("/api/players"), request("/api/managers"),
     ]);
     state.competitions = competitions;
+    state.competitionCoverage = competitionCoverage;
+    const saved = localStorage.getItem("football-predictor.preferences");
+    if (saved) {
+      const preferences = JSON.parse(saved);
+      state.enabledCompetitions = Array.isArray(preferences.enabledCompetitions)
+        ? preferences.enabledCompetitions.filter((id) => competitions.some((item) => item.id === id))
+        : null;
+    }
     state.clubs = clubs;
     state.players = players;
     state.managers = managers;
+    renderCompetitionSettings();
     renderNavigation();
     renderForm();
   } catch (error) {
     showError(error);
   }
 }
+
+document.querySelector("#open-settings").addEventListener("click", () => settingsDialog.showModal());
+document.querySelectorAll(".dialog-close").forEach((button) => {
+  button.addEventListener("click", () => settingsDialog.close());
+});
+document.querySelector("#settings-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const selected = [...document.querySelectorAll(
+    "#competition-settings input[name='enabled_competition']:checked")].map((input) => input.value);
+  state.enabledCompetitions = selected.length === state.competitions.length
+    ? null : selected;
+  const previous = JSON.parse(localStorage.getItem("football-predictor.preferences") || "{}");
+  localStorage.setItem("football-predictor.preferences", JSON.stringify({
+    ...previous, enabledCompetitions: selected,
+  }));
+  renderForm();
+  settingsDialog.close();
+});
 
 initialize();
