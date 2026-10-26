@@ -22,6 +22,8 @@ class ApplicationEntryPointTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Football Predictor", result.stdout)
         self.assertIn("usage:", result.stdout)
+        self.assertIn("schedule", result.stdout)
+        self.assertIn("predict", result.stdout)
 
     def test_module_entry_point_reports_version(self):
         result = subprocess.run(

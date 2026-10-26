@@ -46,6 +46,31 @@ python -m unittest discover -s tests -v
 
 Set `offline: true` or pass `--offline` to prohibit all network requests. Offline runs read retained, hash-verified cache entries, label stale data, and report absent or corrupt entries. A run with no imported results exits with code 1; invalid settings or unwritable output paths exit with code 2. Partial coverage still produces reports and must be reviewed.
 
+## Unified application and startup
+
+`python -m backend` lists the available commands; it is safe and does not start a download. `python -m backend run` prints the default stage order without side effects. To execute an offline incremental import and canonical promotion:
+
+```powershell
+python -m backend run --execute --offline --incremental
+```
+
+For online imports, inspect the request/storage/cost estimate first, then explicitly confirm source requests:
+
+```powershell
+python -m backend estimate
+python -m backend run --execute --confirm-import --incremental
+```
+
+The workflow order is import, canonical promotion, optional model training, optional prediction, optional settlement, then optional service startup. Run analytics as its own stage after the data it needs is available. Add `--train` to train only when verified model artifacts are missing; use `--force-train` to retrain. Prediction requires both `--fixture ID` and `--forecast-at TIMESTAMP`; settlement requires `--settled-at TIMESTAMP`. `--manifest PATH` writes an execution summary. Existing stage CLIs are also exposed as `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, and `serve`.
+
+Scheduled refreshes run incrementally inside the current process and use configured provider refresh intervals unless overridden:
+
+```powershell
+python -m backend schedule --runs 3 --interval-seconds 86400 --offline
+```
+
+Stop an unbounded schedule with Ctrl+C. This command does not install an operating-system task or service.
+
 ## Baseline forecasts and tracking
 
 Forecasts default to contemporary information cutoffs. Supply a known scheduled canonical fixture and a timestamp before kickoff: `python -m backend.forecasting --fixture ID --forecast-at OFFSET_TIMESTAMP --model poisson --save`. Use `--model frequency` for the smoothed league outcome baseline. Omitting `--save` prints a forecast without saving a prediction. Forecasts include source revisions, feature snapshots, versions, cutoffs, probabilities, expected goals where supported, explanations, and named confidence semantics.

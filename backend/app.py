@@ -58,6 +58,8 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="python -m backend",
         description="Run Football Predictor workflows and application stages.",
+        epilog=("Commands: run, schedule, estimate, import, profiles, rate, train, "
+                "predict, settle, recruit, value, analytics, serve."),
     )
     parser.add_argument(
         "--version",

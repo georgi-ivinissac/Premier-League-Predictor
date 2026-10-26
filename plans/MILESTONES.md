@@ -314,7 +314,7 @@ contribution and absolute cross-league quality are not yet validated.
 201. [x] Update project-facing naming to Football Predictor.
 202. [x] Document setup instructions in the README.
 203. [x] Document provider requirements and data coverage in the README.
-204. [ ] Document application startup in the README.
+204. [x] Document application startup in the README.
 205. [ ] Document troubleshooting in the README.
 206. [ ] Exclude credentials from source control.
 207. [ ] Exclude generated artifacts from source control except intentional fixtures or release outputs.
