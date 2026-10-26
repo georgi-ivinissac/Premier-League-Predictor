@@ -35,6 +35,46 @@ class ApplicationEntryPointTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Football Predictor", result.stdout)
 
+    @unittest.skipIf(
+        os.environ.get("FOOTBALL_PREDICTOR_SKIP_FRESH_CHECKOUT_TEST"),
+        "nested fresh-checkout test",
+    )
+    def test_documented_setup_commands_work_in_a_fresh_source_tree(self):
+        import io
+        import tarfile
+        import tempfile
+        from pathlib import Path
+
+        repository = Path(__file__).resolve().parents[1]
+        archive = subprocess.run(
+            ["git", "archive", "--format=tar", "HEAD"],
+            cwd=repository,
+            check=True,
+            capture_output=True,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            checkout = Path(directory)
+            with tarfile.open(fileobj=io.BytesIO(archive.stdout), mode="r:") as source:
+                source.extractall(checkout, filter="data")
+            environment = os.environ.copy()
+            environment["FOOTBALL_PREDICTOR_SKIP_FRESH_CHECKOUT_TEST"] = "1"
+            for arguments in (
+                ["-m", "backend", "--help"],
+                ["-m", "backend.config"],
+                ["-m", "backend", "run"],
+                ["-m", "unittest", "discover", "-s", "tests", "-q"],
+            ):
+                with self.subTest(arguments=arguments):
+                    result = subprocess.run(
+                        [sys.executable, *arguments],
+                        cwd=checkout,
+                        env=environment,
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_each_stage_subcommand_uses_its_existing_cli(self):
         from backend.app import STAGE_MODULES
 
