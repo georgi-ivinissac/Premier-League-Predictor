@@ -33,7 +33,8 @@ coverage and evidence flags from the underlying domain calculations.
 | `/api/competition-coverage` | `known_at`, `recorded_at` | Observed canonical season/fixture ranges and personnel coverage by competition |
 | `/api/seasons` | `competition_id`, `known_at`, `recorded_at` | Registered seasons |
 | `/api/clubs`, `/api/players`, `/api/managers` | `known_at`, `recorded_at` | Canonical identity pick-lists |
-| `/api/fixtures` | `competition_id`, `season_id`, `club_id`, `status`, `from`, `to`, `known_at`, `recorded_at`, `limit` | Fixture details, result and latest saved forecast |
+| `/api/manager-tenures` | `manager_id`, `club_id`, `known_at`, `recorded_at` | Dated manager-tenure filters |
+| `/api/fixtures` | `competition_id`, `season_id`, `club_id`, `manager_id`, `tenure_id`, `condition` (`travel`, `weather`, `pitch`), `status`, `from`, `to`, `known_at`, `recorded_at`, `limit` | Fixture details, result and latest saved forecast |
 | `/api/forecasts` | `fixture_id`, `known_at`, `recorded_at`, `limit` | Saved immutable forecasts and associated results |
 | `/api/standings` | `competition_id`, `season_start`, `as_of`, `known_at`, `recorded_at`, `final` | Dated standings and rule/coverage flags |
 | `/api/profiles` | `kind` (`player`, `club`, `manager`), `subject_id`, `as_of`, `known_at`, `recorded_at` | Dated player, team, or manager profile |

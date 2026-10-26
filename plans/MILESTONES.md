@@ -282,7 +282,7 @@ contribution and absolute cross-league quality are not yet validated.
 174. [x] Add competition-enablement settings with provider-coverage limits.
 175. [x] Add historical-range settings.
 176. [x] Add refresh-preference settings.
-177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
+177. [x] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [ ] Display known kickoff times in the user's timezone.
 179. [ ] Flag date-only fixtures.
 180. [ ] Display sources, freshness, confidence, and missing coverage.

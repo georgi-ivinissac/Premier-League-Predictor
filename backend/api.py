@@ -123,6 +123,17 @@ class FootballApi:
         return [row['data'] for row in _rows(
             self.store, 'manager', params.get('known_at'), params.get('recorded_at'))]
 
+    def manager_tenures(self, params):
+        filters = {}
+        if params.get('manager_id'):
+            filters['manager_id'] = params['manager_id']
+        if params.get('club_id'):
+            filters['club_id'] = params['club_id']
+        rows = _rows(self.store, 'manager_tenure', params.get('known_at'),
+                     params.get('recorded_at'), **filters)
+        rows.sort(key=lambda row: (row['data']['effective_from'], row['data']['id']))
+        return [row['data'] for row in rows]
+
     def fixtures(self, params):
         filters = {}
         if params.get('status') and params['status'] not in (
@@ -143,6 +154,14 @@ class FootballApi:
             previous = forecasts.get(data['fixture_id'])
             if previous is None or data['forecast_at'] > previous['forecast_at']:
                 forecasts[data['fixture_id']] = data
+        tenures = _rows(self.store, 'manager_tenure', params.get('known_at'),
+                        params.get('recorded_at')) if params.get('manager_id') or params.get('tenure_id') else []
+        conditions = _rows(self.store, 'condition_observation', params.get('known_at'),
+                           params.get('recorded_at')) if params.get('condition') else []
+        condition_fixtures = {
+            row['data']['fixture_id'] for row in conditions
+            if row['data']['category'] == params.get('condition')
+        }
 
         limit = self._limit(params)
         items = []
@@ -155,6 +174,25 @@ class FootballApi:
                 continue
             if params.get('club_id') and params['club_id'] not in (
                     fixture['home_club_id'], fixture['away_club_id']):
+                continue
+            if params.get('manager_id') or params.get('tenure_id'):
+                manager_matches = []
+                for tenure_row in tenures:
+                    tenure = tenure_row['data']
+                    if params.get('manager_id') and tenure['manager_id'] != params['manager_id']:
+                        continue
+                    if params.get('tenure_id') and tenure['id'] != params['tenure_id']:
+                        continue
+                    if tenure['club_id'] not in (fixture['home_club_id'], fixture['away_club_id']):
+                        continue
+                    if not day or tenure['effective_from'] > day:
+                        continue
+                    if tenure['effective_to'] and day >= tenure['effective_to']:
+                        continue
+                    manager_matches.append(tenure)
+                if not manager_matches:
+                    continue
+            if params.get('condition') and fixture['id'] not in condition_fixtures:
                 continue
             if params.get('status') == 'upcoming' and fixture['status'] not in ('scheduled', 'postponed'):
                 continue
@@ -482,6 +520,8 @@ class FootballApi:
             return self.players(params)
         if path == '/api/managers':
             return self.managers(params)
+        if path == '/api/manager-tenures':
+            return self.manager_tenures(params)
         if path == '/api/fixtures':
             return self.fixtures(params)
         if path == '/api/forecasts':

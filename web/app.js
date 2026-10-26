@@ -1,7 +1,7 @@
 const pages = [
-  { id: "browse", title: "League and season browsing", description: "Browse competitions, seasons and scheduled fixtures.", fields: ["competition", "season", "dateRange"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, from: v.from, to: v.to }) },
-  { id: "upcoming", title: "Upcoming predictions", description: "Review upcoming fixtures and saved forecasts where available.", fields: ["competition", "season", "dateRange"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "upcoming", from: v.from, to: v.to }) },
-  { id: "results", title: "Historical results", description: "Explore completed fixtures and settled match scores.", fields: ["competition", "season", "dateRange"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "historical", from: v.from, to: v.to }) },
+  { id: "browse", title: "League and season browsing", description: "Browse competitions, seasons and scheduled fixtures.", fields: ["competition", "season", "club", "dateRange", "manager", "managerTenure", "condition"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, club_id: v.club_id, from: v.from, to: v.to, manager_id: v.manager_id, tenure_id: v.tenure_id, condition: v.condition }) },
+  { id: "upcoming", title: "Upcoming predictions", description: "Review upcoming fixtures and saved forecasts where available.", fields: ["competition", "season", "club", "dateRange", "manager", "managerTenure", "condition"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "upcoming", club_id: v.club_id, from: v.from, to: v.to, manager_id: v.manager_id, tenure_id: v.tenure_id, condition: v.condition }) },
+  { id: "results", title: "Historical results", description: "Explore completed fixtures and settled match scores.", fields: ["competition", "season", "club", "dateRange", "manager", "managerTenure", "condition"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "historical", club_id: v.club_id, from: v.from, to: v.to, manager_id: v.manager_id, tenure_id: v.tenure_id, condition: v.condition }) },
   { id: "club-history", title: "Club history", description: "Follow a club across its recorded divisions, seasons and results.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/history${queryString({ as_of: v.as_of })}` },
   { id: "squad", title: "Club squad and ratings", description: "Inspect the dated squad and evidence-backed player and team averages.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/squad${queryString({ as_of: v.as_of })}` },
   { id: "manager-history", title: "Club manager and style history", description: "Review dated manager tenures and supported style profiles.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/manager-history${queryString({ as_of: v.as_of })}` },
@@ -18,7 +18,7 @@ const pages = [
 const today = new Date().toISOString().slice(0, 10);
 const state = {
   page: pages[0], competitions: [], competitionCoverage: [], enabledCompetitions: null,
-  seasons: [], clubs: [], players: [], managers: [], refreshTimer: null,
+  seasons: [], clubs: [], players: [], managers: [], managerTenures: [], refreshTimer: null,
   refreshSeconds: 0, loading: false,
 };
 const nav = document.querySelector("#navigation");
@@ -157,8 +157,26 @@ function renderForm() {
     club: () => addField("club_id", "Club", optionList(state.clubs)),
     opponent: () => addField("opponent_id", "Opponent", optionList(state.clubs)),
     player: () => addField("player_id", "Player", optionList(state.players)),
-    manager: () => addField("manager_id", "Manager (optional)", optionList(state.managers)),
+    manager: () => {
+      const input = addField("manager_id", "Manager (optional)", optionList(state.managers));
+      input.addEventListener("change", async () => {
+        try {
+          state.managerTenures = await request(query("/api/manager-tenures", { manager_id: input.value }));
+          const tenure = form.elements.namedItem("tenure_id");
+          if (tenure) updateTenureOptions(tenure);
+        } catch (error) { showError(error); }
+      });
+    },
     managerRequired: () => addField("manager_id", "Manager", optionList(state.managers)),
+    managerTenure: () => addField("tenure_id", "Manager tenure (optional)", optionList(
+      state.managerTenures.map((item) => ({
+        id: item.id, label: `${item.effective_from} – ${item.effective_to || "current"} (${item.club_id})`,
+      })))),
+    condition: () => addField("condition", "Observed condition", [
+      { value: "travel", label: "Travel" },
+      { value: "weather", label: "Weather" },
+      { value: "pitch", label: "Pitch" },
+    ]),
     candidates: () => addField("candidate_ids", "Candidate IDs (optional)", null, "Comma-separated canonical player IDs"),
     date: () => addField("as_of", "As of", null),
     dateRange: () => {
@@ -211,6 +229,16 @@ function updateSeasonOptions(select) {
   const selected = select.value;
   select.replaceChildren(new Option("All seasons", ""));
   state.seasons.forEach((season) => select.append(new Option(season.label || season.start_year, season.id)));
+  select.value = selected;
+}
+
+function updateTenureOptions(select) {
+  const selected = select.value;
+  select.replaceChildren(new Option("All manager tenures", ""));
+  state.managerTenures.forEach((tenure) => select.append(new Option(
+    `${tenure.effective_from} – ${tenure.effective_to || "current"} (${tenure.club_id})`,
+    tenure.id,
+  )));
   select.value = selected;
 }
 

@@ -50,6 +50,23 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(rows[0]['home']['name'], 'Home')
         self.assertEqual(rows[0]['forecast']['id'], 'forecast')
 
+    def test_fixture_filters_respect_dated_manager_tenure_and_observed_conditions(self):
+        self.put('manager', id='manager', name='Manager')
+        self.put('manager_tenure', id='tenure', manager_id='manager', club_id='home',
+                 role='manager', effective_from='2023-01-01', effective_to='2024-01-01')
+        self.put('condition_observation', id='travel', fixture_id='fixture', club_id='home',
+                 category='travel', valid_from='2023-12-20T00:00:00Z',
+                 valid_until='2023-12-21T00:00:00Z', reliability='reviewed',
+                 metrics_json={'distance_km': 100}, definition_version='v1')
+        api = FootballApi(self.store)
+        rows = api.get('/api/fixtures', {'manager_id': 'manager', 'tenure_id': 'tenure',
+                                         'condition': 'travel'})
+        self.assertEqual([row['fixture']['id'] for row in rows], ['fixture'])
+        self.assertEqual(api.get('/api/fixtures', {'manager_id': 'manager',
+                                                   'condition': 'weather'}), [])
+        self.assertEqual(api.get('/api/manager-tenures', {'manager_id': 'manager'})[0]['id'],
+                         'tenure')
+
     def test_dated_player_profile_and_valuation_report_missing_evidence(self):
         self.put('player', id='player', name='Player', position='CM')
         profile = FootballApi(self.store).get('/api/players/player/profile', {
