@@ -3,6 +3,7 @@
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 
 class ApplicationEntryPointTests(unittest.TestCase):
@@ -40,3 +41,22 @@ class ApplicationEntryPointTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("usage:", result.stdout.lower())
+
+    def test_workflow_plan_is_ordered_and_does_not_run_stages(self):
+        from backend.app import main
+
+        with patch("builtins.print") as output:
+            self.assertEqual(main(["run"]), 0)
+        plan = __import__("json").loads(output.call_args.args[0])
+        self.assertEqual(
+            plan["workflow"],
+            ["import", "promote", "train", "predict", "settle", "analytics", "serve"],
+        )
+        self.assertEqual(plan["mode"], "plan")
+
+    def test_workflow_rejects_incomplete_prediction_dependency(self):
+        from backend.app import main
+
+        with self.assertRaises(SystemExit) as error:
+            main(["run", "--fixture", "fixture"])
+        self.assertEqual(error.exception.code, 2)

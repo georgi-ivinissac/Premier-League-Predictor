@@ -1,7 +1,9 @@
 """Unified command-line entry point for Football Predictor."""
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
 
 STAGE_MODULES = {
@@ -17,6 +19,8 @@ STAGE_MODULES = {
     "serve": "backend.serve",
 }
 
+WORKFLOW_ORDER = ("import", "promote", "train", "predict", "settle", "analytics", "serve")
+
 
 def build_parser():
     parser = argparse.ArgumentParser(
@@ -31,12 +35,128 @@ def build_parser():
     return parser
 
 
+def workflow_parser():
+    parser = argparse.ArgumentParser(
+        prog="python -m backend run",
+        description="Plan or execute the configured Football Predictor workflow.",
+    )
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--database", type=Path)
+    parser.add_argument("--execute", action="store_true",
+                        help="run imports and requested downstream stages")
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--train", action="store_true")
+    parser.add_argument("--fixture")
+    parser.add_argument("--forecast-at")
+    parser.add_argument("--model", choices=("frequency", "poisson"), default="poisson")
+    parser.add_argument("--retrospective", action="store_true")
+    parser.add_argument("--recorded-at")
+    parser.add_argument("--settled-at")
+    parser.add_argument("--serve", action="store_true")
+    parser.add_argument("--manifest", type=Path)
+    return parser
+
+
+def _run_workflow(arguments):
+    from backend.config import DEFAULT_SETTINGS, load_config
+
+    parser = workflow_parser()
+    args = parser.parse_args(arguments)
+    if bool(args.fixture) != bool(args.forecast_at):
+        parser.error("--fixture and --forecast-at must be supplied together")
+    if args.settled_at and not args.execute:
+        parser.error("--settled-at requires --execute")
+    if args.train and not args.execute:
+        parser.error("--train requires --execute")
+    if args.serve and not args.execute:
+        parser.error("--serve requires --execute")
+
+    config_path = args.config or DEFAULT_SETTINGS
+    config = load_config(config_path)
+    database = (args.database or config.canonical_directory / "football.sqlite").resolve()
+    requested = ["import", "promote"]
+    if args.train:
+        requested.append("train")
+    if args.fixture:
+        requested.append("predict")
+    if args.settled_at:
+        requested.append("settle")
+    if args.serve:
+        requested.append("serve")
+    plan = {
+        "workflow": list(WORKFLOW_ORDER),
+        "requested_stages": requested,
+        "configuration": str(config_path.resolve()),
+        "database": str(database),
+        "mode": "execute" if args.execute else "plan",
+        "stage_dependencies": {
+            "promote": ["import"],
+            "train": ["canonical database"],
+            "predict": ["canonical database", "fixture", "forecast time"],
+            "settle": ["canonical database", "settlement time"],
+            "analytics": ["canonical database"],
+            "serve": ["canonical database", "web assets"],
+        },
+    }
+    if not args.execute:
+        print(json.dumps(plan, indent=2))
+        return 0
+
+    from backend.canonical import CanonicalStore
+    from backend.canonical_import import promote_import
+    from backend.dataset_import import run_import
+    from backend.forecasting import create_forecast, save_forecast
+    from backend.settlement import settle_forecasts
+
+    import_config = load_config(config_path)
+    imported = run_import(import_config, offline=True if args.offline else None)
+    promoted = promote_import(import_config, imported["directory"], database)
+    results = {"import": imported["run"], "promote": promoted}
+    if args.train:
+        _dispatch("train", ["--config", str(config_path), "--database", str(database)])
+        results["train"] = "completed"
+    if args.fixture:
+        with CanonicalStore(database) as store:
+            forecast = create_forecast(
+                store, args.fixture, args.forecast_at, model=args.model,
+                retrospective=args.retrospective, recorded_at=args.recorded_at,
+            )
+            forecast["id"] = save_forecast(store, forecast)
+        results["predict"] = forecast
+    if args.settled_at:
+        with CanonicalStore(database) as store:
+            results["settle"] = settle_forecasts(store, args.settled_at)
+    if args.serve:
+        _dispatch("serve", ["--database", str(database)])
+    if args.manifest:
+        args.manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.manifest.write_text(json.dumps(
+            {"plan": plan, "results": results}, indent=2, allow_nan=False
+        ) + "\n", encoding="utf-8")
+    print(json.dumps({"plan": plan, "results": results}, indent=2, allow_nan=False))
+    return 0
+
+
+def _dispatch(command, stage_arguments):
+    from importlib import import_module
+
+    module_name = STAGE_MODULES[command]
+    original_argv = sys.argv
+    try:
+        sys.argv = [f"python -m {module_name}", *stage_arguments]
+        import_module(module_name).main()
+    finally:
+        sys.argv = original_argv
+
+
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
     if not arguments:
         parser.print_help()
         return 0
+    if arguments[0] == "run":
+        return _run_workflow(arguments[1:])
     if arguments[0] in ("-h", "--help", "--version"):
         parser.parse_args(arguments)
         return 0
@@ -45,12 +165,5 @@ def main(argv=None):
     if module_name is None:
         parser.error(f"unknown command {command!r}")
 
-    from importlib import import_module
-
-    original_argv = sys.argv
-    try:
-        sys.argv = [f"python -m {module_name}", *stage_arguments]
-        import_module(module_name).main()
-    finally:
-        sys.argv = original_argv
+    _dispatch(command, stage_arguments)
     return 0
