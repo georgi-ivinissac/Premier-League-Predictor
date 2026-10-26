@@ -1,4 +1,4 @@
-# Premier League Predictor
+# Football Predictor
 
 The project is expanding into the multi-league Football Predictor described in [the development plan](plans/PLAN.md). [The milestone checklist](plans/MILESTONES.md) tracks delivery.
 
