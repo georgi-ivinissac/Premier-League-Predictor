@@ -206,3 +206,132 @@ class ApplicationEntryPointTests(unittest.TestCase):
                     app.main(["run", "--execute"])
         self.assertEqual(error.exception.code, 2)
         run_import.assert_not_called()
+
+    def test_import_forecast_settlement_and_http_service_end_to_end(self):
+        from dataclasses import replace
+        from datetime import date, timedelta
+        import io
+        import json
+        import tempfile
+        import threading
+        from http.server import ThreadingHTTPServer
+        from urllib.request import urlopen
+
+        from backend.canonical import CanonicalStore
+        from backend.canonical_import import promote_import
+        from backend.config import HistoricalRange, load_config
+        from backend.dataset_import import club_identity, run_import
+        from backend.forecasting import create_forecast, save_forecast
+        from backend.serve import handler_for
+        from backend.settlement import settle_forecasts
+        from backend.sources import SourceStore
+
+        class Response(io.BytesIO):
+            status = 200
+
+        teams = [f"Team {index} FC" for index in range(10)]
+        pairs = [(teams[a], teams[b]) for a in range(len(teams))
+                 for b in range(a + 1, len(teams))][:35]
+        lines = ["= Premier League"]
+        current_day = None
+        for index, (home, away) in enumerate(pairs):
+            match_day = date(2024, 1, 1) + timedelta(days=index // 4)
+            if match_day != current_day:
+                current_day = match_day
+                lines.append(match_day.strftime("%a %b %d %Y"))
+            lines.append(f"  {home} v {away} {index % 4}-{(index + 1) % 3}")
+        source_data = ("\n".join(lines) + "\n").encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = load_config()
+            config = replace(
+                original,
+                enabled_competitions=("eng-premier-league",),
+                historical=HistoricalRange(2024, 2024),
+                cache=replace(original.cache, directory=root / "cache"),
+                raw_directory=root / "raw",
+                output_directory=root / "derived" / "imports",
+                canonical_directory=root / "canonical",
+                derived_directory=root / "derived",
+                reports_directory=root / "reports",
+            )
+            source = SourceStore(
+                config,
+                opener=lambda request, timeout: Response(source_data),
+                sleep=lambda seconds: None,
+                clock=lambda: 1000.0,
+            )
+            imported = run_import(config, season_starts=[2023], store=source)
+            self.assertEqual(imported["run"]["match_count"], 35)
+
+            database = config.canonical_directory / "football.sqlite"
+            promoted = promote_import(config, imported["directory"], database)
+            self.assertEqual(promoted["fixtures"], 35)
+
+            forecast_at = "2024-02-10T10:00:00Z"
+            scheduled_date = "2024-02-11"
+            home_id = club_identity(config, "GB", teams[0])[0]
+            away_id = club_identity(config, "GB", teams[1])[0]
+            with CanonicalStore(database) as store:
+                fixture = {
+                    "id": "fixture-e2e",
+                    "competition_id": "eng-premier-league",
+                    "season_id": "eng-premier-league:2023",
+                    "home_club_id": home_id,
+                    "away_club_id": away_id,
+                    "scheduled_date": scheduled_date,
+                    "scheduled_time": None,
+                    "actual_date": None,
+                    "actual_time": None,
+                    "status": "scheduled",
+                    "source_timezone": None,
+                    "round": None,
+                    "neutral_site": 0,
+                }
+                store.put(
+                    "fixture", fixture,
+                    {"provider": "test", "source": "fixture:e2e"},
+                    first_known_at=forecast_at,
+                )
+                forecast = create_forecast(
+                    store, fixture["id"], forecast_at,
+                    retrospective=True, min_train=30,
+                )
+                forecast_id = save_forecast(store, forecast)
+                store.put(
+                    "result",
+                    {"id": "fixture-e2e:result", "fixture_id": fixture["id"],
+                     "regular_home_goals": 2, "regular_away_goals": 1},
+                    {"provider": "test", "source": "result:e2e"},
+                    first_known_at="2024-02-11T18:00:00Z",
+                    event_at="2024-02-11",
+                )
+                completed = dict(fixture, status="completed", actual_date=scheduled_date)
+                store.put(
+                    "fixture", completed,
+                    {"provider": "test", "source": "fixture:e2e"},
+                    first_known_at="2024-02-11T18:00:00Z",
+                    event_at="2024-02-11",
+                )
+                settlement = settle_forecasts(store, "2024-02-11T19:00:00Z")
+            self.assertEqual(len(settlement["created_events"]), 1)
+
+            handler = handler_for(database)
+            server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                url = (f"http://127.0.0.1:{server.server_address[1]}"
+                       "/api/fixtures?competition_id=eng-premier-league&status=historical")
+                with urlopen(url) as response:
+                    payload = json.loads(response.read())
+                item = next(row for row in payload["data"]
+                            if row["fixture"]["id"] == "fixture-e2e")
+                self.assertEqual(item["result"]["regular_home_goals"], 2)
+                self.assertEqual(item["forecast"]["id"], forecast_id)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+                handler.close_store()
