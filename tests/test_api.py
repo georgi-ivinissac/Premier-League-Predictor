@@ -48,6 +48,8 @@ class ApiTests(unittest.TestCase):
         rows = FootballApi(self.store).get('/api/fixtures', {'status': 'upcoming'})
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['home']['name'], 'Home')
+        self.assertEqual(rows[0]['kickoff']['status'], 'date_only')
+        self.assertEqual(rows[0]['kickoff']['flag'], 'kickoff_time_unavailable')
         self.assertEqual(rows[0]['forecast']['id'], 'forecast')
 
     def test_fixture_filters_respect_dated_manager_tenure_and_observed_conditions(self):

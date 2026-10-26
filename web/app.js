@@ -266,6 +266,26 @@ function renderNavigation() {
 function cellText(value) {
   if (value === null || value === undefined) return "—";
   if (typeof value !== "object") return String(value);
+  if (value.kickoff?.status === "date_only") {
+    return `Date only: ${value.kickoff.date} (kickoff time unavailable)`;
+  }
+  if (value.kickoff?.status === "unknown") {
+    return value.kickoff.date
+      ? `Date recorded: ${value.kickoff.date} (kickoff time not verified)`
+      : "Kickoff date and time unavailable";
+  }
+  if (value.kickoff?.status === "known") {
+    const formatted = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    }).format(new Date(value.kickoff.instant_utc));
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return `${formatted} (${timeZone})`;
+  }
   if (value.scheduled_utc || value.actual_utc) {
     const instant = value.scheduled_utc || value.actual_utc;
     const formatted = new Intl.DateTimeFormat(undefined, {

@@ -210,6 +210,7 @@ class FootballApi:
                                   known_at=params.get('known_at'), recorded_at=params.get('recorded_at'))
             items.append({
                 'fixture': fixture,
+                'kickoff': self._kickoff(fixture),
                 'competition': competition['data'] if competition else None,
                 'season': season['data'] if season else None,
                 'home': home['data'] if home else None,
@@ -224,6 +225,21 @@ class FootballApi:
         if params.get('status') == 'historical':
             items.reverse()
         return items[:limit]
+
+    @staticmethod
+    def _kickoff(fixture):
+        prefix = 'actual' if fixture['status'] == 'completed' and fixture.get('actual_date') else 'scheduled'
+        day = fixture.get(prefix + '_date')
+        instant = fixture.get(prefix + '_utc')
+        precision = fixture.get(prefix + '_precision')
+        if instant:
+            return {'status': 'known', 'instant_utc': instant, 'date': day,
+                    'precision': precision}
+        if day and precision == 'date_only':
+            return {'status': 'date_only', 'date': day, 'precision': precision,
+                    'flag': 'kickoff_time_unavailable'}
+        return {'status': 'unknown', 'date': day, 'precision': precision,
+                'flag': 'kickoff_time_not_verified'}
 
     def forecasts(self, params):
         fixtures = {row['data']['id']: row['data'] for row in _rows(

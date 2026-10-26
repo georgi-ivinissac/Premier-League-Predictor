@@ -57,6 +57,8 @@ coverage and evidence flags from the underlying domain calculations.
 `status=upcoming` includes scheduled and postponed fixtures; `status=historical`
 selects completed fixtures. Otherwise `status` is the canonical fixture status.
 Fixtures distinguish known kickoff timestamps from date-only schedules.
+Fixture API rows include a `kickoff` descriptor with `known`, `date_only`, or
+`unknown` status; date-only rows explicitly flag an unavailable kickoff time.
 Conditions and style comparisons only use observations present in the canonical
 store. Transfer suggestions use the supplied candidate pool or reviewed
 candidate inputs, not an exhaustive market search. Saved forecasts are never
