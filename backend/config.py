@@ -1,6 +1,7 @@
 """Validated competition and provider settings. Loading never downloads data."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -13,7 +14,10 @@ from urllib.parse import urlsplit
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SETTINGS = PROJECT_ROOT / "config" / "settings.json"
+DEFAULT_SETTINGS = Path(os.environ.get(
+    "FOOTBALL_PREDICTOR_CONFIG",
+    str(PROJECT_ROOT / "config" / "settings.json"),
+)).expanduser().resolve()
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 ENV_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
@@ -244,10 +248,14 @@ class AppConfig:
     canonical_directory: Path = PROJECT_ROOT / "data" / "canonical"
     derived_directory: Path = PROJECT_ROOT / "data" / "derived"
     reports_directory: Path = PROJECT_ROOT / "data" / "output"
+    settings_path: Path = DEFAULT_SETTINGS
+    config_hash: str = ""
 
     def summary(self):
         """Safe CLI output: credential references are names, never secret values."""
         return {
+            "settings_path": str(self.settings_path),
+            "config_hash": self.config_hash,
             "competitions": list(self.competitions),
             "enabled_competitions": list(self.enabled_competitions),
             "offline": self.offline,
@@ -445,6 +453,7 @@ def load_config(path=DEFAULT_SETTINGS):
         if not isinstance(club["country"], str) or not re.fullmatch(r"[A-Z]{2}", club["country"]):
             raise ConfigError("Tracked club requires a country code")
         tracked.append((club["country"], _string(club["name"], "tracked club name")))
+    config_hash = hashlib.sha256(path.read_bytes()).hexdigest()
     configuration = AppConfig(registry, enabled, HistoricalRange(start, end), cache_settings, providers,
                      _boolean(raw.get("offline", False), "offline"),
                      _path(raw.get("raw_directory", "../data/raw"), path.parent, "raw directory"),
@@ -452,7 +461,8 @@ def load_config(path=DEFAULT_SETTINGS):
                      aliases, tuple(tracked),
                      _path(raw.get("canonical_directory", "../data/canonical"), path.parent, "canonical directory"),
                      _path(raw.get("derived_directory", "../data/derived"), path.parent, "derived directory"),
-                     _path(raw.get("reports_directory", "../data/output"), path.parent, "reports directory"))
+                     _path(raw.get("reports_directory", "../data/output"), path.parent, "reports directory"),
+                     path, config_hash)
     roots = [configuration.raw_directory, configuration.canonical_directory,
              configuration.derived_directory, configuration.reports_directory, configuration.cache.directory]
     for index, left in enumerate(roots):

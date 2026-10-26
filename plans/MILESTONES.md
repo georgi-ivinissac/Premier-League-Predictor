@@ -302,7 +302,7 @@ contribution and absolute cross-league quality are not yet validated.
 189. [x] Verify that each workflow stage can run independently.
 190. [x] Define the default workflow's execution order and dependency checks.
 191. [x] Make the default workflow respect caches, refresh settings, and trained-model availability.
-192. [ ] Centralize application configuration.
+192. [x] Centralize application configuration.
 193. [ ] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
 194. [ ] Add structured logging.
 195. [ ] Add incremental imports.

@@ -1,6 +1,7 @@
 """Configuration contracts and boundaries; no network or credentials needed."""
 
 import copy
+import hashlib
 import json
 import subprocess
 import sys
@@ -39,6 +40,15 @@ class ConfigurationTests(unittest.TestCase):
         championship = config.competitions['eng-championship']
         self.assertEqual(championship.promotion_to, ('eng-premier-league',))
         self.assertIn('Football League First Division', championship.historical_names)
+
+    def test_settings_summary_includes_path_and_content_hash(self):
+        config = load_config()
+        self.assertEqual(config.settings_path, DEFAULT_SETTINGS.resolve())
+        self.assertEqual(
+            config.config_hash,
+            hashlib.sha256(DEFAULT_SETTINGS.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(config.summary()['config_hash'], config.config_hash)
 
     def test_storage_roles_cannot_share_or_nest_roots(self):
         for key in ('canonical_directory', 'derived_directory', 'reports_directory'):
