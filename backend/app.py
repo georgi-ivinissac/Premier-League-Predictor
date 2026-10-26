@@ -76,6 +76,8 @@ def workflow_parser():
     parser.add_argument("--database", type=Path)
     parser.add_argument("--execute", action="store_true",
                         help="run imports and requested downstream stages")
+    parser.add_argument("--confirm-import", action="store_true",
+                        help="confirm online source requests after reviewing the estimate")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--incremental", action="store_true",
                         help="import only the latest active season per competition")
@@ -132,6 +134,13 @@ def _run_workflow(arguments):
     if not args.execute:
         print(json.dumps(plan, indent=2))
         return 0
+
+    if not args.offline and not args.confirm_import:
+        from backend.preflight import estimate_import
+
+        estimate = estimate_import(config)
+        print(json.dumps({"preflight": estimate}, indent=2))
+        parser.error("online imports require --confirm-import after reviewing `python -m backend estimate`")
 
     from backend.canonical import CanonicalStore
     from backend.canonical_import import promote_import
@@ -261,6 +270,8 @@ def main(argv=None):
         return 0
     command = arguments[0]
     try:
+        if command == "estimate":
+            return _estimate(arguments[1:])
         if command == "run":
             return _run_workflow(arguments[1:])
         if command == "schedule":
@@ -274,6 +285,20 @@ def main(argv=None):
     except (ConfigError, DataError, OSError, ValueError, sqlite3.Error) as exc:
         _report_failure(command, exc)
         return 2
+
+
+def _estimate(arguments):
+    from backend.config import DEFAULT_SETTINGS, load_config
+    from backend.preflight import estimate_import
+
+    parser = argparse.ArgumentParser(
+        prog="python -m backend estimate",
+        description="Estimate configured import requests and raw storage without network access.",
+    )
+    parser.add_argument("--config", type=Path, default=DEFAULT_SETTINGS)
+    args = parser.parse_args(arguments)
+    print(json.dumps(estimate_import(load_config(args.config)), indent=2))
+    return 0
 
 
 def _report_failure(command, error):

@@ -7,6 +7,7 @@ import json
 import logging
 import os
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 
 
@@ -138,3 +139,36 @@ class ApplicationEntryPointTests(unittest.TestCase):
                 self.assertEqual(app.main(["predict", "--fixture", "missing"]), 2)
         self.assertIn("fixture unavailable", output.getvalue())
         self.assertIn("data coverage", output.getvalue())
+
+    def test_import_estimate_uses_observed_raw_sizes_and_request_volume(self):
+        from dataclasses import replace
+        import tempfile
+
+        from backend.config import HistoricalRange, load_config
+        from backend.preflight import estimate_import
+
+        with tempfile.TemporaryDirectory() as directory:
+            raw_directory = Path(directory)
+            (raw_directory / "sample.raw").write_bytes(b"sample-data")
+            config = replace(
+                load_config(),
+                enabled_competitions=("eng-premier-league",),
+                historical=HistoricalRange(2025, 2025),
+                raw_directory=raw_directory,
+            )
+            estimate = estimate_import(config)
+        self.assertEqual(estimate["requests"]["total"], 2)
+        self.assertEqual(estimate["requests"]["maximum_attempts"], 6)
+        self.assertEqual(estimate["storage"]["largest_retained_raw_bytes"], 11)
+        self.assertEqual(estimate["storage"]["projected_raw_bytes"], 22)
+        self.assertFalse(estimate["event_level_imports_supported"])
+
+    def test_online_workflow_requires_explicit_import_confirmation(self):
+        from backend import app
+
+        with patch("backend.preflight.estimate_import", return_value={"requests": {"total": 1}}):
+            with patch("backend.dataset_import.run_import") as run_import:
+                with self.assertRaises(SystemExit) as error:
+                    app.main(["run", "--execute"])
+        self.assertEqual(error.exception.code, 2)
+        run_import.assert_not_called()
