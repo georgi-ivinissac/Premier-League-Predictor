@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -197,6 +198,54 @@ def _dispatch(command, stage_arguments):
         sys.argv = original_argv
 
 
+def _schedule_workflow(arguments):
+    from backend.config import ConfigError, DEFAULT_SETTINGS, load_config
+    from backend.temporal import DataError
+
+    parser = argparse.ArgumentParser(
+        prog="python -m backend schedule",
+        description="Run the incremental import workflow on a recurring interval.",
+    )
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--database", type=Path)
+    parser.add_argument("--interval-seconds", type=int)
+    parser.add_argument("--runs", type=int,
+                        help="stop after this many runs; omit to run until interrupted")
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args(arguments)
+    if args.interval_seconds is not None and args.interval_seconds < 1:
+        parser.error("--interval-seconds must be positive")
+    if args.runs is not None and args.runs < 1:
+        parser.error("--runs must be positive")
+
+    config_path = args.config or DEFAULT_SETTINGS
+    config = load_config(config_path)
+    interval = args.interval_seconds or min(
+        provider.refresh_seconds["results"] for provider in config.providers.values()
+        if provider.enabled
+    )
+    configure_logging()
+    logger = logging.getLogger("backend.app.scheduler")
+    workflow_args = ["--execute", "--incremental", "--config", str(config_path)]
+    if args.database:
+        workflow_args.extend(("--database", str(args.database)))
+    if args.offline:
+        workflow_args.append("--offline")
+
+    count = 0
+    while args.runs is None or count < args.runs:
+        count += 1
+        try:
+            _run_workflow(workflow_args)
+        except (ConfigError, DataError, OSError, ValueError) as exc:
+            logger.exception("Scheduled refresh %d failed: %s", count, exc)
+        if args.runs is not None and count >= args.runs:
+            break
+        logger.info("Next scheduled refresh in %d seconds", interval)
+        time.sleep(interval)
+    return 0
+
+
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
@@ -205,6 +254,8 @@ def main(argv=None):
         return 0
     if arguments[0] == "run":
         return _run_workflow(arguments[1:])
+    if arguments[0] == "schedule":
+        return _schedule_workflow(arguments[1:])
     if arguments[0] in ("-h", "--help", "--version"):
         parser.parse_args(arguments)
         return 0

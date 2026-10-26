@@ -108,3 +108,21 @@ class ApplicationEntryPointTests(unittest.TestCase):
         with patch.dict(os.environ, {"FOOTBALL_PREDICTOR_LOG_LEVEL": "NOT_A_LEVEL"}):
             with self.assertRaisesRegex(ValueError, "LOG_LEVEL"):
                 configure_logging()
+
+    def test_scheduler_runs_incremental_workflow_at_configured_cadence(self):
+        from backend import app
+
+        with patch.object(app, "_run_workflow", return_value=0) as workflow:
+            with patch.object(app.time, "sleep") as sleep:
+                self.assertEqual(app.main(["schedule", "--runs", "2",
+                                           "--interval-seconds", "3"]), 0)
+        self.assertEqual(workflow.call_count, 2)
+        self.assertTrue(all("--incremental" in call.args[0] for call in workflow.call_args_list))
+        sleep.assert_called_once_with(3)
+
+    def test_scheduler_rejects_nonpositive_interval(self):
+        from backend import app
+
+        with self.assertRaises(SystemExit) as error:
+            app.main(["schedule", "--interval-seconds", "0", "--runs", "1"])
+        self.assertEqual(error.exception.code, 2)
