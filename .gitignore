@@ -17,7 +17,8 @@ config/secrets*.json
 *.p12
 *.pfx
 
-# Generated downloads and reports
+# Generated caches, source copies, databases, models, and reports.
+# Keep intentional fixtures under tests/ so generated data remains reproducible.
 data/cache/
 data/raw/
 data/imports/

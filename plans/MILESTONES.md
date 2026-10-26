@@ -317,7 +317,7 @@ contribution and absolute cross-league quality are not yet validated.
 204. [x] Document application startup in the README.
 205. [x] Document troubleshooting in the README.
 206. [x] Exclude credentials from source control.
-207. [ ] Exclude generated artifacts from source control except intentional fixtures or release outputs.
+207. [x] Exclude generated artifacts from source control except intentional fixtures or release outputs.
 208. [ ] Run an end-to-end check from import through prediction settlement and service output.
 209. [ ] Run representative multi-league recruitment checks.
 210. [ ] Run representative multi-league rating checks.
