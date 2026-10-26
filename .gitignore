@@ -6,6 +6,16 @@ __pycache__/
 .env.*
 !.env.example
 config/*.local.json
+.secrets/
+credentials.json
+secrets.json
+config/credentials*.json
+config/secrets*.json
+*.secret
+*.secret.*
+*.key
+*.p12
+*.pfx
 
 # Generated downloads and reports
 data/cache/
