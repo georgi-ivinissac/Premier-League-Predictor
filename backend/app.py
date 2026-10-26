@@ -46,6 +46,8 @@ def workflow_parser():
                         help="run imports and requested downstream stages")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--train", action="store_true")
+    parser.add_argument("--force-train", action="store_true",
+                        help="retrain even when registered model artifacts are available")
     parser.add_argument("--fixture")
     parser.add_argument("--forecast-at")
     parser.add_argument("--model", choices=("frequency", "poisson"), default="poisson")
@@ -64,18 +66,11 @@ def _run_workflow(arguments):
     args = parser.parse_args(arguments)
     if bool(args.fixture) != bool(args.forecast_at):
         parser.error("--fixture and --forecast-at must be supplied together")
-    if args.settled_at and not args.execute:
-        parser.error("--settled-at requires --execute")
-    if args.train and not args.execute:
-        parser.error("--train requires --execute")
-    if args.serve and not args.execute:
-        parser.error("--serve requires --execute")
-
     config_path = args.config or DEFAULT_SETTINGS
     config = load_config(config_path)
     database = (args.database or config.canonical_directory / "football.sqlite").resolve()
     requested = ["import", "promote"]
-    if args.train:
+    if args.train or args.force_train:
         requested.append("train")
     if args.fixture:
         requested.append("predict")
@@ -112,9 +107,23 @@ def _run_workflow(arguments):
     imported = run_import(import_config, offline=True if args.offline else None)
     promoted = promote_import(import_config, imported["directory"], database)
     results = {"import": imported["run"], "promote": promoted}
-    if args.train:
-        _dispatch("train", ["--config", str(config_path), "--database", str(database)])
-        results["train"] = "completed"
+    if args.train or args.force_train:
+        from backend.registry import Registry
+        from backend.verify_baselines import LEAGUES
+
+        registry_root = import_config.derived_directory / "context" / "registry"
+        with Registry(registry_root) as registry:
+            model_ids = registry.models_for(LEAGUES)
+        missing = sorted(set(LEAGUES) - set(model_ids))
+        if args.force_train or missing:
+            _dispatch("train", ["--config", str(config_path), "--database", str(database)])
+            results["train"] = {
+                "status": "trained",
+                "previously_available": sorted(model_ids),
+                "missing_before_training": missing,
+            }
+        else:
+            results["train"] = {"status": "reused", "model_ids": model_ids}
     if args.fixture:
         with CanonicalStore(database) as store:
             forecast = create_forecast(

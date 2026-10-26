@@ -60,3 +60,24 @@ class ApplicationEntryPointTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as error:
             main(["run", "--fixture", "fixture"])
         self.assertEqual(error.exception.code, 2)
+
+    def test_registry_reports_only_verified_models_by_competition(self):
+        import tempfile
+
+        from backend.registry import Registry
+
+        with tempfile.TemporaryDirectory() as directory:
+            registry = Registry(directory)
+            try:
+                registry.register("model", "league:model", "v1",
+                                  {"competition_id": "league"}, b"artifact")
+                registry.register("model", "other:model", "v1",
+                                  {"competition_id": "other"}, b"other")
+                self.assertEqual(
+                    registry.models_for(("league", "missing")),
+                    {"league": [registry.connection.execute(
+                        "SELECT id FROM entries WHERE name='league:model'"
+                    ).fetchone()[0]]},
+                )
+            finally:
+                registry.close()
