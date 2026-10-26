@@ -3,6 +3,7 @@
 import argparse
 import json
 import logging
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -14,6 +15,7 @@ from backend.temporal import DataError
 
 
 WEB_ROOT = PROJECT_ROOT / 'web'
+DATABASE_LOCK = threading.RLock()
 STATIC_TYPES = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
@@ -22,6 +24,8 @@ STATIC_TYPES = {
 
 
 def handler_for(database):
+    store = CanonicalStore(database, check_same_thread=False)
+
     class ApplicationHandler(BaseHTTPRequestHandler):
         def do_GET(self):
             parsed = urlsplit(self.path)
@@ -45,7 +49,7 @@ def handler_for(database):
             try:
                 params = {key: values[-1] for key, values in parse_qs(
                     parsed.query, keep_blank_values=True).items()}
-                with CanonicalStore(database) as store:
+                with DATABASE_LOCK:
                     payload = FootballApi(store).get(parsed.path, params)
                 self._json(200, {'data': payload})
             except NotFoundError as exc:
@@ -75,6 +79,7 @@ def handler_for(database):
         def log_message(self, format_string, *args):
             logging.info('%s - %s', self.address_string(), format_string % args)
 
+    ApplicationHandler.close_store = store.close
     return ApplicationHandler
 
 
@@ -96,6 +101,7 @@ def main():
         logging.info('Stopping Football Predictor service')
     finally:
         server.server_close()
+        server.RequestHandlerClass.close_store()
 
 
 if __name__ == '__main__':

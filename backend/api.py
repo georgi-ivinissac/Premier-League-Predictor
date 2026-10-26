@@ -72,6 +72,15 @@ class FootballApi:
                         params.get('recorded_at'))
         return [row['data'] for row in records]
 
+    def browser_catalog(self, params):
+        return {
+            'competitions': self.competitions(params),
+            'competition_coverage': self.competition_coverage(params),
+            'clubs': self.clubs(params),
+            'players': self.players(params),
+            'managers': self.managers(params),
+        }
+
     def competition_coverage(self, params):
         competitions = self.competitions(params)
         seasons = _rows(self.store, 'season', params.get('known_at'), params.get('recorded_at'))
@@ -571,6 +580,8 @@ class FootballApi:
                     player_id=player_id) if row['data']['effective_date'] <= day]}
 
     def get(self, path, params):
+        if path == '/api/browser-catalog':
+            return self.browser_catalog(params)
         if path == '/api/competitions':
             return self.competitions(params)
         if path == '/api/competition-coverage':

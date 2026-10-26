@@ -382,6 +382,45 @@ function renderArray(items, label, parent) {
     parent.append(card);
     return;
   }
+  if (items.every((item) => item?.fixture && item.kickoff)) {
+    const list = document.createElement("div");
+    list.className = "fixture-list";
+    items.forEach((item) => {
+      const fixture = item.fixture;
+      const match = document.createElement("article");
+      match.className = "fixture-card";
+      const title = document.createElement("h3");
+      title.textContent = `${item.home?.name || fixture.home_club_id} vs ${item.away?.name || fixture.away_club_id}`;
+      const context = document.createElement("p");
+      context.className = "fixture-context";
+      context.textContent = [item.competition?.name, item.season?.label].filter(Boolean).join(" · ");
+      const kickoff = document.createElement("p");
+      kickoff.className = "fixture-kickoff";
+      kickoff.textContent = cellText({ kickoff: item.kickoff });
+      match.append(title, context, kickoff);
+      const details = document.createElement("dl");
+      details.className = "fixture-details";
+      const values = [
+        ["Observed result", item.result ? cellText(item.result, "result") : "No saved result"],
+        ["Saved forecast", item.forecast ? cellText(item.forecast, "forecast") : "No saved forecast"],
+        ["Evidence", item.evidence ? cellText(item.evidence) : "Source metadata unavailable"],
+      ];
+      values.forEach(([labelText, value]) => {
+        const wrapper = document.createElement("div");
+        const term = document.createElement("dt");
+        term.textContent = labelText;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        wrapper.append(term, description);
+        details.append(wrapper);
+      });
+      match.append(details);
+      list.append(match);
+    });
+    card.append(list);
+    parent.append(card);
+    return;
+  }
   if (items.length && items.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
     const columns = [...new Set(items.flatMap((item) => Object.keys(item)))];
     const table = document.createElement("table");
@@ -501,10 +540,8 @@ function showError(error, retry) {
 async function initialize() {
   setLoading(true, "Loading competitions and available records…");
   try {
-    const [competitions, competitionCoverage, clubs, players, managers] = await Promise.all([
-      request("/api/competitions"), request("/api/competition-coverage"), request("/api/clubs"),
-      request("/api/players"), request("/api/managers"),
-    ]);
+    const catalog = await request("/api/browser-catalog");
+    const { competitions, competition_coverage: competitionCoverage, clubs, players, managers } = catalog;
     state.competitions = competitions;
     state.competitionCoverage = competitionCoverage;
     const saved = localStorage.getItem("football-predictor.preferences");

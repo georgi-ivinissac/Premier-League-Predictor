@@ -290,7 +290,7 @@ contribution and absolute cross-league quality are not yet validated.
 182. [x] Implement loading states.
 183. [x] Implement empty and sparse-data states.
 184. [x] Implement failed-request states.
-185. [ ] Verify desktop workflows.
+185. [x] Verify desktop workflows.
 186. [ ] Verify mobile workflows.
 
 **Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.

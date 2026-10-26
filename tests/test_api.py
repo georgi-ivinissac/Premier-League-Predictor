@@ -2,6 +2,7 @@ import json
 import tempfile
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -101,7 +102,9 @@ class ApiTests(unittest.TestCase):
             api.get('/api/fixtures', {'status': 'invented'})
 
     def test_http_exposes_json_envelope_and_request_errors(self):
-        server = ThreadingHTTPServer(('127.0.0.1', 0), handler_for(self.database))
+        handler = handler_for(self.database)
+        self.addCleanup(handler.close_store)
+        server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(server.server_close)
@@ -126,6 +129,25 @@ class ApiTests(unittest.TestCase):
             urlopen(origin + '/api/not-found')
         self.assertEqual(missing.exception.code, 404)
         missing.exception.close()
+
+    def test_concurrent_http_queries_are_serialized_against_sqlite_schema_open(self):
+        handler = handler_for(self.database)
+        self.addCleanup(handler.close_store)
+        server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.addCleanup(thread.join, 2)
+        origin = f'http://127.0.0.1:{server.server_address[1]}'
+
+        def status(path):
+            with urlopen(origin + path) as response:
+                return response.status
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(status, ['/api/competitions', '/api/clubs']))
+        self.assertEqual(statuses, [200, 200])
 
 
 if __name__ == '__main__':

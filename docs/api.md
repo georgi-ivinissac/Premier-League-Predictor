@@ -30,6 +30,7 @@ coverage and evidence flags from the underlying domain calculations.
 | Route | Query parameters | Result |
 |---|---|---|
 | `/api/competitions` | `known_at`, `recorded_at` | Registered competitions |
+| `/api/browser-catalog` | `known_at`, `recorded_at` | Combined startup catalog for competitions, coverage, clubs, players, and managers |
 | `/api/competition-coverage` | `known_at`, `recorded_at` | Observed canonical season/fixture ranges and personnel coverage by competition |
 | `/api/seasons` | `competition_id`, `known_at`, `recorded_at` | Registered seasons |
 | `/api/clubs`, `/api/players`, `/api/managers` | `known_at`, `recorded_at` | Canonical identity pick-lists |
