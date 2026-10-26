@@ -3,6 +3,9 @@
 import subprocess
 import sys
 import unittest
+import json
+import logging
+import os
 from unittest.mock import patch
 
 
@@ -93,3 +96,15 @@ class ApplicationEntryPointTests(unittest.TestCase):
         self.assertEqual(paths.canonical_database.name, "football.sqlite")
         self.assertEqual(paths.service_assets.name, "web")
         self.assertNotEqual(paths.import_staging, paths.feature_datasets)
+
+    def test_json_logging_emits_structured_event_and_validates_level(self):
+        from backend.app import JsonLogFormatter, configure_logging
+
+        record = logging.LogRecord("application", logging.INFO, "", 0, "stage ready", (), None)
+        event = json.loads(JsonLogFormatter().format(record))
+        self.assertEqual(event["logger"], "application")
+        self.assertEqual(event["message"], "stage ready")
+        self.assertIn("timestamp", event)
+        with patch.dict(os.environ, {"FOOTBALL_PREDICTOR_LOG_LEVEL": "NOT_A_LEVEL"}):
+            with self.assertRaisesRegex(ValueError, "LOG_LEVEL"):
+                configure_logging()

@@ -304,7 +304,7 @@ contribution and absolute cross-league quality are not yet validated.
 191. [x] Make the default workflow respect caches, refresh settings, and trained-model availability.
 192. [x] Centralize application configuration.
 193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
-194. [ ] Add structured logging.
+194. [x] Add structured logging.
 195. [ ] Add incremental imports.
 196. [ ] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.

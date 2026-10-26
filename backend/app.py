@@ -2,7 +2,10 @@
 
 import argparse
 import json
+import logging
+import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -20,6 +23,33 @@ STAGE_MODULES = {
 }
 
 WORKFLOW_ORDER = ("import", "promote", "train", "predict", "settle", "analytics", "serve")
+
+
+class JsonLogFormatter(logging.Formatter):
+    def format(self, record):
+        event = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        if record.exc_info:
+            event["exception"] = self.formatException(record.exc_info)
+        return json.dumps(event, ensure_ascii=False)
+
+
+def configure_logging():
+    level_name = os.environ.get("FOOTBALL_PREDICTOR_LOG_LEVEL", "INFO").upper()
+    level = logging.getLevelName(level_name)
+    if not isinstance(level, int):
+        raise ValueError("FOOTBALL_PREDICTOR_LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR, or CRITICAL")
+    root = logging.getLogger()
+    root.setLevel(level)
+    if not any(getattr(handler, "_football_predictor", False) for handler in root.handlers):
+        handler = logging.StreamHandler()
+        handler.setFormatter(JsonLogFormatter())
+        handler._football_predictor = True
+        root.addHandler(handler)
 
 
 def build_parser():
@@ -64,6 +94,7 @@ def _run_workflow(arguments):
 
     parser = workflow_parser()
     args = parser.parse_args(arguments)
+    configure_logging()
     if bool(args.fixture) != bool(args.forecast_at):
         parser.error("--fixture and --forecast-at must be supplied together")
     config_path = args.config or DEFAULT_SETTINGS
@@ -176,5 +207,6 @@ def main(argv=None):
     if module_name is None:
         parser.error(f"unknown command {command!r}")
 
+    configure_logging()
     _dispatch(command, stage_arguments)
     return 0
