@@ -61,6 +61,8 @@ Conditions and style comparisons only use observations present in the canonical
 store. Transfer suggestions use the supplied candidate pool or reviewed
 candidate inputs, not an exhaustive market search. Saved forecasts are never
 recalculated or modified by this read-only service.
+When kickoff UTC is known, the browser formats it in the browser's local
+timezone and displays the resolved timezone name.
 
 The browser's competition enablement and historical date range are local
 preferences only. The selectable date range is bounded by the earliest and

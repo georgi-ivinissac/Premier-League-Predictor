@@ -266,6 +266,19 @@ function renderNavigation() {
 function cellText(value) {
   if (value === null || value === undefined) return "—";
   if (typeof value !== "object") return String(value);
+  if (value.scheduled_utc || value.actual_utc) {
+    const instant = value.scheduled_utc || value.actual_utc;
+    const formatted = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    }).format(new Date(instant));
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return `${formatted} (${timeZone})`;
+  }
   for (const key of ["name", "label", "club", "player_id", "manager_id", "value", "status", "effective_date", "scheduled_date", "actual_date"]) {
     if (value[key] !== undefined && (typeof value[key] !== "object" || value[key] === null)) return String(value[key]);
   }
