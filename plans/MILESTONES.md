@@ -320,7 +320,7 @@ contribution and absolute cross-league quality are not yet validated.
 207. [x] Exclude generated artifacts from source control except intentional fixtures or release outputs.
 208. [ ] Run an end-to-end check from import through prediction settlement and service output.
 209. [x] Run representative multi-league recruitment checks.
-210. [ ] Run representative multi-league rating checks.
+210. [x] Run representative multi-league rating checks.
 211. [ ] Verify the documented workflow from a fresh checkout.
 212. [ ] Verify that outputs can be traced to configuration, data, and model versions.
 

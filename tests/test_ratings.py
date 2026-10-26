@@ -26,6 +26,44 @@ class RatingTests(unittest.TestCase):
                          '2023-01-12T00:00:00Z')['status'], 'unavailable')
         self.assertIn('profile', rating['components'])
 
+    def test_player_rating_pipeline_across_five_top_leagues(self):
+        leagues = (
+            ('eng-premier-league', 'GB'),
+            ('ger-bundesliga', 'DE'),
+            ('esp-la-liga', 'ES'),
+            ('fra-ligue-one', 'FR'),
+            ('ita-serie-a', 'IT'),
+        )
+        for competition_id, country in leagues:
+            self.put('competition', id=competition_id, name=competition_id,
+                     country=country, division=1, competition_type='league',
+                     season_format='calendar_year')
+            for player_index, player in enumerate(
+                    f'{competition_id}-p{index}' for index in range(3)):
+                self.put('player', id=player, name=player, position='CM')
+                for sample in range(5):
+                    value = (player_index + 1) * 20
+                    self.put(
+                        'profile_input', id=f'{player}-{sample}',
+                        subject_kind='player', subject_id=player,
+                        club_id='club', competition_id=competition_id,
+                        effective_date=f'2023-01-{10 + sample}', position='CM',
+                        minutes=90, definition_version='synthetic-v1',
+                        opposition_strength=1,
+                        metrics_json={
+                            'passes_completed': value,
+                            'chances_created': value,
+                            'progressive_actions': value,
+                            'pressures': value,
+                        },
+                    )
+            rating = player_rating(
+                self.store, f'{competition_id}-p1',
+                '2023-02-01', '2023-02-01T00:00:00Z',
+            )
+            self.assertEqual(rating['status'], 'available', competition_id)
+            self.assertEqual(rating['value'], 50, competition_id)
+
     def test_rating_versions_dates_methods_and_replay(self):
         self.statistics()
         rating = player_rating(self.store, 'p2', '2023-02-01', '2023-02-01T00:00:00Z')
