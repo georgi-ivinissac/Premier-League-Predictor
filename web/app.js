@@ -1,7 +1,7 @@
 const pages = [
-  { id: "browse", title: "League and season browsing", description: "Browse competitions, seasons and scheduled fixtures.", fields: ["competition", "season"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id }) },
-  { id: "upcoming", title: "Upcoming predictions", description: "Review upcoming fixtures and saved forecasts where available.", fields: ["competition", "season"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "upcoming" }) },
-  { id: "results", title: "Historical results", description: "Explore completed fixtures and settled match scores.", fields: ["competition", "season"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "historical" }) },
+  { id: "browse", title: "League and season browsing", description: "Browse competitions, seasons and scheduled fixtures.", fields: ["competition", "season", "dateRange"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, from: v.from, to: v.to }) },
+  { id: "upcoming", title: "Upcoming predictions", description: "Review upcoming fixtures and saved forecasts where available.", fields: ["competition", "season", "dateRange"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "upcoming", from: v.from, to: v.to }) },
+  { id: "results", title: "Historical results", description: "Explore completed fixtures and settled match scores.", fields: ["competition", "season", "dateRange"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "historical", from: v.from, to: v.to }) },
   { id: "club-history", title: "Club history", description: "Follow a club across its recorded divisions, seasons and results.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/history${queryString({ as_of: v.as_of })}` },
   { id: "squad", title: "Club squad and ratings", description: "Inspect the dated squad and evidence-backed player and team averages.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/squad${queryString({ as_of: v.as_of })}` },
   { id: "manager-history", title: "Club manager and style history", description: "Review dated manager tenures and supported style profiles.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/manager-history${queryString({ as_of: v.as_of })}` },
@@ -76,6 +76,30 @@ function renderCompetitionSettings() {
     label.append(checkbox, description);
     container.append(label);
   });
+  const dated = state.competitionCoverage.filter((item) => item.first_fixture_date && item.last_fixture_date);
+  const rangeFrom = document.querySelector("#range-from");
+  const rangeTo = document.querySelector("#range-to");
+  const rangeText = document.querySelector("#range-coverage");
+  const minDate = dated.map((item) => item.first_fixture_date).sort()[0] || "";
+  const maxDate = dated.map((item) => item.last_fixture_date).sort().at(-1) || "";
+  rangeFrom.min = minDate;
+  rangeFrom.max = maxDate;
+  rangeTo.min = minDate;
+  rangeTo.max = maxDate;
+  const preferences = readPreferences();
+  rangeFrom.value = preferences.historicalRange?.from || minDate;
+  rangeTo.value = preferences.historicalRange?.to || maxDate;
+  rangeText.textContent = minDate
+    ? `Observed canonical fixtures span ${minDate} through ${maxDate}; selected dates cannot extend that range.`
+    : "No dated fixtures are available to define a historical range.";
+}
+
+function readPreferences() {
+  try {
+    return JSON.parse(localStorage.getItem("football-predictor.preferences") || "{}");
+  } catch {
+    return {};
+  }
 }
 
 function addField(key, label, options = null, placeholder = "") {
@@ -126,6 +150,15 @@ function renderForm() {
     managerRequired: () => addField("manager_id", "Manager", optionList(state.managers)),
     candidates: () => addField("candidate_ids", "Candidate IDs (optional)", null, "Comma-separated canonical player IDs"),
     date: () => addField("as_of", "As of", null),
+    dateRange: () => {
+      const from = addField("from", "From", null);
+      const to = addField("to", "To", null);
+      const range = readPreferences().historicalRange || {};
+      from.type = "date";
+      from.value = range.from || "";
+      to.type = "date";
+      to.value = range.to || "";
+    },
   };
   page.fields.forEach((field) => selectors[field]());
   const submit = document.createElement("button");
@@ -322,11 +355,20 @@ document.querySelector("#settings-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const selected = [...document.querySelectorAll(
     "#competition-settings input[name='enabled_competition']:checked")].map((input) => input.value);
+  const from = document.querySelector("#range-from").value;
+  const to = document.querySelector("#range-to").value;
+  const minimum = document.querySelector("#range-from").min;
+  const maximum = document.querySelector("#range-from").max;
+  if ((from && to && from > to) || (from && (from < minimum || from > maximum))
+      || (to && (to < minimum || to > maximum))) {
+    showError(new Error("Choose a historical range within observed fixture coverage."));
+    return;
+  }
   state.enabledCompetitions = selected.length === state.competitions.length
     ? null : selected;
-  const previous = JSON.parse(localStorage.getItem("football-predictor.preferences") || "{}");
+  const previous = readPreferences();
   localStorage.setItem("football-predictor.preferences", JSON.stringify({
-    ...previous, enabledCompetitions: selected,
+    ...previous, enabledCompetitions: selected, historicalRange: { from, to },
   }));
   renderForm();
   settingsDialog.close();

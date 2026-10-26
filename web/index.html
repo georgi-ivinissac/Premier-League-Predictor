@@ -25,6 +25,14 @@
       </div>
       <p class="muted">Enable competitions for browsing. The range shown is limited to observed canonical records, not a guarantee of provider availability.</p>
       <div id="competition-settings" class="settings-list"></div>
+      <fieldset class="settings-range">
+        <legend>Historical date range</legend>
+        <p id="range-coverage" class="muted"></p>
+        <div class="range-fields">
+          <label class="field" for="range-from">From<input id="range-from" name="range-from" type="date"></label>
+          <label class="field" for="range-to">To<input id="range-to" name="range-to" type="date"></label>
+        </div>
+      </fieldset>
       <div class="dialog-actions">
         <button type="button" class="secondary-button dialog-close">Cancel</button>
         <button type="submit" id="save-settings">Save settings</button>

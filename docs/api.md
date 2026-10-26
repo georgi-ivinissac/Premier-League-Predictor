@@ -61,9 +61,11 @@ store. Transfer suggestions use the supplied candidate pool or reviewed
 candidate inputs, not an exhaustive market search. Saved forecasts are never
 recalculated or modified by this read-only service.
 
-The browser's competition enablement is a local preference only. Its displayed
-season and fixture ranges come from imported canonical data; it does not enable
-a provider, request data, or claim coverage beyond those observed records.
+The browser's competition enablement and historical date range are local
+preferences only. The selectable date range is bounded by the earliest and
+latest observed canonical fixture dates across competitions. These preferences
+do not enable a provider, request data, or claim coverage beyond those observed
+records.
 
 The browser at `/` provides competition/season browsing, upcoming forecasts,
 historical results, club history, squad ratings, manager/style history,

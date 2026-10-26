@@ -280,7 +280,7 @@ contribution and absolute cross-league quality are not yet validated.
 172. [x] Build the player club-history view.
 173. [x] Build the player valuation view with dates and confidence.
 174. [x] Add competition-enablement settings with provider-coverage limits.
-175. [ ] Add historical-range settings.
+175. [x] Add historical-range settings.
 176. [ ] Add refresh-preference settings.
 177. [ ] Add competition, season, club, manager-tenure, date-range, and condition filters.
 178. [ ] Display known kickoff times in the user's timezone.

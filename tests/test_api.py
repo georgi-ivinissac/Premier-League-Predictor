@@ -65,6 +65,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(coverage[0]['competition_id'], 'league')
         self.assertEqual(coverage[0]['fixture_count'], 1)
         self.assertEqual(coverage[0]['first_fixture_date'], '2023-12-20')
+        self.assertEqual(coverage[0]['last_fixture_date'], '2023-12-20')
         self.assertIn('not inferred', coverage[0]['coverage_limit_semantics'])
 
     def test_invalid_query_and_unknown_route_are_explicit(self):
