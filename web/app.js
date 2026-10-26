@@ -10,6 +10,7 @@ const pages = [
   { id: "transfers", title: "Club transfer suggestions", description: "Inspect manager-fit and transfer feasibility for an explicit or reviewed candidate pool.", fields: ["club", "manager", "candidates", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/transfers${queryString({ manager_id: v.manager_id, candidate_ids: v.candidate_ids, as_of: v.as_of })}` },
   { id: "player-profile", title: "Player role and style", description: "Inspect a player's supported attributes, role estimates and evidence.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/profile${queryString({ as_of: v.as_of })}` },
   { id: "player-ratings", title: "Player rating history", description: "Review dated sporting ratings, methods and confidence.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/ratings${queryString({ as_of: v.as_of })}` },
+  { id: "player-suitability", title: "Player manager suitability", description: "Review fit by role against a manager's dated requirements and available evidence.", fields: ["player", "managerRequired", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/suitability${queryString({ manager_id: v.manager_id, as_of: v.as_of })}` },
 ];
 
 const today = new Date().toISOString().slice(0, 10);
@@ -84,6 +85,7 @@ function renderForm() {
     opponent: () => addField("opponent_id", "Opponent", optionList(state.clubs)),
     player: () => addField("player_id", "Player", optionList(state.players)),
     manager: () => addField("manager_id", "Manager (optional)", optionList(state.managers)),
+    managerRequired: () => addField("manager_id", "Manager", optionList(state.managers)),
     candidates: () => addField("candidate_ids", "Candidate IDs (optional)", null, "Comma-separated canonical player IDs"),
     date: () => addField("as_of", "As of", null),
   };
