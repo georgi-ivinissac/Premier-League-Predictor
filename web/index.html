@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore football fixtures, forecasts, club histories, ratings and recruitment evidence.">
+  <title>Football Predictor</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Football Predictor home">Football Predictor</a>
+    <span class="header-note">Evidence-led results and player insights</span>
+    <button id="open-settings" class="settings-button" type="button">Settings</button>
+  </header>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Personal preferences</p>
+          <h2 id="settings-title">Competition settings</h2>
+        </div>
+        <button class="dialog-close" type="button" aria-label="Close settings">×</button>
+      </div>
+      <p class="muted">Enable competitions for browsing. The range shown is limited to observed canonical records, not a guarantee of provider availability.</p>
+      <div id="competition-settings" class="settings-list"></div>
+      <fieldset class="settings-range">
+        <legend>Historical date range</legend>
+        <p id="range-coverage" class="muted"></p>
+        <div class="range-fields">
+          <label class="field" for="range-from">From<input id="range-from" name="range-from" type="date"></label>
+          <label class="field" for="range-to">To<input id="range-to" name="range-to" type="date"></label>
+        </div>
+      </fieldset>
+      <label class="field refresh-setting" for="refresh-interval">
+        Upcoming forecast refresh
+        <select id="refresh-interval" name="refresh-interval">
+          <option value="0">Off</option>
+          <option value="30">Every 30 seconds</option>
+          <option value="300">Every 5 minutes</option>
+          <option value="900">Every 15 minutes</option>
+        </select>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button dialog-close">Cancel</button>
+        <button type="submit" id="save-settings">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="layout">
+    <nav id="navigation" class="navigation" aria-label="Explore"></nav>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">Competition intelligence</p>
+        <h1 id="page-title">League and season browsing</h1>
+        <p id="page-description">Browse competitions, seasons and available match data.</p>
+      </section>
+      <form id="filters" class="filters"></form>
+      <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      <section id="results" class="results" aria-label="Results"></section>
+    </main>
+  </div>
+  <footer>Coverage, confidence and evidence gaps are shown when available. Forecasts are historical saved records, not live predictions.</footer>
+</body>
+</html>

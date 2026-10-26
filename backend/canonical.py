@@ -67,11 +67,12 @@ class AmbiguousIdentity(DataError):
 
 
 class CanonicalStore:
-    def __init__(self, database, clock=None):
+    def __init__(self, database, clock=None, *, check_same_thread=True):
         self.path = Path(database)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.clock = clock or (lambda: datetime.now(timezone.utc).isoformat())
-        self.connection = sqlite3.connect(str(self.path), isolation_level=None)
+        self.connection = sqlite3.connect(str(self.path), isolation_level=None,
+                                           check_same_thread=check_same_thread)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute('PRAGMA foreign_keys = ON')
         # Provider IDs and observation hashes scatter writes across the indexes.
