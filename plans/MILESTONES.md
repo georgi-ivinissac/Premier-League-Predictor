@@ -298,7 +298,7 @@ contribution and absolute cross-league quality are not yet validated.
 ## Milestone 9: Unified application and release readiness
 
 187. [x] Add the top-level application entry point.
-188. [ ] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
+188. [x] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
 189. [ ] Verify that each workflow stage can run independently.
 190. [ ] Define the default workflow's execution order and dependency checks.
 191. [ ] Make the default workflow respect caches, refresh settings, and trained-model availability.
