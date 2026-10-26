@@ -1,4 +1,4 @@
-# Premier League Predictor
+# Football Predictor
 
 The project is expanding into the multi-league Football Predictor described in [the development plan](plans/PLAN.md). [The milestone checklist](plans/MILESTONES.md) tracks delivery.
 
@@ -36,7 +36,40 @@ python -m backend.dataset_import --competitions eng-premier-league eng-champions
 
 Configuration validation prints a safe summary without downloading data. The default online import attempts all configured seasons and enabled competitions, including lower-division opponents. Public-domain OpenFootball files download sequentially with request spacing and bounded retries. Completed results are imported; structured fixtures remain later work. The legacy `python backend/dataset_import.py` invocation also works.
 
+For a fresh checkout, start with `python -m backend --help`, then validate the central settings and run the tests:
+
+```powershell
+python -m backend --help
+python -m backend.config
+python -m unittest discover -s tests -v
+```
+
 Set `offline: true` or pass `--offline` to prohibit all network requests. Offline runs read retained, hash-verified cache entries, label stale data, and report absent or corrupt entries. A run with no imported results exits with code 1; invalid settings or unwritable output paths exit with code 2. Partial coverage still produces reports and must be reviewed.
+
+## Unified application and startup
+
+`python -m backend` lists the available commands; it is safe and does not start a download. `python -m backend run` prints the default stage order without side effects. To execute an offline incremental import and canonical promotion:
+
+```powershell
+python -m backend run --execute --offline --incremental
+```
+
+For online imports, inspect the request/storage/cost estimate first, then explicitly confirm source requests:
+
+```powershell
+python -m backend estimate
+python -m backend run --execute --confirm-import --incremental
+```
+
+The workflow order is import, canonical promotion, optional model training, optional prediction, optional settlement, then optional service startup. Run analytics as its own stage after the data it needs is available. Add `--train` to train only when verified model artifacts are missing; use `--force-train` to retrain. Prediction requires both `--fixture ID` and `--forecast-at TIMESTAMP`; settlement requires `--settled-at TIMESTAMP`. Every completed run writes a manifest under `data/derived/application-runs/`; `--manifest PATH` selects another location. The manifest records the settings-file hash, import run and source hashes, canonical database hash, registered model IDs, and forecast model/feature/dataset versions where applicable. Existing stage CLIs are also exposed as `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, and `serve`.
+
+Scheduled refreshes run incrementally inside the current process and use configured provider refresh intervals unless overridden:
+
+```powershell
+python -m backend schedule --runs 3 --interval-seconds 86400 --offline
+```
+
+Stop an unbounded schedule with Ctrl+C. This command does not install an operating-system task or service.
 
 ## Baseline forecasts and tracking
 
@@ -112,6 +145,14 @@ complete dated coverage. See [the export format](docs/personnel-ratings.md).
 - `config/settings.json` selects competitions, providers, historical years, offline mode, separate raw/canonical/derived/report directories, cache settings, aliases, and tracked clubs. All twelve registered competitions are enabled.
 - `config/standings-rules.json` declares dated standings criteria; `config/standings-adjustments.json` contains sourced 2023/24 Premier League point changes.
 
+### Provider requirements and coverage
+
+The configured OpenFootball adapter supplies public-domain text results for the twelve enabled divisions. It requires no API key. Football-Data.co.uk mappings remain disabled because access terms have not been approved; restricted or unreviewed providers are not fetched, even from cache. See the [provider audit](docs/provider-audit.md) before enabling another source.
+
+The enabled coverage is results-focused and date-bounded by `historical.start_year` and `end_year`. Imports include observed lower-division opponents, but do not claim exact registration dates, complete competition archives, or event-level match data. No detailed remote player or manager provider is enabled; dated personnel features need reviewed local exports with confirmed rights.
+
+Run `python -m backend estimate` before an online workflow. It counts configured source locations and maximum retry attempts, estimates raw storage from the largest retained raw response when a sample exists, and calculates request costs only for providers with `cost_per_1000_requests` and `cost_currency` configured. Unpriced providers and currency-conversion gaps are reported as unknown, never assumed to be free. Event-level historical imports are not currently supported.
+
 Paths resolve relative to the settings file. Copy settings to `config/settings.local.json` for private overrides:
 
 ```powershell
@@ -184,3 +225,16 @@ python -m backend.recruitment --database data/canonical/football.sqlite --club C
 python -m backend.valuations --database data/canonical/football.sqlite --all --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --currency EUR --save
 python -m backend.recruitment_evaluation --database data/canonical/football.sqlite --evaluated-at 2026-10-10T00:00:00Z
 ```
+
+## Troubleshooting
+
+- **A package or import is missing:** activate the project environment and run `python -m pip install -r requirements.txt` from the repository root. Confirm that `python --version` reports Python 3.14.
+- **Settings fail validation:** run `python -m backend.config --config config/settings.json`. Paths resolve relative to the settings file; keep local overrides in the ignored `config/*.local.json` files.
+- **An offline import has missing or corrupt cache entries:** offline mode never uses the network. Review the staged coverage report, then run `python -m backend estimate` before choosing whether to enable an online refresh.
+- **An import produced no matches or partial coverage:** inspect `data/derived/imports/latest.json` and its run's `coverage.md`, `conflicts.json`, and `quarantine.json`. Check the selected competitions, years, provider mappings, and access policy rather than assuming coverage.
+- **Prediction cannot find its fixture or has sparse evidence:** promote imported results to the canonical database, use a scheduled fixture ID, and provide a valid timestamp before kickoff. The forecast's flags explain unsupported or sparse histories.
+- **Training is unexpectedly skipped:** the workflow reuses verified registry models. Use `--force-train` only when an intentional retraining is needed.
+- **The web service cannot bind its address:** choose another available port with `python -m backend serve --port 8001`. The default host is loopback-only (`127.0.0.1`).
+- **Provider costs or storage are unknown:** configure a provider rate card before relying on a currency total. Storage estimates are projections from retained raw responses and exclude derived data and SQLite index overhead.
+
+Workflow failures include a stage-specific message and a suggested next check. For source licensing, missing coverage, or evaluation limits, see the linked provider audit and verification reports before interpreting a result as complete.

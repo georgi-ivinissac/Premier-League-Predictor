@@ -1,7 +1,9 @@
 """Validated competition and provider settings. Loading never downloads data."""
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -13,7 +15,10 @@ from urllib.parse import urlsplit
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SETTINGS = PROJECT_ROOT / "config" / "settings.json"
+DEFAULT_SETTINGS = Path(os.environ.get(
+    "FOOTBALL_PREDICTOR_CONFIG",
+    str(PROJECT_ROOT / "config" / "settings.json"),
+)).expanduser().resolve()
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 ENV_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
@@ -200,6 +205,8 @@ class Provider:
     min_request_interval_seconds: int = 1
     max_attempts: int = 3
     timeout_seconds: int = 30
+    cost_per_1000_requests: Optional[float] = None
+    cost_currency: Optional[str] = None
 
     def credentials(self, environ=None):
         """Resolve secrets only when needed; never include values in repr/errors."""
@@ -244,10 +251,14 @@ class AppConfig:
     canonical_directory: Path = PROJECT_ROOT / "data" / "canonical"
     derived_directory: Path = PROJECT_ROOT / "data" / "derived"
     reports_directory: Path = PROJECT_ROOT / "data" / "output"
+    settings_path: Path = DEFAULT_SETTINGS
+    config_hash: str = ""
 
     def summary(self):
         """Safe CLI output: credential references are names, never secret values."""
         return {
+            "settings_path": str(self.settings_path),
+            "config_hash": self.config_hash,
             "competitions": list(self.competitions),
             "enabled_competitions": list(self.enabled_competitions),
             "offline": self.offline,
@@ -269,7 +280,9 @@ class AppConfig:
                                 "min_request_interval_seconds": provider.min_request_interval_seconds,
                                 "mapped_competitions": list(provider.mappings),
                                 "credential_env": dict(provider.credential_env),
-                                "refresh_seconds": dict(provider.refresh_seconds)}
+                                "refresh_seconds": dict(provider.refresh_seconds),
+                                "cost_per_1000_requests": provider.cost_per_1000_requests,
+                                "cost_currency": provider.cost_currency}
                           for key, provider in self.providers.items()},
         }
 
@@ -300,7 +313,8 @@ def _provider(identifier, raw, registry, base):
     item = _object(raw, "provider", ("enabled", "kind", "mappings", "credential_env",
                                      "refresh_seconds"), ("url_template", "root", "priority",
                                      "terms_reference", "access_policy", "min_request_interval_seconds",
-                                     "max_attempts", "timeout_seconds"))
+                                     "max_attempts", "timeout_seconds", "cost_per_1000_requests",
+                                     "cost_currency"))
     kind = item["kind"]
     if kind not in ("http_csv", "http_text", "local_text"):
         raise ConfigError("Unsupported provider kind")
@@ -381,13 +395,29 @@ def _provider(identifier, raw, registry, base):
     terms = item.get("terms_reference", "")
     if not isinstance(terms, str) or (policy != "unreviewed" and not terms.strip()):
         raise ConfigError("Reviewed providers require a terms reference")
+    cost = item.get("cost_per_1000_requests")
+    currency = item.get("cost_currency")
+    if (cost is None) != (currency is None):
+        raise ConfigError("Provider cost metadata requires both rate and currency")
+    if cost is not None:
+        if isinstance(cost, bool) or not isinstance(cost, (int, float)):
+            raise ConfigError("Provider cost per 1000 requests must be a finite nonnegative number")
+        try:
+            cost = float(cost)
+        except OverflowError as exc:
+            raise ConfigError("Provider cost per 1000 requests must be a finite nonnegative number") from exc
+        if not math.isfinite(cost) or cost < 0:
+            raise ConfigError("Provider cost per 1000 requests must be a finite nonnegative number")
+        if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
+            raise ConfigError("Provider cost currency must be a three-letter uppercase code")
     return Provider(identifier, _boolean(item["enabled"], "provider enabled"), kind,
                     mappings, dict(credentials), dict(refresh), url, root,
                     _integer(item.get("priority", 100), "provider priority", minimum=0),
                     terms, policy,
                     _integer(item.get("min_request_interval_seconds", 1), "request interval"),
                     _integer(item.get("max_attempts", 3), "maximum attempts", maximum=10),
-                    _integer(item.get("timeout_seconds", 30), "request timeout"))
+                    _integer(item.get("timeout_seconds", 30), "request timeout"),
+                    cost, currency)
 
 
 def load_config(path=DEFAULT_SETTINGS):
@@ -445,6 +475,7 @@ def load_config(path=DEFAULT_SETTINGS):
         if not isinstance(club["country"], str) or not re.fullmatch(r"[A-Z]{2}", club["country"]):
             raise ConfigError("Tracked club requires a country code")
         tracked.append((club["country"], _string(club["name"], "tracked club name")))
+    config_hash = hashlib.sha256(path.read_bytes()).hexdigest()
     configuration = AppConfig(registry, enabled, HistoricalRange(start, end), cache_settings, providers,
                      _boolean(raw.get("offline", False), "offline"),
                      _path(raw.get("raw_directory", "../data/raw"), path.parent, "raw directory"),
@@ -452,7 +483,8 @@ def load_config(path=DEFAULT_SETTINGS):
                      aliases, tuple(tracked),
                      _path(raw.get("canonical_directory", "../data/canonical"), path.parent, "canonical directory"),
                      _path(raw.get("derived_directory", "../data/derived"), path.parent, "derived directory"),
-                     _path(raw.get("reports_directory", "../data/output"), path.parent, "reports directory"))
+                     _path(raw.get("reports_directory", "../data/output"), path.parent, "reports directory"),
+                     path, config_hash)
     roots = [configuration.raw_directory, configuration.canonical_directory,
              configuration.derived_directory, configuration.reports_directory, configuration.cache.directory]
     for index, left in enumerate(roots):

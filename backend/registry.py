@@ -57,6 +57,22 @@ class Registry:
             raise DataError('Registry metadata hash mismatch')
         return record
 
+    def models_for(self,competition_ids):
+        """Return verified registered model IDs grouped by competition."""
+        available={identifier:[] for identifier in competition_ids}
+        rows=self.connection.execute(
+            'SELECT id FROM entries WHERE kind=? ORDER BY created_at DESC,id',
+            ('model',),
+        ).fetchall()
+        for row in rows:
+            entry=self.get(row['id'])
+            competition=entry['payload'].get('competition_id')
+            if competition in available:
+                self.artifact(entry['id'])
+                available[competition].append(entry['id'])
+        return {competition:identifiers for competition,identifiers in available.items()
+                if identifiers}
+
     def artifact(self,identifier):
         entry=self.get(identifier)
         if not entry['artifact_hash']:

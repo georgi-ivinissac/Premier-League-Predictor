@@ -1,6 +1,7 @@
 """Configuration contracts and boundaries; no network or credentials needed."""
 
 import copy
+import hashlib
 import json
 import subprocess
 import sys
@@ -39,6 +40,15 @@ class ConfigurationTests(unittest.TestCase):
         championship = config.competitions['eng-championship']
         self.assertEqual(championship.promotion_to, ('eng-premier-league',))
         self.assertIn('Football League First Division', championship.historical_names)
+
+    def test_settings_summary_includes_path_and_content_hash(self):
+        config = load_config()
+        self.assertEqual(config.settings_path, DEFAULT_SETTINGS.resolve())
+        self.assertEqual(
+            config.config_hash,
+            hashlib.sha256(DEFAULT_SETTINGS.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(config.summary()['config_hash'], config.config_hash)
 
     def test_storage_roles_cannot_share_or_nest_roots(self):
         for key in ('canonical_directory', 'derived_directory', 'reports_directory'):
@@ -146,6 +156,21 @@ class ConfigurationTests(unittest.TestCase):
         self.assertFalse(config.cache.enabled)
         self.assertEqual(config.providers['football-data'].refresh_seconds['results'], 3600)
         self.assertFalse(config.cache.directory.exists())
+
+    def test_provider_cost_rate_requires_valid_currency_and_is_redacted_in_summary(self):
+        provider = self.settings['providers']['openfootball']
+        provider['cost_per_1000_requests'] = 2.5
+        provider['cost_currency'] = 'USD'
+        config = self.load()
+        self.assertEqual(config.providers['openfootball'].cost_per_1000_requests, 2.5)
+        self.assertEqual(config.summary()['providers']['openfootball']['cost_currency'], 'USD')
+        for cost, currency in ((None, 'USD'), (True, 'USD'), (-1, 'USD'),
+                               (float('inf'), 'USD'), (2.5, 'usd')):
+            with self.subTest(cost=cost, currency=currency):
+                provider['cost_per_1000_requests'] = cost
+                provider['cost_currency'] = currency
+                with self.assertRaises(ConfigError):
+                    self.load()
 
     def test_invalid_intervals_and_booleans(self):
         original = copy.deepcopy(self.settings)

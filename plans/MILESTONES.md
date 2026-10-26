@@ -297,31 +297,31 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 9: Unified application and release readiness
 
-187. [ ] Add the top-level application entry point.
-188. [ ] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
-189. [ ] Verify that each workflow stage can run independently.
-190. [ ] Define the default workflow's execution order and dependency checks.
-191. [ ] Make the default workflow respect caches, refresh settings, and trained-model availability.
-192. [ ] Centralize application configuration.
-193. [ ] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
-194. [ ] Add structured logging.
-195. [ ] Add incremental imports.
-196. [ ] Add scheduled refreshes.
-197. [ ] Make supported runs deterministic.
-198. [ ] Provide actionable failure messages.
-199. [ ] Estimate storage requirements before enabling extensive historical event-level imports.
-200. [ ] Estimate provider API costs before enabling extensive historical event-level imports.
-201. [ ] Update project-facing naming to Football Predictor.
-202. [ ] Document setup instructions in the README.
-203. [ ] Document provider requirements and data coverage in the README.
-204. [ ] Document application startup in the README.
-205. [ ] Document troubleshooting in the README.
-206. [ ] Exclude credentials from source control.
-207. [ ] Exclude generated artifacts from source control except intentional fixtures or release outputs.
-208. [ ] Run an end-to-end check from import through prediction settlement and service output.
-209. [ ] Run representative multi-league recruitment checks.
-210. [ ] Run representative multi-league rating checks.
-211. [ ] Verify the documented workflow from a fresh checkout.
-212. [ ] Verify that outputs can be traced to configuration, data, and model versions.
+187. [x] Add the top-level application entry point.
+188. [x] Expose each implemented stage through its matching `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, or `serve` subcommand.
+189. [x] Verify that each workflow stage can run independently.
+190. [x] Define the default workflow's execution order and dependency checks.
+191. [x] Make the default workflow respect caches, refresh settings, and trained-model availability.
+192. [x] Centralize application configuration.
+193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
+194. [x] Add structured logging.
+195. [x] Add incremental imports.
+196. [x] Add scheduled refreshes.
+197. [x] Make supported runs deterministic.
+198. [x] Provide actionable failure messages.
+199. [x] Estimate storage requirements before enabling extensive historical event-level imports.
+200. [x] Estimate provider API costs before enabling extensive historical event-level imports.
+201. [x] Update project-facing naming to Football Predictor.
+202. [x] Document setup instructions in the README.
+203. [x] Document provider requirements and data coverage in the README.
+204. [x] Document application startup in the README.
+205. [x] Document troubleshooting in the README.
+206. [x] Exclude credentials from source control.
+207. [x] Exclude generated artifacts from source control except intentional fixtures or release outputs.
+208. [x] Run an end-to-end check from import through prediction settlement and service output.
+209. [x] Run representative multi-league recruitment checks.
+210. [x] Run representative multi-league rating checks.
+211. [x] Verify the documented workflow from a fresh checkout.
+212. [x] Verify that outputs can be traced to configuration, data, and model versions.
 
 **Complete when:** the full application runs from one documented entry point with reproducible outputs and verified end-to-end behavior.
