@@ -18,7 +18,8 @@ const pages = [
 const today = new Date().toISOString().slice(0, 10);
 const state = {
   page: pages[0], competitions: [], competitionCoverage: [], enabledCompetitions: null,
-  seasons: [], clubs: [], players: [], managers: [],
+  seasons: [], clubs: [], players: [], managers: [], refreshTimer: null,
+  refreshSeconds: 0, loading: false,
 };
 const nav = document.querySelector("#navigation");
 const form = document.querySelector("#filters");
@@ -92,6 +93,16 @@ function renderCompetitionSettings() {
   rangeText.textContent = minDate
     ? `Observed canonical fixtures span ${minDate} through ${maxDate}; selected dates cannot extend that range.`
     : "No dated fixtures are available to define a historical range.";
+  document.querySelector("#refresh-interval").value = String(readPreferences().refreshSeconds || 0);
+}
+
+function updateRefreshTimer() {
+  if (state.refreshTimer) clearInterval(state.refreshTimer);
+  state.refreshTimer = null;
+  if (state.page.id !== "upcoming" || !state.refreshSeconds) return;
+  state.refreshTimer = setInterval(() => {
+    if (!state.loading) form.requestSubmit();
+  }, state.refreshSeconds * 1000);
 }
 
 function readPreferences() {
@@ -172,6 +183,7 @@ function renderForm() {
     notice.className = "notice";
     notice.textContent = "Loading…";
     results.replaceChildren();
+    state.loading = true;
     try {
       let data;
       if (page.id === "browse" && values.competition_id && values.season_id) {
@@ -191,6 +203,7 @@ function renderForm() {
       notice.textContent = "";
       renderData(data, page.title);
     } catch (error) { showError(error); }
+    finally { state.loading = false; }
   };
 }
 
@@ -216,6 +229,7 @@ function renderNavigation() {
       results.replaceChildren();
       renderNavigation();
       renderForm();
+      updateRefreshTimer();
     });
     nav.append(button);
   });
@@ -335,6 +349,8 @@ async function initialize() {
       state.enabledCompetitions = Array.isArray(preferences.enabledCompetitions)
         ? preferences.enabledCompetitions.filter((id) => competitions.some((item) => item.id === id))
         : null;
+      state.refreshSeconds = [0, 30, 300, 900].includes(preferences.refreshSeconds)
+        ? preferences.refreshSeconds : 0;
     }
     state.clubs = clubs;
     state.players = players;
@@ -367,10 +383,13 @@ document.querySelector("#settings-form").addEventListener("submit", (event) => {
   state.enabledCompetitions = selected.length === state.competitions.length
     ? null : selected;
   const previous = readPreferences();
+  const refreshSeconds = Number(document.querySelector("#refresh-interval").value);
   localStorage.setItem("football-predictor.preferences", JSON.stringify({
-    ...previous, enabledCompetitions: selected, historicalRange: { from, to },
+    ...previous, enabledCompetitions: selected, historicalRange: { from, to }, refreshSeconds,
   }));
+  state.refreshSeconds = refreshSeconds;
   renderForm();
+  updateRefreshTimer();
   settingsDialog.close();
 });
 

@@ -65,7 +65,9 @@ The browser's competition enablement and historical date range are local
 preferences only. The selectable date range is bounded by the earliest and
 latest observed canonical fixture dates across competitions. These preferences
 do not enable a provider, request data, or claim coverage beyond those observed
-records.
+records. The refresh preference applies only to the upcoming-predictions screen
+and reloads its saved forecast records; it does not trigger provider imports or
+generate new predictions.
 
 The browser at `/` provides competition/season browsing, upcoming forecasts,
 historical results, club history, squad ratings, manager/style history,

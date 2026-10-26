@@ -33,6 +33,15 @@
           <label class="field" for="range-to">To<input id="range-to" name="range-to" type="date"></label>
         </div>
       </fieldset>
+      <label class="field refresh-setting" for="refresh-interval">
+        Upcoming forecast refresh
+        <select id="refresh-interval" name="refresh-interval">
+          <option value="0">Off</option>
+          <option value="30">Every 30 seconds</option>
+          <option value="300">Every 5 minutes</option>
+          <option value="900">Every 15 minutes</option>
+        </select>
+      </label>
       <div class="dialog-actions">
         <button type="button" class="secondary-button dialog-close">Cancel</button>
         <button type="submit" id="save-settings">Save settings</button>

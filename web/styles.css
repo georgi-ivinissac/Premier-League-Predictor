@@ -68,6 +68,7 @@ dialog::backdrop { background: rgb(10 28 19 / 55%); }
 .settings-range { margin: 16px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
 .settings-range legend { font-weight: 700; }
 .range-fields { display: flex; gap: 12px; }
+.refresh-setting { margin-top: 14px; }
 .range-fields .field { min-width: 0; }
 .layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); min-height: calc(100vh - 114px); }
 .navigation { padding: 28px 16px; background: #e8f0eb; border-right: 1px solid var(--line); }
