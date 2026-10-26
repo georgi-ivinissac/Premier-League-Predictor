@@ -177,4 +177,9 @@ footer { padding: 18px 5vw; border-top: 1px solid var(--line); color: var(--mute
   .filters { align-items: stretch; }
   .field { flex-basis: 100%; }
   .data-table { min-width: 620px; }
+  dialog { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  .settings-list { max-height: 25vh; }
+  .range-fields { flex-direction: column; }
+  .range-fields .field { flex-basis: auto; }
+  .dialog-actions { position: sticky; bottom: -22px; padding: 10px 0; background: white; }
 }

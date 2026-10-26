@@ -21,7 +21,15 @@ serializes access to its connection; concurrent HTTP API tests pass.
 
 ## Mobile workflow (step 186)
 
-Pending.
+Verified at a 390 × 844 viewport:
+
+- The upcoming-predictions navigation and all eight filter controls remained
+  reachable; form fields stacked within the 375 CSS-pixel layout viewport.
+- The navigation retained its horizontal scroll affordance without expanding
+  the document width.
+- The settings dialog fit inside the viewport, remained vertically scrollable,
+  and kept the date-range controls within the dialog width.
+- The page and document had no horizontal viewport overflow.
 
 ## Data limitations
 

@@ -261,7 +261,7 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 8: API and responsive frontend
 
-**Status: in progress (steps 158-170 complete; steps 171-186 pending).**
+**Status: complete (steps 158-186).**
 
 158. [x] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
 159. [x] Implement the defined API endpoints.
@@ -291,7 +291,7 @@ contribution and absolute cross-league quality are not yet validated.
 183. [x] Implement empty and sparse-data states.
 184. [x] Implement failed-request states.
 185. [x] Verify desktop workflows.
-186. [ ] Verify mobile workflows.
+186. [x] Verify mobile workflows.
 
 **Complete when:** users can explore the five leagues, inspect prediction evidence and historical club records, and review recruitment, values, and coverage on desktop and mobile.
 
