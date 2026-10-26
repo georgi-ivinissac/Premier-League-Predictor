@@ -35,6 +35,7 @@ function setLoading(active, message = "Loading…") {
   if (submit) submit.disabled = active;
   if (active) {
     notice.className = "notice loading";
+    notice.setAttribute("role", "status");
     notice.textContent = message;
   } else if (notice.classList.contains("loading")) {
     notice.className = "notice";
@@ -52,8 +53,18 @@ function queryString(values) {
 function query(path, values) { return `${path}${queryString(values)}`; }
 
 async function request(path) {
-  const response = await fetch(path, { headers: { Accept: "application/json" } });
-  const payload = await response.json();
+  let response;
+  try {
+    response = await fetch(path, { headers: { Accept: "application/json" } });
+  } catch {
+    throw new Error("The local service could not be reached. Check that it is running, then retry.");
+  }
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error("The service returned an unreadable response. Retry, or inspect the service log.");
+  }
   if (!response.ok) throw new Error(payload.error?.message || `Request failed (${response.status})`);
   return payload.data;
 }
@@ -165,7 +176,7 @@ function renderForm() {
           state.seasons = await request(query("/api/seasons", { competition_id: input.value }));
           const season = form.elements.namedItem("season_id");
           if (season) updateSeasonOptions(season);
-        } catch (error) { showError(error); }
+        } catch (error) { showError(error, () => form.requestSubmit()); }
       });
     },
     season: () => addField("season_id", "Season", optionList(state.seasons, "id")),
@@ -467,10 +478,24 @@ function renderData(data, title) {
   renderObject(data, heading, results);
 }
 
-function showError(error) {
+function showError(error, retry) {
   notice.className = "notice error";
+  notice.setAttribute("role", "alert");
   notice.textContent = error.message || "The request could not be completed.";
   results.replaceChildren();
+  const panel = document.createElement("div");
+  panel.className = "request-error";
+  const message = document.createElement("p");
+  message.textContent = "No results were shown because this request failed.";
+  panel.append(message);
+  if (retry) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Retry";
+    button.addEventListener("click", retry);
+    panel.append(button);
+  }
+  results.append(panel);
 }
 
 async function initialize() {
@@ -498,7 +523,7 @@ async function initialize() {
     renderNavigation();
     renderForm();
   } catch (error) {
-    showError(error);
+    showError(error, initialize);
   } finally {
     setLoading(false);
   }

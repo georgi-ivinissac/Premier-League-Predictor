@@ -131,6 +131,9 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; }
 .notice.error { color: #a32626; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .results { margin-top: 8px; }
+.request-error { margin: 12px 0; padding: 18px; border: 1px solid #e4b6b6; border-radius: 12px; color: #7e2020; background: #fff7f7; }
+.request-error p { margin: 0 0 10px; }
+.request-error button { min-height: 38px; padding: 7px 14px; border: 0; border-radius: 7px; color: white; background: #8e2929; font: inherit; font-weight: 700; cursor: pointer; }
 .result-card, .empty {
   margin: 12px 0;
   padding: 18px;

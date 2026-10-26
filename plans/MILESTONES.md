@@ -289,7 +289,7 @@ contribution and absolute cross-league quality are not yet validated.
 181. [x] Label forecasts, results, recommendations, and estimates distinctly.
 182. [x] Implement loading states.
 183. [x] Implement empty and sparse-data states.
-184. [ ] Implement failed-request states.
+184. [x] Implement failed-request states.
 185. [ ] Verify desktop workflows.
 186. [ ] Verify mobile workflows.
 
