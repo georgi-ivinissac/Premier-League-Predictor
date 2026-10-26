@@ -1,6 +1,7 @@
 """Unified command-line entry point for Football Predictor."""
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -52,6 +53,48 @@ def configure_logging():
         handler.setFormatter(JsonLogFormatter())
         handler._football_predictor = True
         root.addHandler(handler)
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def build_run_manifest(config, database, imported, results, run_id):
+    source_hashes = sorted({
+        item["sha256"] for item in (imported or {}).get("provenance", [])
+        if item.get("sha256")
+    })
+    forecast = results.get("predict")
+    if forecast and "prediction" not in forecast:
+        forecast = None
+    model_registry_ids = results.get("train", {}).get("registered_model_ids", {})
+    return {
+        "schema_version": 1,
+        "run_id": run_id,
+        "configuration": {
+            "path": str(config.settings_path),
+            "sha256": config.config_hash,
+        },
+        "inputs": {
+            "import_run_id": (imported or {}).get("run", {}).get("run_id"),
+            "source_sha256": source_hashes,
+            "canonical_database": {
+                "path": str(Path(database).resolve()),
+                "sha256": _sha256_file(database) if Path(database).is_file() else None,
+            },
+        },
+        "versions": {
+            "registered_models": model_registry_ids,
+            "forecast_model": forecast.get("model_version") if forecast else None,
+            "forecast_features": forecast.get("feature_version") if forecast else None,
+            "forecast_dataset": forecast.get("dataset_id") if forecast else None,
+        },
+        "results": results,
+    }
 
 
 def build_parser():
@@ -108,6 +151,7 @@ def _run_workflow(arguments):
     config_path = args.config or DEFAULT_SETTINGS
     config = load_config(config_path)
     database = (args.database or config.canonical_directory / "football.sqlite").resolve()
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     requested = ["import", "promote"]
     if args.train or args.force_train:
         requested.append("train")
@@ -169,13 +213,20 @@ def _run_workflow(arguments):
         missing = sorted(set(LEAGUES) - set(model_ids))
         if args.force_train or missing:
             _dispatch("train", ["--config", str(config_path), "--database", str(database)])
+            with Registry(registry_root) as registry:
+                registered_model_ids = registry.models_for(LEAGUES)
             results["train"] = {
                 "status": "trained",
                 "previously_available": sorted(model_ids),
                 "missing_before_training": missing,
+                "registered_model_ids": registered_model_ids,
             }
         else:
-            results["train"] = {"status": "reused", "model_ids": model_ids}
+            results["train"] = {
+                "status": "reused",
+                "model_ids": model_ids,
+                "registered_model_ids": model_ids,
+            }
     if args.fixture:
         with CanonicalStore(database) as store:
             forecast = create_forecast(
@@ -189,12 +240,17 @@ def _run_workflow(arguments):
             results["settle"] = settle_forecasts(store, args.settled_at)
     if args.serve:
         _dispatch("serve", ["--database", str(database)])
-    if args.manifest:
-        args.manifest.parent.mkdir(parents=True, exist_ok=True)
-        args.manifest.write_text(json.dumps(
-            {"plan": plan, "results": results}, indent=2, allow_nan=False
-        ) + "\n", encoding="utf-8")
-    print(json.dumps({"plan": plan, "results": results}, indent=2, allow_nan=False))
+    from backend.artifacts import artifact_paths
+
+    manifest_path = args.manifest or (
+        artifact_paths(import_config, database).application_runs / (run_id + ".json")
+    )
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest = build_run_manifest(import_config, database, imported, results, run_id)
+    manifest["workflow"] = plan
+    manifest_path.write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n",
+                              encoding="utf-8")
+    print(json.dumps({"manifest": str(manifest_path), **manifest}, indent=2, allow_nan=False))
     return 0
 
 

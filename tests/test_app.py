@@ -237,6 +237,39 @@ class ApplicationEntryPointTests(unittest.TestCase):
         self.assertEqual(estimate["api_cost"]["maximum_total"], 0.012)
         self.assertEqual(estimate["api_cost"]["currency"], "USD")
 
+    def test_run_manifest_traces_configuration_sources_database_and_model_versions(self):
+        import tempfile
+
+        from backend.app import build_run_manifest
+        from backend.config import load_config
+
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "canonical.sqlite"
+            database.write_bytes(b"canonical-snapshot")
+            config = load_config()
+            imported = {
+                "run": {"run_id": "import-run"},
+                "provenance": [{"sha256": "source-hash"}, {"sha256": "source-hash"}],
+            }
+            results = {
+                "train": {"registered_model_ids": {"league": ["model-id"]}},
+                "predict": {
+                    "prediction": {},
+                    "model_version": "poisson-v1",
+                    "feature_version": "features-v1",
+                    "dataset_id": "dataset-id",
+                },
+            }
+            manifest = build_run_manifest(config, database, imported, results, "run-id")
+        self.assertEqual(manifest["configuration"]["sha256"], config.config_hash)
+        self.assertEqual(manifest["inputs"]["import_run_id"], "import-run")
+        self.assertEqual(manifest["inputs"]["source_sha256"], ["source-hash"])
+        self.assertIsNotNone(manifest["inputs"]["canonical_database"]["sha256"])
+        self.assertEqual(manifest["versions"]["registered_models"]["league"], ["model-id"])
+        self.assertEqual(manifest["versions"]["forecast_model"], "poisson-v1")
+        self.assertEqual(manifest["versions"]["forecast_features"], "features-v1")
+        self.assertEqual(manifest["versions"]["forecast_dataset"], "dataset-id")
+
     def test_online_workflow_requires_explicit_import_confirmation(self):
         from backend import app
 

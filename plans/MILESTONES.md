@@ -322,6 +322,6 @@ contribution and absolute cross-league quality are not yet validated.
 209. [x] Run representative multi-league recruitment checks.
 210. [x] Run representative multi-league rating checks.
 211. [x] Verify the documented workflow from a fresh checkout.
-212. [ ] Verify that outputs can be traced to configuration, data, and model versions.
+212. [x] Verify that outputs can be traced to configuration, data, and model versions.
 
 **Complete when:** the full application runs from one documented entry point with reproducible outputs and verified end-to-end behavior.

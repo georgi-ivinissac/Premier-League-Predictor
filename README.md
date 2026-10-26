@@ -61,7 +61,7 @@ python -m backend estimate
 python -m backend run --execute --confirm-import --incremental
 ```
 
-The workflow order is import, canonical promotion, optional model training, optional prediction, optional settlement, then optional service startup. Run analytics as its own stage after the data it needs is available. Add `--train` to train only when verified model artifacts are missing; use `--force-train` to retrain. Prediction requires both `--fixture ID` and `--forecast-at TIMESTAMP`; settlement requires `--settled-at TIMESTAMP`. `--manifest PATH` writes an execution summary. Existing stage CLIs are also exposed as `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, and `serve`.
+The workflow order is import, canonical promotion, optional model training, optional prediction, optional settlement, then optional service startup. Run analytics as its own stage after the data it needs is available. Add `--train` to train only when verified model artifacts are missing; use `--force-train` to retrain. Prediction requires both `--fixture ID` and `--forecast-at TIMESTAMP`; settlement requires `--settled-at TIMESTAMP`. Every completed run writes a manifest under `data/derived/application-runs/`; `--manifest PATH` selects another location. The manifest records the settings-file hash, import run and source hashes, canonical database hash, registered model IDs, and forecast model/feature/dataset versions where applicable. Existing stage CLIs are also exposed as `import`, `profiles`, `rate`, `train`, `predict`, `settle`, `recruit`, `value`, `analytics`, and `serve`.
 
 Scheduled refreshes run incrementally inside the current process and use configured provider refresh intervals unless overridden:
 
