@@ -125,8 +125,11 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; }
   cursor: pointer;
 }
 .filters button:hover { background: var(--green-dark); }
+.filters button:disabled { opacity: .65; cursor: wait; }
 .notice { min-height: 25px; margin: 12px 2px 0; color: var(--muted); font-size: .9rem; }
+.notice.loading::before { display: inline-block; width: 9px; height: 9px; margin-right: 9px; border: 2px solid #bdd4c6; border-top-color: var(--green); border-radius: 50%; content: ""; animation: spin .8s linear infinite; }
 .notice.error { color: #a32626; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .results { margin-top: 8px; }
 .result-card, .empty {
   margin: 12px 0;

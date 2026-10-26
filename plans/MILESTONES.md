@@ -287,7 +287,7 @@ contribution and absolute cross-league quality are not yet validated.
 179. [x] Flag date-only fixtures.
 180. [x] Display sources, freshness, confidence, and missing coverage.
 181. [x] Label forecasts, results, recommendations, and estimates distinctly.
-182. [ ] Implement loading states.
+182. [x] Implement loading states.
 183. [ ] Implement empty and sparse-data states.
 184. [ ] Implement failed-request states.
 185. [ ] Verify desktop workflows.

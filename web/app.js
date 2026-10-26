@@ -27,6 +27,21 @@ const notice = document.querySelector("#notice");
 const results = document.querySelector("#results");
 const settingsDialog = document.querySelector("#settings-dialog");
 
+function setLoading(active, message = "Loading…") {
+  state.loading = active;
+  form.setAttribute("aria-busy", String(active));
+  results.setAttribute("aria-busy", String(active));
+  const submit = form.querySelector("button[type='submit']");
+  if (submit) submit.disabled = active;
+  if (active) {
+    notice.className = "notice loading";
+    notice.textContent = message;
+  } else if (notice.classList.contains("loading")) {
+    notice.className = "notice";
+    notice.textContent = "";
+  }
+}
+
 function queryString(values) {
   const params = new URLSearchParams();
   Object.entries(values).forEach(([key, value]) => { if (value) params.set(key, value); });
@@ -198,10 +213,8 @@ function renderForm() {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form).entries());
     const route = page.route(values);
-    notice.className = "notice";
-    notice.textContent = "Loading…";
     results.replaceChildren();
-    state.loading = true;
+    setLoading(true);
     try {
       let data;
       if (page.id === "browse" && values.competition_id && values.season_id) {
@@ -218,10 +231,9 @@ function renderForm() {
       } else {
         data = await request(route);
       }
-      notice.textContent = "";
       renderData(data, page.title);
     } catch (error) { showError(error); }
-    finally { state.loading = false; }
+    finally { setLoading(false); }
   };
 }
 
@@ -440,6 +452,7 @@ function showError(error) {
 }
 
 async function initialize() {
+  setLoading(true, "Loading competitions and available records…");
   try {
     const [competitions, competitionCoverage, clubs, players, managers] = await Promise.all([
       request("/api/competitions"), request("/api/competition-coverage"), request("/api/clubs"),
@@ -464,6 +477,8 @@ async function initialize() {
     renderForm();
   } catch (error) {
     showError(error);
+  } finally {
+    setLoading(false);
   }
 }
 
