@@ -5,6 +5,7 @@ import io
 import json
 import tempfile
 import unittest
+from datetime import date
 from email.utils import formatdate
 from dataclasses import replace
 from pathlib import Path
@@ -13,7 +14,7 @@ from urllib.error import HTTPError, URLError
 from backend.config import ConfigError, load_config
 from backend.canonical import CanonicalStore
 from backend.canonical_import import promote_import
-from backend.dataset_import import club_identity, merge_records, run_import
+from backend.dataset_import import club_identity, import_seasons, merge_records, run_import
 from backend.parsers import parse_csv, parse_text
 from backend.sources import SourceStore
 
@@ -51,6 +52,23 @@ class ImportTests(unittest.TestCase):
                               reports_directory=self.root / 'output')
         self.clock = Clock()
         self.calls = []
+
+    def test_incremental_import_targets_current_active_season(self):
+        config = load_config()
+        selected = ('eng-premier-league',)
+        self.assertEqual(
+            import_seasons(config, selected, date(2026, 10, 26), incremental=True),
+            {'eng-premier-league': [2026]},
+        )
+        self.assertEqual(
+            import_seasons(config, selected, date(2026, 2, 1), incremental=True),
+            {'eng-premier-league': [2025]},
+        )
+        self.assertEqual(
+            import_seasons(config, selected, date(2026, 10, 26), season_starts=[2025],
+                           incremental=True),
+            {'eng-premier-league': []},
+        )
 
     def store(self, responses, offline=False):
         def opener(request, timeout):

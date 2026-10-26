@@ -305,7 +305,7 @@ contribution and absolute cross-league quality are not yet validated.
 192. [x] Centralize application configuration.
 193. [x] Organize data, features, models, forecast history, recruitment/valuation outputs, and service artifacts.
 194. [x] Add structured logging.
-195. [ ] Add incremental imports.
+195. [x] Add incremental imports.
 196. [ ] Add scheduled refreshes.
 197. [ ] Make supported runs deterministic.
 198. [ ] Provide actionable failure messages.

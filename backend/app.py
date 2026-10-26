@@ -75,6 +75,8 @@ def workflow_parser():
     parser.add_argument("--execute", action="store_true",
                         help="run imports and requested downstream stages")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--incremental", action="store_true",
+                        help="import only the latest active season per competition")
     parser.add_argument("--train", action="store_true")
     parser.add_argument("--force-train", action="store_true",
                         help="retrain even when registered model artifacts are available")
@@ -115,6 +117,7 @@ def _run_workflow(arguments):
         "configuration": str(config_path.resolve()),
         "database": str(database),
         "mode": "execute" if args.execute else "plan",
+        "incremental_import": args.incremental,
         "stage_dependencies": {
             "promote": ["import"],
             "train": ["canonical database"],
@@ -135,7 +138,10 @@ def _run_workflow(arguments):
     from backend.settlement import settle_forecasts
 
     import_config = load_config(config_path)
-    imported = run_import(import_config, offline=True if args.offline else None)
+    imported = run_import(
+        import_config, offline=True if args.offline else None,
+        incremental=args.incremental,
+    )
     promoted = promote_import(import_config, imported["directory"], database)
     results = {"import": imported["run"], "promote": promoted}
     if args.train or args.force_train:

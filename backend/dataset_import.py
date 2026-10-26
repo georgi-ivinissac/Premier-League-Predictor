@@ -114,7 +114,26 @@ def membership_history(config, matches, seasons):
     return memberships, tracked
 
 
-def run_import(config, competition_ids=None, season_starts=None, offline=None, store=None, progress=None):
+def import_seasons(config, selected, today, season_starts=None, incremental=False):
+    selections = {}
+    for identifier in selected:
+        competition = config.competitions[identifier]
+        available = config.historical.season_start_years(competition, today=today)
+        if incremental:
+            latest = today.year if competition.season_format == 'calendar_year' or today.month >= 7 \
+                else today.year - 1
+            if config.historical.end_year is not None:
+                latest = min(latest, config.historical.end_year)
+            available = (year for year in available if year == latest)
+        if season_starts is not None:
+            requested = set(season_starts)
+            available = (year for year in available if year in requested)
+        selections[identifier] = sorted(set(available))
+    return selections
+
+
+def run_import(config, competition_ids=None, season_starts=None, offline=None, store=None, progress=None,
+               incremental=False):
     selected = tuple(config.enabled_competitions if competition_ids is None else competition_ids)
     if not selected or any(identifier not in config.enabled_competitions for identifier in selected):
         raise ConfigError('Import selection must contain enabled competition IDs')
@@ -122,10 +141,7 @@ def run_import(config, competition_ids=None, season_starts=None, offline=None, s
         raise ConfigError('Season start years must be integers from 1 to 9998')
     store = store or SourceStore(config, offline=offline)
     today = date.today()
-    seasons = {identifier: sorted(set(config.historical.season_start_years(
-        config.competitions[identifier], today=today)).intersection(season_starts)
-        if season_starts is not None else config.historical.season_start_years(
-            config.competitions[identifier], today=today)) for identifier in selected}
+    seasons = import_seasons(config, selected, today, season_starts, incremental)
     if not any(seasons.values()):
         raise ConfigError('Selected seasons do not overlap the configured historical range')
     observations, requests, quarantine = [], [], []
@@ -223,10 +239,13 @@ def main():
     parser.add_argument('--offline', action='store_true', default=None)
     parser.add_argument('--competitions', nargs='+', help='Enabled stable competition IDs')
     parser.add_argument('--seasons', nargs='+', type=int, help='Season start years, e.g. 1999 2023')
+    parser.add_argument('--incremental', action='store_true',
+                        help='import only the latest currently active season for each competition')
     args = parser.parse_args()
     try:
         config = load_config(args.config)
         result = run_import(config, args.competitions, args.seasons, offline=args.offline,
+                            incremental=args.incremental,
                             progress=lambda competition, season, count: print(
                                 f'{competition} {season}: {count} observations so far', flush=True))
     except (ConfigError, OSError) as exc:
