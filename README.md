@@ -120,6 +120,14 @@ complete dated coverage. See [the export format](docs/personnel-ratings.md).
 - `config/settings.json` selects competitions, providers, historical years, offline mode, separate raw/canonical/derived/report directories, cache settings, aliases, and tracked clubs. All twelve registered competitions are enabled.
 - `config/standings-rules.json` declares dated standings criteria; `config/standings-adjustments.json` contains sourced 2023/24 Premier League point changes.
 
+### Provider requirements and coverage
+
+The configured OpenFootball adapter supplies public-domain text results for the twelve enabled divisions. It requires no API key. Football-Data.co.uk mappings remain disabled because access terms have not been approved; restricted or unreviewed providers are not fetched, even from cache. See the [provider audit](docs/provider-audit.md) before enabling another source.
+
+The enabled coverage is results-focused and date-bounded by `historical.start_year` and `end_year`. Imports include observed lower-division opponents, but do not claim exact registration dates, complete competition archives, or event-level match data. No detailed remote player or manager provider is enabled; dated personnel features need reviewed local exports with confirmed rights.
+
+Run `python -m backend estimate` before an online workflow. It counts configured source locations and maximum retry attempts, estimates raw storage from the largest retained raw response when a sample exists, and calculates request costs only for providers with `cost_per_1000_requests` and `cost_currency` configured. Unpriced providers and currency-conversion gaps are reported as unknown, never assumed to be free. Event-level historical imports are not currently supported.
+
 Paths resolve relative to the settings file. Copy settings to `config/settings.local.json` for private overrides:
 
 ```powershell

@@ -313,7 +313,7 @@ contribution and absolute cross-league quality are not yet validated.
 200. [x] Estimate provider API costs before enabling extensive historical event-level imports.
 201. [x] Update project-facing naming to Football Predictor.
 202. [x] Document setup instructions in the README.
-203. [ ] Document provider requirements and data coverage in the README.
+203. [x] Document provider requirements and data coverage in the README.
 204. [ ] Document application startup in the README.
 205. [ ] Document troubleshooting in the README.
 206. [ ] Exclude credentials from source control.
