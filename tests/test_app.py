@@ -6,6 +6,7 @@ import unittest
 import json
 import logging
 import os
+from io import StringIO
 from unittest.mock import patch
 
 
@@ -126,3 +127,14 @@ class ApplicationEntryPointTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as error:
             app.main(["schedule", "--interval-seconds", "0", "--runs", "1"])
         self.assertEqual(error.exception.code, 2)
+
+    def test_known_stage_failure_returns_actionable_message(self):
+        from backend import app
+        from backend.temporal import DataError
+
+        output = StringIO()
+        with patch.object(app, "_dispatch", side_effect=DataError("fixture unavailable")):
+            with patch("sys.stderr", output):
+                self.assertEqual(app.main(["predict", "--fixture", "missing"]), 2)
+        self.assertIn("fixture unavailable", output.getvalue())
+        self.assertIn("data coverage", output.getvalue())

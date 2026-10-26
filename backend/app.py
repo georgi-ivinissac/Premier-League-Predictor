@@ -4,6 +4,7 @@ import argparse
 import json
 import logging
 import os
+import sqlite3
 import sys
 import time
 from datetime import datetime, timezone
@@ -247,23 +248,44 @@ def _schedule_workflow(arguments):
 
 
 def main(argv=None):
+    from backend.config import ConfigError
+    from backend.temporal import DataError
+
     arguments = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
     if not arguments:
         parser.print_help()
         return 0
-    if arguments[0] == "run":
-        return _run_workflow(arguments[1:])
-    if arguments[0] == "schedule":
-        return _schedule_workflow(arguments[1:])
     if arguments[0] in ("-h", "--help", "--version"):
         parser.parse_args(arguments)
         return 0
-    command, stage_arguments = arguments[0], arguments[1:]
-    module_name = STAGE_MODULES.get(command)
-    if module_name is None:
-        parser.error(f"unknown command {command!r}")
+    command = arguments[0]
+    try:
+        if command == "run":
+            return _run_workflow(arguments[1:])
+        if command == "schedule":
+            return _schedule_workflow(arguments[1:])
+        stage_arguments = arguments[1:]
+        if command not in STAGE_MODULES:
+            parser.error(f"unknown command {command!r}")
+        configure_logging()
+        _dispatch(command, stage_arguments)
+        return 0
+    except (ConfigError, DataError, OSError, ValueError, sqlite3.Error) as exc:
+        _report_failure(command, exc)
+        return 2
 
-    configure_logging()
-    _dispatch(command, stage_arguments)
-    return 0
+
+def _report_failure(command, error):
+    from backend.config import ConfigError
+
+    if isinstance(error, ConfigError):
+        advice = "Validate settings with `python -m backend.config --config PATH`."
+    elif isinstance(error, sqlite3.Error):
+        advice = "Check the canonical database path and run import before this stage."
+    elif isinstance(error, OSError):
+        advice = "Check the configured paths, permissions, and available disk space."
+    else:
+        advice = "Check data coverage, identifiers, and the requested information cutoff."
+    logging.getLogger("backend.app").error("%s failed: %s", command, error)
+    print(f"{command} failed: {error}\n{advice}", file=sys.stderr)
