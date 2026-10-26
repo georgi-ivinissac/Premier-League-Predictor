@@ -1,0 +1,267 @@
+const pages = [
+  { id: "browse", title: "League and season browsing", description: "Browse competitions, seasons and scheduled fixtures.", fields: ["competition", "season"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id }) },
+  { id: "upcoming", title: "Upcoming predictions", description: "Review upcoming fixtures and saved forecasts where available.", fields: ["competition", "season"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "upcoming" }) },
+  { id: "results", title: "Historical results", description: "Explore completed fixtures and settled match scores.", fields: ["competition", "season"], route: (v) => query("/api/fixtures", { competition_id: v.competition_id, season_id: v.season_id, status: "historical" }) },
+  { id: "club-history", title: "Club history", description: "Follow a club across its recorded divisions, seasons and results.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/history${queryString({ as_of: v.as_of })}` },
+  { id: "squad", title: "Club squad and ratings", description: "Inspect the dated squad and evidence-backed player and team averages.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/squad${queryString({ as_of: v.as_of })}` },
+  { id: "manager-history", title: "Club manager and style history", description: "Review dated manager tenures and supported style profiles.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/manager-history${queryString({ as_of: v.as_of })}` },
+  { id: "conditions", title: "Club condition statistics", description: "Compare historical results with recorded condition observations.", fields: ["club", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/conditions${queryString({ as_of: v.as_of })}` },
+  { id: "tactical", title: "Club tactical matchup", description: "Compare supported team style attributes for two clubs.", fields: ["club", "opponent", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/tactical-matchup${queryString({ opponent_id: v.opponent_id, as_of: v.as_of })}` },
+  { id: "transfers", title: "Club transfer suggestions", description: "Inspect manager-fit and transfer feasibility for an explicit or reviewed candidate pool.", fields: ["club", "manager", "candidates", "date"], route: (v) => `/api/clubs/${encodeURIComponent(v.club_id)}/transfers${queryString({ manager_id: v.manager_id, candidate_ids: v.candidate_ids, as_of: v.as_of })}` },
+  { id: "player-profile", title: "Player role and style", description: "Inspect a player's supported attributes, role estimates and evidence.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/profile${queryString({ as_of: v.as_of })}` },
+  { id: "player-ratings", title: "Player rating history", description: "Review dated sporting ratings, methods and confidence.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/ratings${queryString({ as_of: v.as_of })}` },
+];
+
+const today = new Date().toISOString().slice(0, 10);
+const state = { page: pages[0], competitions: [], seasons: [], clubs: [], players: [], managers: [] };
+const nav = document.querySelector("#navigation");
+const form = document.querySelector("#filters");
+const notice = document.querySelector("#notice");
+const results = document.querySelector("#results");
+
+function queryString(values) {
+  const params = new URLSearchParams();
+  Object.entries(values).forEach(([key, value]) => { if (value) params.set(key, value); });
+  const encoded = params.toString();
+  return encoded ? `?${encoded}` : "";
+}
+
+function query(path, values) { return `${path}${queryString(values)}`; }
+
+async function request(path) {
+  const response = await fetch(path, { headers: { Accept: "application/json" } });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error?.message || `Request failed (${response.status})`);
+  return payload.data;
+}
+
+function optionList(items, valueKey = "id") {
+  return items.map((item) => ({ value: item[valueKey], label: item.name || item.label || item[valueKey] }));
+}
+
+function addField(key, label, options = null, placeholder = "") {
+  const wrap = document.createElement("div");
+  wrap.className = "field";
+  const caption = document.createElement("label");
+  caption.htmlFor = `filter-${key}`;
+  caption.textContent = label;
+  let input;
+  if (options) {
+    input = document.createElement("select");
+    input.append(new Option(`All ${label.toLowerCase()}`, ""));
+    options.forEach((item) => input.append(new Option(item.label, item.value)));
+  } else {
+    input = document.createElement("input");
+    input.placeholder = placeholder;
+    if (key === "as_of") {
+      input.type = "date";
+      input.value = today;
+    }
+  }
+  input.id = `filter-${key}`;
+  input.name = key;
+  wrap.append(caption, input);
+  form.append(wrap);
+  return input;
+}
+
+function renderForm() {
+  form.replaceChildren();
+  const page = state.page;
+  const selectors = {
+    competition: () => {
+      const input = addField("competition_id", "Competition", optionList(state.competitions));
+      input.addEventListener("change", async () => {
+        try {
+          state.seasons = await request(query("/api/seasons", { competition_id: input.value }));
+          const season = form.elements.namedItem("season_id");
+          if (season) updateSeasonOptions(season);
+        } catch (error) { showError(error); }
+      });
+    },
+    season: () => addField("season_id", "Season", optionList(state.seasons, "id")),
+    club: () => addField("club_id", "Club", optionList(state.clubs)),
+    opponent: () => addField("opponent_id", "Opponent", optionList(state.clubs)),
+    player: () => addField("player_id", "Player", optionList(state.players)),
+    manager: () => addField("manager_id", "Manager (optional)", optionList(state.managers)),
+    candidates: () => addField("candidate_ids", "Candidate IDs (optional)", null, "Comma-separated canonical player IDs"),
+    date: () => addField("as_of", "As of", null),
+  };
+  page.fields.forEach((field) => selectors[field]());
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.textContent = "Load view";
+  form.append(submit);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form).entries());
+    const route = page.route(values);
+    notice.className = "notice";
+    notice.textContent = "Loading…";
+    results.replaceChildren();
+    try {
+      let data;
+      if (page.id === "browse" && values.competition_id && values.season_id) {
+        const seasonStart = values.season_id.split(":").at(-1);
+        const [fixtures, standings] = await Promise.all([
+          request(route),
+          request(query("/api/standings", {
+            competition_id: values.competition_id,
+            season_start: seasonStart,
+            as_of: today,
+          })),
+        ]);
+        data = { standings, fixtures };
+      } else {
+        data = await request(route);
+      }
+      notice.textContent = "";
+      renderData(data, page.title);
+    } catch (error) { showError(error); }
+  };
+}
+
+function updateSeasonOptions(select) {
+  const selected = select.value;
+  select.replaceChildren(new Option("All seasons", ""));
+  state.seasons.forEach((season) => select.append(new Option(season.label || season.start_year, season.id)));
+  select.value = selected;
+}
+
+function renderNavigation() {
+  nav.replaceChildren();
+  pages.forEach((page) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = page.title;
+    if (page.id === state.page.id) button.setAttribute("aria-current", "page");
+    button.addEventListener("click", () => {
+      state.page = page;
+      document.querySelector("#page-title").textContent = page.title;
+      document.querySelector("#page-description").textContent = page.description;
+      notice.textContent = "";
+      results.replaceChildren();
+      renderNavigation();
+      renderForm();
+    });
+    nav.append(button);
+  });
+}
+
+function cellText(value) {
+  if (value === null || value === undefined) return "—";
+  if (typeof value !== "object") return String(value);
+  for (const key of ["name", "label", "club", "player_id", "manager_id", "value", "status", "effective_date", "scheduled_date", "actual_date"]) {
+    if (value[key] !== undefined && (typeof value[key] !== "object" || value[key] === null)) return String(value[key]);
+  }
+  return JSON.stringify(value);
+}
+
+function renderArray(items, label, parent) {
+  const card = document.createElement("article");
+  card.className = "result-card";
+  const heading = document.createElement("h2");
+  heading.textContent = `${label} (${items.length})`;
+  card.append(heading);
+  if (items.length && items.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
+    const columns = [...new Set(items.flatMap((item) => Object.keys(item)))];
+    const table = document.createElement("table");
+    table.className = "data-table";
+    const head = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    columns.forEach((key) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = key.replaceAll("_", " ");
+      headerRow.append(th);
+    });
+    head.append(headerRow);
+    const body = document.createElement("tbody");
+    items.forEach((item) => {
+      const row = document.createElement("tr");
+      columns.forEach((key) => {
+        const cell = document.createElement("td");
+        cell.textContent = cellText(item[key]);
+        row.append(cell);
+      });
+      body.append(row);
+    });
+    table.append(head, body);
+    card.append(table);
+  } else {
+    const pre = document.createElement("pre");
+    pre.textContent = JSON.stringify(items, null, 2);
+    card.append(pre);
+  }
+  parent.append(card);
+}
+
+function renderObject(value, label, parent, depth = 0) {
+  if (value === null || value === undefined) return;
+  if (Array.isArray(value)) {
+    renderArray(value, label, parent);
+    return;
+  }
+  if (typeof value !== "object") {
+    const p = document.createElement("p");
+    p.textContent = `${label}: ${String(value)}`;
+    parent.append(p);
+    return;
+  }
+  const card = document.createElement("article");
+  card.className = "result-card";
+  const heading = document.createElement("h2");
+  heading.textContent = label;
+  card.append(heading);
+  const fields = document.createElement("dl");
+  fields.className = "data-list";
+  const children = [];
+  Object.entries(value).forEach(([key, child]) => {
+    if (child && typeof child === "object") {
+      children.push([key, child]);
+      return;
+    }
+    const wrapper = document.createElement("div");
+    const term = document.createElement("dt");
+    term.textContent = key.replaceAll("_", " ");
+    const detail = document.createElement("dd");
+    detail.textContent = cellText(child);
+    wrapper.append(term, detail);
+    fields.append(wrapper);
+  });
+  if (fields.childElementCount) card.append(fields);
+  parent.append(card);
+  if (depth < 3) children.forEach(([key, child]) => renderObject(child, key.replaceAll("_", " "), parent, depth + 1));
+}
+
+function renderData(data, title) {
+  if (!data || (Array.isArray(data) && data.length === 0)) {
+    results.append(Object.assign(document.createElement("p"), { className: "empty", textContent: "No records are available for this selection." }));
+    return;
+  }
+  renderObject(data, title, results);
+}
+
+function showError(error) {
+  notice.className = "notice error";
+  notice.textContent = error.message || "The request could not be completed.";
+  results.replaceChildren();
+}
+
+async function initialize() {
+  try {
+    const [competitions, clubs, players, managers] = await Promise.all([
+      request("/api/competitions"), request("/api/clubs"), request("/api/players"), request("/api/managers"),
+    ]);
+    state.competitions = competitions;
+    state.clubs = clubs;
+    state.players = players;
+    state.managers = managers;
+    renderNavigation();
+    renderForm();
+  } catch (error) {
+    showError(error);
+  }
+}
+
+initialize();

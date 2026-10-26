@@ -261,21 +261,21 @@ contribution and absolute cross-league quality are not yet validated.
 
 ## Milestone 8: API and responsive frontend
 
-**Status: pending (steps 158-186).**
+**Status: in progress (steps 158-170 complete; steps 171-186 pending).**
 
-158. [ ] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
-159. [ ] Implement the defined API endpoints.
-160. [ ] Build league and season browsing.
-161. [ ] Build the upcoming-predictions view.
-162. [ ] Build the historical-results view.
-163. [ ] Build club histories spanning top and lower divisions.
-164. [ ] Build the club squad and average-rating view.
-165. [ ] Build the club manager and style-history view.
-166. [ ] Build the club condition-statistics view.
-167. [ ] Build the club tactical-matchup view.
-168. [ ] Build the club transfer-suggestions view.
-169. [ ] Build the player role and style view.
-170. [ ] Build the player rating-history view.
+158. [x] Define the API contract for fixtures, forecasts, standings, profiles, ratings, recruitment, valuations, and analytics.
+159. [x] Implement the defined API endpoints.
+160. [x] Build league and season browsing.
+161. [x] Build the upcoming-predictions view.
+162. [x] Build the historical-results view.
+163. [x] Build club histories spanning top and lower divisions.
+164. [x] Build the club squad and average-rating view.
+165. [x] Build the club manager and style-history view.
+166. [x] Build the club condition-statistics view.
+167. [x] Build the club tactical-matchup view.
+168. [x] Build the club transfer-suggestions view.
+169. [x] Build the player role and style view.
+170. [x] Build the player rating-history view.
 171. [ ] Build the player manager-suitability view.
 172. [ ] Build the player club-history view.
 173. [ ] Build the player valuation view with dates and confidence.

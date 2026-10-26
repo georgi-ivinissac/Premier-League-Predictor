@@ -46,7 +46,7 @@ Historical sources were observed in 2026. Use explicit `--retrospective` to reco
 
 After completed results arrive in the canonical store, run `python -m backend.settlement --settled-at OFFSET_TIMESTAMP`. It appends settlement, postponement, void, and result-correction events while preserving original forecasts. Forecast revisions use `backend.forecasting.revise_forecast`; originals and lifecycle events are immutable. These stage commands run independently and do not start a scheduler.
 
-`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Contextual prediction models, calibration, selection, registries and analytics are implemented in milestones 5 and 6; remaining service/UI work is tracked separately.
+`backend.evaluate_baselines` exposes history/validation/test boundaries and competition selection. Default retrospective verification uses 2022/23 training history, October–December 2023 validation, and January–May 2024 final test, with daily expanding refits. Evaluation JSON is saved under `data/derived/baselines/`; forecast verification and leakage evidence go under `data/output/`. Generated artifacts remain ignored; measured summaries are published in the verification report. Contextual prediction models, calibration, selection, registries and analytics are implemented in milestones 5 and 6.
 
 ## Contextual models and analytics
 
@@ -70,6 +70,23 @@ and limitations are in [tactical analytics](docs/tactical-analytics.md).
 All five league evaluations reproduce. Retained results do not contain real tactical,
 player-rating or environmental evidence; those feature contributions remain unproven.
 Measured condition contributions vary by league. See [the verification report](reports/milestones5-6-verification.md).
+
+## Local web service
+
+Start the read-only API and responsive browser UI from the project root:
+
+```powershell
+python -m backend.serve
+```
+
+The default address is `http://127.0.0.1:8000`; the default database is
+`data/canonical/football.sqlite`. Use `--database`, `--host`, or `--port` to
+select another local instance. The UI browses competitions and seasons,
+upcoming saved forecasts, historical results, club histories and ratings,
+manager styles, conditions, tactical matchups, transfer suggestions, and
+player styles/rating history. Empty or unsupported evidence is labelled. The
+service does not create forecasts or mutate canonical data. See the
+[API contract and route reference](docs/api.md).
 
 ## Personnel profiles and ratings
 
