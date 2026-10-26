@@ -36,6 +36,14 @@ python -m backend.dataset_import --competitions eng-premier-league eng-champions
 
 Configuration validation prints a safe summary without downloading data. The default online import attempts all configured seasons and enabled competitions, including lower-division opponents. Public-domain OpenFootball files download sequentially with request spacing and bounded retries. Completed results are imported; structured fixtures remain later work. The legacy `python backend/dataset_import.py` invocation also works.
 
+For a fresh checkout, start with `python -m backend --help`, then validate the central settings and run the tests:
+
+```powershell
+python -m backend --help
+python -m backend.config
+python -m unittest discover -s tests -v
+```
+
 Set `offline: true` or pass `--offline` to prohibit all network requests. Offline runs read retained, hash-verified cache entries, label stale data, and report absent or corrupt entries. A run with no imported results exits with code 1; invalid settings or unwritable output paths exit with code 2. Partial coverage still produces reports and must be reviewed.
 
 ## Baseline forecasts and tracking
