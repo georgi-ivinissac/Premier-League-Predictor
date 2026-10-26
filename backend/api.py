@@ -224,7 +224,54 @@ class FootballApi:
             item['fixture']['id']))
         if params.get('status') == 'historical':
             items.reverse()
-        return items[:limit]
+        items = items[:limit]
+        for item in items:
+            fixture_id = item['fixture']['id']
+            source_records = [('fixture', fixture_id)]
+            if item['result']:
+                source_records.append(('result', item['result']['id']))
+            if item['forecast']:
+                source_records.append(('prediction', item['forecast']['id']))
+            sources = []
+            for kind, identifier in source_records:
+                record = self.store.get(kind, identifier, known_at=params.get('known_at'),
+                                        recorded_at=params.get('recorded_at'))
+                if record:
+                    sources.append(self._source_metadata(kind, record))
+            forecast = item['forecast']
+            explanation = forecast.get('explanation_json', {}) if forecast else {}
+            semantics = (explanation.get('confidence_method')
+                         or explanation.get('context', {}).get('confidence_method')
+                         or 'Forecast confidence semantics unavailable')
+            coverage_flags = []
+            if not forecast:
+                coverage_flags.append('saved_forecast_unavailable')
+            if not item['result']:
+                coverage_flags.append('result_unavailable')
+            item['evidence'] = {
+                'sources': sources,
+                'confidence': {'value': forecast.get('confidence'), 'semantics': semantics}
+                if forecast else None,
+                'coverage': {'status': 'partial' if coverage_flags else 'available',
+                             'flags': coverage_flags},
+            }
+        return items
+
+    @staticmethod
+    def _source_metadata(kind, record):
+        provenance = record.get('provenance', {})
+        return {
+            'record_kind': kind,
+            'record_id': record['entity_id'],
+            'revision': record.get('version'),
+            'provider': provenance.get('provider'),
+            'source': provenance.get('source'),
+            'observed_at': record.get('observed_at'),
+            'first_known_at': record.get('first_known_at') or record.get('observed_at'),
+            'recorded_at': record.get('recorded_at'),
+            'retrieved_at': provenance.get('retrieved_at'),
+            'content_hash': record.get('content_hash'),
+        }
 
     @staticmethod
     def _kickoff(fixture):

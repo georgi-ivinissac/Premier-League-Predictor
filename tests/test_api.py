@@ -51,6 +51,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(rows[0]['kickoff']['status'], 'date_only')
         self.assertEqual(rows[0]['kickoff']['flag'], 'kickoff_time_unavailable')
         self.assertEqual(rows[0]['forecast']['id'], 'forecast')
+        evidence = rows[0]['evidence']
+        self.assertEqual(evidence['coverage']['status'], 'partial')
+        self.assertEqual(evidence['confidence']['value'], .5)
+        self.assertEqual(evidence['sources'][0]['source'], 'synthetic:api')
 
     def test_fixture_filters_respect_dated_manager_tenure_and_observed_conditions(self):
         self.put('manager', id='manager', name='Manager')

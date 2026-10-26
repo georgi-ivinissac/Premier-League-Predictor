@@ -266,6 +266,19 @@ function renderNavigation() {
 function cellText(value) {
   if (value === null || value === undefined) return "—";
   if (typeof value !== "object") return String(value);
+  if (Array.isArray(value.sources) && value.coverage) {
+    const sources = value.sources.map((source) => [
+      source.provider, source.source,
+      source.retrieved_at || source.observed_at,
+    ].filter(Boolean).join(" / ")).join("; ");
+    const confidence = value.confidence?.value == null
+      ? "confidence unavailable"
+      : `confidence ${value.confidence.value} (${value.confidence.semantics})`;
+    const flags = value.coverage.flags?.length
+      ? `coverage ${value.coverage.status}: ${value.coverage.flags.join(", ")}`
+      : `coverage ${value.coverage.status}`;
+    return [`sources: ${sources || "unavailable"}`, confidence, flags].join(" | ");
+  }
   if (value.kickoff?.status === "date_only") {
     return `Date only: ${value.kickoff.date} (kickoff time unavailable)`;
   }
