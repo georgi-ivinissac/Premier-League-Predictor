@@ -363,6 +363,14 @@ function renderArray(items, label, parent) {
   const heading = document.createElement("h2");
   heading.textContent = `${displayLabel(label)} (${items.length})`;
   card.append(heading);
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-inline";
+    empty.textContent = "No records are available for this selection.";
+    card.append(empty);
+    parent.append(card);
+    return;
+  }
   if (items.length && items.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
     const columns = [...new Set(items.flatMap((item) => Object.keys(item)))];
     const table = document.createElement("table");
@@ -413,10 +421,21 @@ function renderObject(value, label, parent, depth = 0) {
   const heading = document.createElement("h2");
   heading.textContent = label;
   card.append(heading);
+  if (Array.isArray(value.flags) && value.flags.length) {
+    const flags = document.createElement("ul");
+    flags.className = "data-flags";
+    value.flags.forEach((flag) => {
+      const item = document.createElement("li");
+      item.textContent = flag.replaceAll("_", " ");
+      flags.append(item);
+    });
+    card.append(flags);
+  }
   const fields = document.createElement("dl");
   fields.className = "data-list";
   const children = [];
   Object.entries(value).forEach(([key, child]) => {
+    if (key === "flags") return;
     if (child && typeof child === "object") {
       children.push([key, child]);
       return;
@@ -436,7 +455,10 @@ function renderObject(value, label, parent, depth = 0) {
 
 function renderData(data, title) {
   if (!data || (Array.isArray(data) && data.length === 0)) {
-    results.append(Object.assign(document.createElement("p"), { className: "empty", textContent: "No records are available for this selection." }));
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No records are available for this selection. Try widening the filters or selecting another competition.";
+    results.append(empty);
     return;
   }
   const heading = state.page.id === "transfers"

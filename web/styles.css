@@ -149,7 +149,10 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; }
 .data-list div { min-width: 0; padding: 10px; border-radius: 8px; background: #f4f8f5; }
 .data-list dt { color: var(--muted); font-size: .75rem; font-weight: 650; }
 .data-list dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.data-flags { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; padding: 0; list-style: none; }
+.data-flags li { padding: 4px 8px; border: 1px solid #ead8ac; border-radius: 999px; color: var(--warning); background: #fff8e8; font-size: .78rem; }
 .empty { color: var(--muted); }
+.empty-inline { margin: 0; color: var(--muted); }
 footer { padding: 18px 5vw; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
 @media (max-width: 780px) {
