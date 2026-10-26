@@ -263,9 +263,36 @@ function renderNavigation() {
   });
 }
 
-function cellText(value) {
+function displayLabel(key) {
+  return ({
+    forecast: "Saved forecast",
+    result: "Observed result",
+    candidates: "Transfer recommendations",
+    expected_fee: "Expected-fee estimate",
+    estimated_market: "Model-estimated market value",
+    published: "Published valuation",
+    flags: "Evidence and coverage flags",
+  })[key] || key.replaceAll("_", " ");
+}
+
+function cellText(value, key = "") {
   if (value === null || value === undefined) return "—";
   if (typeof value !== "object") return String(value);
+  if (key === "forecast") {
+    return `Saved forecast — home ${value.home_probability}, draw ${value.draw_probability}, away ${value.away_probability}`;
+  }
+  if (key === "result") {
+    return `Observed result — ${value.regular_home_goals}–${value.regular_away_goals}`;
+  }
+  if (["published", "estimated_market", "expected_fee"].includes(key)) {
+    const valuation = value.data || value;
+    const label = displayLabel(key);
+    const range = valuation.low_amount == null || valuation.high_amount == null
+      ? "value unavailable"
+      : `${valuation.currency || ""} ${valuation.low_amount}–${valuation.high_amount}`;
+    const confidence = valuation.confidence == null ? "confidence unavailable" : `confidence ${valuation.confidence}`;
+    return `${label} (${valuation.status || "unknown"}): ${range}; ${confidence}`;
+  }
   if (Array.isArray(value.sources) && value.coverage) {
     const sources = value.sources.map((source) => [
       source.provider, source.source,
@@ -322,7 +349,7 @@ function renderArray(items, label, parent) {
   const card = document.createElement("article");
   card.className = "result-card";
   const heading = document.createElement("h2");
-  heading.textContent = `${label} (${items.length})`;
+  heading.textContent = `${displayLabel(label)} (${items.length})`;
   card.append(heading);
   if (items.length && items.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
     const columns = [...new Set(items.flatMap((item) => Object.keys(item)))];
@@ -333,7 +360,7 @@ function renderArray(items, label, parent) {
     columns.forEach((key) => {
       const th = document.createElement("th");
       th.scope = "col";
-      th.textContent = key.replaceAll("_", " ");
+      th.textContent = displayLabel(key);
       headerRow.append(th);
     });
     head.append(headerRow);
@@ -342,7 +369,7 @@ function renderArray(items, label, parent) {
       const row = document.createElement("tr");
       columns.forEach((key) => {
         const cell = document.createElement("td");
-        cell.textContent = cellText(item[key]);
+        cell.textContent = cellText(item[key], key);
         row.append(cell);
       });
       body.append(row);
@@ -384,9 +411,9 @@ function renderObject(value, label, parent, depth = 0) {
     }
     const wrapper = document.createElement("div");
     const term = document.createElement("dt");
-    term.textContent = key.replaceAll("_", " ");
+    term.textContent = displayLabel(key);
     const detail = document.createElement("dd");
-    detail.textContent = cellText(child);
+    detail.textContent = cellText(child, key);
     wrapper.append(term, detail);
     fields.append(wrapper);
   });
@@ -400,7 +427,10 @@ function renderData(data, title) {
     results.append(Object.assign(document.createElement("p"), { className: "empty", textContent: "No records are available for this selection." }));
     return;
   }
-  renderObject(data, title, results);
+  const heading = state.page.id === "transfers"
+    ? "Transfer recommendations (model suggestions; not transfer reports)"
+    : title;
+  renderObject(data, heading, results);
 }
 
 function showError(error) {

@@ -286,7 +286,7 @@ contribution and absolute cross-league quality are not yet validated.
 178. [x] Display known kickoff times in the user's timezone.
 179. [x] Flag date-only fixtures.
 180. [x] Display sources, freshness, confidence, and missing coverage.
-181. [ ] Label forecasts, results, recommendations, and estimates distinctly.
+181. [x] Label forecasts, results, recommendations, and estimates distinctly.
 182. [ ] Implement loading states.
 183. [ ] Implement empty and sparse-data states.
 184. [ ] Implement failed-request states.
