@@ -81,3 +81,15 @@ class ApplicationEntryPointTests(unittest.TestCase):
                 )
             finally:
                 registry.close()
+
+    def test_artifact_layout_uses_distinct_roles_and_canonical_history(self):
+        from backend.artifacts import artifact_paths
+        from backend.config import load_config
+
+        paths = artifact_paths(load_config())
+        self.assertEqual(paths.import_staging.name, "imports")
+        self.assertEqual(paths.model_registry.name, "registry")
+        self.assertEqual(paths.feature_datasets.name, "context")
+        self.assertEqual(paths.canonical_database.name, "football.sqlite")
+        self.assertEqual(paths.service_assets.name, "web")
+        self.assertNotEqual(paths.import_staging, paths.feature_datasets)

@@ -111,7 +111,9 @@ def _run_workflow(arguments):
         from backend.registry import Registry
         from backend.verify_baselines import LEAGUES
 
-        registry_root = import_config.derived_directory / "context" / "registry"
+        from backend.artifacts import artifact_paths
+
+        registry_root = artifact_paths(import_config, database).model_registry
         with Registry(registry_root) as registry:
             model_ids = registry.models_for(LEAGUES)
         missing = sorted(set(LEAGUES) - set(model_ids))
