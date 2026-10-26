@@ -161,7 +161,39 @@ class ApplicationEntryPointTests(unittest.TestCase):
         self.assertEqual(estimate["requests"]["maximum_attempts"], 6)
         self.assertEqual(estimate["storage"]["largest_retained_raw_bytes"], 11)
         self.assertEqual(estimate["storage"]["projected_raw_bytes"], 22)
+        self.assertEqual(
+            estimate["api_cost"]["status"],
+            "incomplete_pricing_or_currency_conversion_required",
+        )
+        self.assertIsNone(estimate["api_cost"]["maximum_total"])
         self.assertFalse(estimate["event_level_imports_supported"])
+
+    def test_import_cost_estimate_uses_configured_rate_and_retry_ceiling(self):
+        from dataclasses import replace
+        import tempfile
+
+        from backend.config import HistoricalRange, load_config
+        from backend.preflight import estimate_import
+
+        config = load_config()
+        providers = dict(config.providers)
+        providers["openfootball"] = replace(
+            providers["openfootball"],
+            cost_per_1000_requests=2.0,
+            cost_currency="USD",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            config = replace(
+                config,
+                enabled_competitions=("eng-premier-league",),
+                historical=HistoricalRange(2025, 2025),
+                providers=providers,
+                raw_directory=Path(directory),
+            )
+            estimate = estimate_import(config)
+        self.assertEqual(estimate["api_cost"]["provider_estimates"][0]["maximum_cost"], 0.012)
+        self.assertEqual(estimate["api_cost"]["maximum_total"], 0.012)
+        self.assertEqual(estimate["api_cost"]["currency"], "USD")
 
     def test_online_workflow_requires_explicit_import_confirmation(self):
         from backend import app

@@ -157,6 +157,21 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(config.providers['football-data'].refresh_seconds['results'], 3600)
         self.assertFalse(config.cache.directory.exists())
 
+    def test_provider_cost_rate_requires_valid_currency_and_is_redacted_in_summary(self):
+        provider = self.settings['providers']['openfootball']
+        provider['cost_per_1000_requests'] = 2.5
+        provider['cost_currency'] = 'USD'
+        config = self.load()
+        self.assertEqual(config.providers['openfootball'].cost_per_1000_requests, 2.5)
+        self.assertEqual(config.summary()['providers']['openfootball']['cost_currency'], 'USD')
+        for cost, currency in ((None, 'USD'), (True, 'USD'), (-1, 'USD'),
+                               (float('inf'), 'USD'), (2.5, 'usd')):
+            with self.subTest(cost=cost, currency=currency):
+                provider['cost_per_1000_requests'] = cost
+                provider['cost_currency'] = currency
+                with self.assertRaises(ConfigError):
+                    self.load()
+
     def test_invalid_intervals_and_booleans(self):
         original = copy.deepcopy(self.settings)
         for value in (0, -1, True, '3600'):

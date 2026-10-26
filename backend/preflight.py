@@ -7,6 +7,8 @@ def estimate_import(config, today=None):
     today = today or date.today()
     request_counts = {}
     maximum_attempts = 0
+    priced_costs = []
+    unpriced_providers = []
     for provider in sorted(config.providers.values(), key=lambda item: item.id):
         if not provider.enabled:
             continue
@@ -23,6 +25,18 @@ def estimate_import(config, today=None):
                 "maximum_attempts_per_request": provider.max_attempts,
             }
             maximum_attempts += count * provider.max_attempts
+            if provider.cost_per_1000_requests is None:
+                unpriced_providers.append(provider.id)
+            else:
+                priced_costs.append({
+                    "provider": provider.id,
+                    "currency": provider.cost_currency,
+                    "maximum_cost": round(
+                        count * provider.max_attempts
+                        * provider.cost_per_1000_requests / 1000,
+                        6,
+                    ),
+                })
 
     raw_files = sorted(config.raw_directory.rglob("*.raw")) if config.raw_directory.exists() else []
     sizes = [path.stat().st_size for path in raw_files]
@@ -39,6 +53,27 @@ def estimate_import(config, today=None):
             "by_provider": request_counts,
             "total": request_total,
             "maximum_attempts": maximum_attempts,
+        },
+        "api_cost": {
+            "provider_estimates": priced_costs,
+            "unpriced_providers": unpriced_providers,
+            "maximum_total": (
+                round(sum(item["maximum_cost"] for item in priced_costs), 6)
+                if not unpriced_providers
+                and len({item["currency"] for item in priced_costs}) <= 1 else None
+            ),
+            "currency": (
+                priced_costs[0]["currency"]
+                if priced_costs and len({item["currency"] for item in priced_costs}) == 1
+                else None
+            ),
+            "status": (
+                "estimated"
+                if not unpriced_providers
+                and len({item["currency"] for item in priced_costs}) <= 1 else
+                "incomplete_pricing_or_currency_conversion_required"
+            ),
+            "basis": "configured per-1000-request rate multiplied by maximum retry attempts",
         },
         "storage": {
             "retained_raw_samples": len(sizes),
