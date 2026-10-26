@@ -12,6 +12,7 @@ const pages = [
   { id: "player-ratings", title: "Player rating history", description: "Review dated sporting ratings, methods and confidence.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/ratings${queryString({ as_of: v.as_of })}` },
   { id: "player-suitability", title: "Player manager suitability", description: "Review fit by role against a manager's dated requirements and available evidence.", fields: ["player", "managerRequired", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/suitability${queryString({ manager_id: v.manager_id, as_of: v.as_of })}` },
   { id: "player-history", title: "Player club history", description: "Inspect dated registrations and recorded transfers through the selected date.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/history${queryString({ as_of: v.as_of })}` },
+  { id: "player-valuations", title: "Player valuations", description: "Compare dated published values, model estimates, and expected fees with confidence and evidence gaps.", fields: ["player", "date"], route: (v) => `/api/players/${encodeURIComponent(v.player_id)}/valuations${queryString({ as_of: v.as_of })}` },
 ];
 
 const today = new Date().toISOString().slice(0, 10);

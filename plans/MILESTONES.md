@@ -278,7 +278,7 @@ contribution and absolute cross-league quality are not yet validated.
 170. [x] Build the player rating-history view.
 171. [x] Build the player manager-suitability view.
 172. [x] Build the player club-history view.
-173. [ ] Build the player valuation view with dates and confidence.
+173. [x] Build the player valuation view with dates and confidence.
 174. [ ] Add competition-enablement settings with provider-coverage limits.
 175. [ ] Add historical-range settings.
 176. [ ] Add refresh-preference settings.
