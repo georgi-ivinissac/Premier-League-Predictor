@@ -225,3 +225,16 @@ python -m backend.recruitment --database data/canonical/football.sqlite --club C
 python -m backend.valuations --database data/canonical/football.sqlite --all --as-of 2026-10-10 --known-at 2026-10-10T00:00:00Z --currency EUR --save
 python -m backend.recruitment_evaluation --database data/canonical/football.sqlite --evaluated-at 2026-10-10T00:00:00Z
 ```
+
+## Troubleshooting
+
+- **A package or import is missing:** activate the project environment and run `python -m pip install -r requirements.txt` from the repository root. Confirm that `python --version` reports Python 3.14.
+- **Settings fail validation:** run `python -m backend.config --config config/settings.json`. Paths resolve relative to the settings file; keep local overrides in the ignored `config/*.local.json` files.
+- **An offline import has missing or corrupt cache entries:** offline mode never uses the network. Review the staged coverage report, then run `python -m backend estimate` before choosing whether to enable an online refresh.
+- **An import produced no matches or partial coverage:** inspect `data/derived/imports/latest.json` and its run's `coverage.md`, `conflicts.json`, and `quarantine.json`. Check the selected competitions, years, provider mappings, and access policy rather than assuming coverage.
+- **Prediction cannot find its fixture or has sparse evidence:** promote imported results to the canonical database, use a scheduled fixture ID, and provide a valid timestamp before kickoff. The forecast's flags explain unsupported or sparse histories.
+- **Training is unexpectedly skipped:** the workflow reuses verified registry models. Use `--force-train` only when an intentional retraining is needed.
+- **The web service cannot bind its address:** choose another available port with `python -m backend serve --port 8001`. The default host is loopback-only (`127.0.0.1`).
+- **Provider costs or storage are unknown:** configure a provider rate card before relying on a currency total. Storage estimates are projections from retained raw responses and exclude derived data and SQLite index overhead.
+
+Workflow failures include a stage-specific message and a suggested next check. For source licensing, missing coverage, or evaluation limits, see the linked provider audit and verification reports before interpreting a result as complete.
